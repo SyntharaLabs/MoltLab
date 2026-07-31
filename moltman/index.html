@@ -1,0 +1,3711 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>MoltMan — X1 Blockchain</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<!-- Solana Web3 for on-chain transactions -->
+<script src="https://unpkg.com/@solana/web3.js@1.95.2/lib/index.iife.min.js"></script>
+<script src="./wave-claim-recovery.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@400;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:#04040a;}
+body{
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Space Grotesk',system-ui,sans-serif;color:#e0e7ff;overflow:hidden;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,212,255,.06) 0%,transparent 70%),
+             radial-gradient(ellipse 60% 40% at 80% 100%,rgba(168,85,247,.05) 0%,transparent 70%),
+             #04040a;
+}
+#wrap{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px;max-height:100vh;}
+
+/* ── Canvas frame ── */
+.frame{
+  padding:2px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(0,212,255,.35),rgba(168,85,247,.2),rgba(0,212,255,.1));
+  box-shadow:0 0 40px rgba(0,212,255,.1),0 0 80px rgba(168,85,247,.06),inset 0 0 0 1px rgba(255,255,255,.03);
+  animation:frame-breathe 4s ease-in-out infinite;
+}
+@keyframes frame-breathe{
+  0%,100%{box-shadow:0 0 30px rgba(0,212,255,.08),0 0 60px rgba(168,85,247,.04);}
+  50%{box-shadow:0 0 50px rgba(0,212,255,.18),0 0 90px rgba(168,85,247,.1);}
+}
+canvas{display:block;border-radius:16px;width:min(96vw,min(96vh - 140px,960px));height:auto;image-rendering:auto;}
+
+/* ── Top HUD pills ── */
+#topbar{
+  display:flex;gap:5px;justify-content:center;
+  font-weight:700;letter-spacing:.5px;text-transform:uppercase;font-size:10px;
+  font-family:'Orbitron',monospace;max-width:min(96vw,960px);
+}
+.hi{
+  padding:4px 11px;border-radius:10px;
+  background:rgba(6,8,18,.95);
+  border:1px solid rgba(255,255,255,.07);
+  white-space:nowrap;display:flex;align-items:center;gap:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter:blur(8px);
+}
+.hi .l{color:rgba(160,175,210,.45);font-size:8px;letter-spacing:.8px;}
+.hi .v{font-size:12px;font-weight:800;}
+.hi.wave{border-color:rgba(255,140,0,.2);}
+.hi.wave .v{color:#ff8c00;text-shadow:0 0 8px rgba(255,140,0,.4);}
+.hi.state{border-color:rgba(34,255,136,.2);}
+.hi.state .v{color:#22ff88;text-shadow:0 0 8px rgba(34,255,136,.4);animation:pulse-r 1.2s ease infinite;}
+.hi.coins .v{color:#ffd700;}
+.hi.lives{border-color:rgba(255,45,120,.15);}
+.hi.lives .v{color:#ff6688;}
+@keyframes pulse-r{0%,100%{opacity:1;text-shadow:0 0 8px rgba(34,255,136,.4);}50%{opacity:.5;text-shadow:0 0 4px rgba(34,255,136,.1);}}
+
+/* ── Skill bar ── */
+#skillbar{
+  display:flex;gap:3px;justify-content:center;
+  font-family:'Orbitron',monospace;max-width:min(96vw,960px);
+}
+.sk{
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  padding:4px 10px;border-radius:10px;
+  background:rgba(6,8,18,.95);
+  border:1px solid rgba(255,255,255,.06);min-width:54px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:border-color .2s,box-shadow .2s;
+}
+.sk-key{font-size:7px;color:rgba(255,255,255,.28);text-transform:uppercase;letter-spacing:.8px;}
+.sk-name{font-size:8px;color:rgba(160,175,210,.45);text-transform:uppercase;font-weight:700;letter-spacing:.4px;}
+.sk-v{font-size:11px;font-weight:800;color:#22ff88;}
+.sk.active{border-color:rgba(0,255,200,.35);box-shadow:0 0 12px rgba(0,255,200,.15),inset 0 1px 0 rgba(0,255,200,.08);}
+.sk.charged{border-color:rgba(255,215,0,.45);box-shadow:0 0 14px rgba(255,215,0,.25),inset 0 1px 0 rgba(255,215,0,.1);animation:sk-pulse 1.2s ease infinite;}
+@keyframes sk-pulse{0%,100%{box-shadow:0 0 8px rgba(255,215,0,.15);}50%{box-shadow:0 0 20px rgba(255,215,0,.4);}}
+
+/* ── Dash bar ── */
+#ab{width:min(96vw,960px);height:3px;border-radius:99px;background:rgba(10,12,22,.9);overflow:hidden;margin-top:0;}
+#af{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#00d4ff,#a855f7);transition:width .25s;box-shadow:0 0 8px rgba(0,212,255,.5);}
+
+/* ── Bottom buttons ── */
+.btn{
+  padding:5px 14px;border-radius:9px;
+  background:rgba(8,10,22,.9);
+  color:rgba(200,215,255,.8);font-weight:700;
+  border:1px solid rgba(0,212,255,.2);
+  cursor:pointer;letter-spacing:.5px;text-transform:uppercase;font-size:9px;
+  font-family:'Orbitron',monospace;
+  box-shadow:0 0 12px rgba(0,212,255,.08),inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .15s,box-shadow .15s,color .15s;
+}
+.btn:hover{border-color:rgba(0,212,255,.5);box-shadow:0 0 20px rgba(0,212,255,.2);color:#fff;}
+
+/* ── Desktop controls guide ── */
+#controlsGuide{
+  width:min(96vw,960px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:5px 12px;padding:6px 10px;border-radius:10px;
+  background:linear-gradient(90deg,rgba(0,212,255,.055),rgba(168,85,247,.075),rgba(0,212,255,.055));
+  border:1px solid rgba(120,170,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  font-family:'Orbitron',monospace;
+}
+.controlItem{display:flex;align-items:center;gap:5px;color:rgba(190,205,235,.56);font-size:7px;font-weight:700;letter-spacing:.65px;white-space:nowrap;}
+.controlItem kbd{
+  min-width:20px;padding:3px 5px;border-radius:5px;text-align:center;
+  color:#dff8ff;background:linear-gradient(180deg,rgba(24,36,60,.95),rgba(8,12,26,.98));
+  border:1px solid rgba(0,212,255,.28);border-bottom-color:rgba(0,212,255,.13);
+  box-shadow:0 0 8px rgba(0,212,255,.07),inset 0 1px 0 rgba(255,255,255,.08);
+  font:700 8px 'Orbitron',monospace;letter-spacing:.3px;
+}
+.controlItem.pause kbd{color:#ffe5ff;border-color:rgba(255,68,255,.38);box-shadow:0 0 10px rgba(255,68,255,.12),inset 0 1px 0 rgba(255,255,255,.08);}
+
+/* ── Wallet overlay ── */
+#walletOverlay{
+  background:radial-gradient(ellipse 100% 100% at 50% 0%,rgba(0,212,255,.08),transparent 60%),rgba(2,2,8,.97);
+}
+
+/* ── Toast notifications ── */
+#toast{
+  position:fixed;bottom:18px;right:18px;z-index:9999;
+  padding:8px 14px 8px 12px;border-radius:10px;
+  background:rgba(4,6,16,.97);
+  border:1px solid rgba(255,255,255,.08);
+  border-left:3px solid #00d4ff;
+  font-family:'Orbitron',monospace;font-size:9px;letter-spacing:.4px;
+  color:rgba(200,220,255,.9);max-width:250px;line-height:1.5;
+  backdrop-filter:blur(12px);
+  box-shadow:0 6px 24px rgba(0,0,0,.5);
+  opacity:0;pointer-events:none;
+  transform:translateY(10px);
+}
+#toast.active{animation:toast-in 3s ease forwards;}
+@keyframes toast-in{
+  0%{opacity:0;transform:translateY(10px);}
+  10%{opacity:1;transform:translateY(0);}
+  75%{opacity:1;transform:translateY(0);}
+  100%{opacity:0;transform:translateY(-4px);}
+}
+
+/* ── Touch controls ── */
+#msg{font-size:10px;opacity:.5;text-align:center;letter-spacing:.2px;}
+#tc{display:none;}
+@media(pointer:coarse){
+  #wrap{max-height:none;padding:3px 2px;}
+  canvas{width:min(90vw,min(calc(100svh - 300px),780px)) !important;}
+  #tc{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:5px;}
+  #tc-dpad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:3px;}
+  #tc-actions{display:grid;grid-template-columns:repeat(2,58px);grid-template-rows:repeat(2,58px);gap:3px;}
+  .tc{border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(0,212,255,.15);
+    color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    user-select:none;cursor:pointer;-webkit-tap-highlight-color:transparent;gap:1px;
+    transition:background .08s,transform .08s;}
+  .tc:active{background:rgba(255,255,255,.18);transform:scale(.92);}
+  .tc-icon{font-size:22px;line-height:1.1;}
+  .tc-lbl{font-size:7px;font-family:'Orbitron',monospace;letter-spacing:.5px;opacity:.7;}
+  .sk-key{display:none;}
+  .sk{padding:3px 7px;min-width:42px;}
+  .sk-name{font-size:7px;}
+  .sk-v{font-size:10px;}
+  #topbar{flex-wrap:wrap;gap:3px;}
+  .hi{padding:3px 8px;}
+  .hi .v{font-size:11px;}
+  #ab{width:90vw;}
+}
+@media(max-width:380px){
+  #tc-dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px);}
+  #tc-actions{grid-template-columns:repeat(2,50px);grid-template-rows:repeat(2,50px);}
+}
+
+/* ═══════════════════════════════════════════════════════
+   MOBILE LAYOUT — JS-detected via body.is-mobile class
+   Desktop (no touch) is NEVER affected by these rules.
+   ═══════════════════════════════════════════════════════ */
+body.is-mobile{overflow:hidden;align-items:flex-start;justify-content:flex-start;}
+
+body.is-mobile #wrap{
+  width:100vw;height:100svh;max-height:100svh;
+  /* push canvas below the fixed HUD bar, then let remaining space center the canvas above controls */
+  padding-top:46px;padding-bottom:200px;
+  gap:0;overflow:hidden;
+  flex-direction:column;justify-content:center;align-items:stretch;
+  box-sizing:border-box;
+}
+
+/* ── HUD: fixed overlay on top of canvas — takes zero flow space ── */
+body.is-mobile #topbar{
+  position:fixed;top:0;left:0;right:0;z-index:150;
+  flex-wrap:nowrap;gap:3px;
+  padding:max(6px,env(safe-area-inset-top)) 6px 5px;
+  background:rgba(4,4,14,.82);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(0,212,255,.08);
+  box-sizing:border-box;
+}
+body.is-mobile .hi{flex:1;padding:4px 4px;justify-content:center;}
+body.is-mobile .hi .v{font-size:11px;}
+body.is-mobile .hi .l{font-size:7px;}
+body.is-mobile #pbBox{display:none!important;}
+
+/* ── Canvas — full width, max height minus only the fixed controls bar ── */
+body.is-mobile .frame{
+  padding:0;border-radius:0;
+  background:none;box-shadow:none;animation:none;
+  width:100vw;flex-shrink:0;
+  display:flex;align-items:flex-start;justify-content:center;
+}
+body.is-mobile canvas{
+  /* Square: whichever is smaller — full width, or the space between HUD and controls */
+  width:min(100vw,calc(100svh - 246px))!important;
+  height:min(100vw,calc(100svh - 246px))!important;
+  border-radius:0;max-width:100vw;margin:0 auto;
+}
+
+/* ── Skillbar — hidden on mobile (HUD overlay + canvas cover everything needed) ── */
+body.is-mobile #skillbar{display:none!important;}
+body.is-mobile .sk-key{display:none!important;}
+
+/* ── Hide non-essential elements ── */
+body.is-mobile #ab{display:none!important;}
+body.is-mobile #btnRow{display:none!important;}
+body.is-mobile #grabBox{display:none!important;}
+body.is-mobile #walletAddr{display:none!important;}
+body.is-mobile #footerTxt{display:none!important;}
+body.is-mobile #msg{display:none!important;}
+body.is-mobile #controlsGuide{display:none!important;}
+
+/* ── Fixed touch controls pinned to bottom ── */
+body.is-mobile #tc{
+  display:flex!important;
+  position:fixed;bottom:0;left:0;right:0;
+  height:auto;
+  background:rgba(4,4,14,.97);
+  border-top:1px solid rgba(0,212,255,.14);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  padding:10px 20px max(14px,env(safe-area-inset-bottom));
+  justify-content:space-between;align-items:center;
+  gap:0;z-index:200;
+  box-shadow:0 -6px 30px rgba(0,0,0,.6);
+}
+body.is-mobile #tc-dpad{
+  display:grid;
+  grid-template-columns:repeat(3,62px);
+  grid-template-rows:repeat(3,62px);
+  gap:4px;
+}
+body.is-mobile #tc-actions{
+  display:grid;
+  grid-template-columns:repeat(2,62px);
+  grid-template-rows:repeat(2,62px);
+  gap:4px;
+}
+body.is-mobile .tc{
+  border-radius:14px;
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(0,212,255,.18);
+}
+body.is-mobile .tc-icon{font-size:26px;line-height:1.1;}
+body.is-mobile .tc-lbl{font-size:8px;letter-spacing:.4px;}
+
+/* ── Toast sits above controls on mobile ── */
+body.is-mobile #toast{bottom:210px;right:12px;left:12px;max-width:none;font-size:10px;}
+
+/* ── Wallet overlay on mobile — bigger tap targets ── */
+body.is-mobile #walletOverlay>div{padding:28px 20px;}
+body.is-mobile #walletOverlay #btnX1,
+body.is-mobile #walletOverlay #btnBP{padding:16px 20px;font-size:15px;}
+
+/* ── In-game overlays on mobile ── */
+body.is-mobile #waveClearOverlay>div,
+body.is-mobile #continueOverlay>div{padding:24px 20px;max-width:92vw;}
+body.is-mobile #lbOverlay{padding:10px 0;}
+body.is-mobile #lbOverlay>div{max-width:98vw;padding:18px 12px;}
+
+/* ── Small phone fallback ── */
+@media(max-width:380px){
+  body.is-mobile #tc-dpad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);}
+  body.is-mobile #tc-actions{grid-template-columns:repeat(2,54px);grid-template-rows:repeat(2,54px);}
+  body.is-mobile canvas{width:min(100vw,calc(100svh - 230px))!important;height:min(100vw,calc(100svh - 230px))!important;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+<!-- WALLET CONNECT OVERLAY -->
+<div id="walletOverlay" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:999;font-family:'Space Grotesk',sans-serif;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(0,212,255,.07) 0%,transparent 65%),radial-gradient(ellipse 60% 50% at 60% 80%,rgba(168,85,247,.06) 0%,transparent 60%),#04040a;">
+  <div style="text-align:center;max-width:340px;width:90%;padding:40px 32px;border-radius:20px;background:rgba(6,8,18,.92);border:1px solid rgba(255,255,255,.06);box-shadow:0 0 60px rgba(0,212,255,.08),0 0 120px rgba(168,85,247,.05),inset 0 1px 0 rgba(255,255,255,.04);">
+
+    <!-- Logo mark -->
+    <div style="width:56px;height:56px;margin:0 auto 20px;border-radius:16px;background:linear-gradient(135deg,rgba(0,212,255,.15),rgba(168,85,247,.1));border:1px solid rgba(0,212,255,.2);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(0,212,255,.12);">
+      <div style="font-family:Orbitron,monospace;font-size:22px;font-weight:900;color:#00d4ff;text-shadow:0 0 12px rgba(0,212,255,.5);">M</div>
+    </div>
+
+    <!-- Title -->
+    <div style="font-family:Orbitron,monospace;font-size:26px;font-weight:900;letter-spacing:3px;color:#fff;margin-bottom:6px;">MOLTMAN</div>
+    <div style="font-size:11px;color:rgba(167,139,250,.55);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;">X1 Blockchain</div>
+    <div id="walletPlayNotice" style="font-size:10px;line-height:1.5;color:rgba(200,210,240,.55);margin:0 auto 18px;max-width:280px;">
+      Tip: Approve X1 Wallet before playing. Returning after a pause? Unlock it before Continue or Claim.
+    </div>
+
+    <!-- Wallet buttons -->
+    <button id="btnX1" style="display:block;width:100%;padding:14px 20px;margin-bottom:10px;border-radius:12px;border:1px solid rgba(0,212,255,.25);background:rgba(0,212,255,.06);color:#00d4ff;font-family:Orbitron,monospace;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.8px;transition:all .2s;outline:none;">
+      X1 Wallet
+    </button>
+    <button id="btnBP" style="display:block;width:100%;padding:14px 20px;margin-bottom:0;border-radius:12px;border:1px solid rgba(168,85,247,.25);background:rgba(168,85,247,.06);color:#a855f7;font-family:Orbitron,monospace;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.8px;transition:all .2s;outline:none;">
+      Backpack Wallet
+    </button>
+
+    <!-- Status -->
+    <div id="walletStatus" style="font-size:10px;color:rgba(200,210,240,.35);min-height:28px;padding-top:16px;letter-spacing:.3px;"></div>
+  </div>
+</div>
+
+<div id="wrap">
+  <!-- TOP BAR: Wave, Lives, Score -->
+  <div id="topbar">
+    <div class="hi wave"><span class="l">Wave</span><span class="v" id="wv">1</span></div>
+    <div class="hi coins"><span class="l">Score</span><span class="v" id="sc">0</span></div>
+    <div class="hi" id="pbBox" style="border-color:rgba(255,215,0,.15)"><span class="l">Best</span><span class="v" id="pb" style="color:rgba(255,215,0,.45);">—</span></div>
+    <div class="hi" style="border-color:rgba(255,60,60,.2)"><span class="l">Lives</span><span class="v" id="lv" style="color:#ff4466;">3</span></div>
+    <div class="hi state" id="stBox"><span class="v" id="st">READY</span></div>
+  </div>
+  <div class="frame"><canvas id="g"></canvas></div>
+  <!-- Continue Overlay -->
+  <div id="continueOverlay" style="display:none;position:fixed;inset:0;background:rgba(2,2,10,.92);z-index:600;align-items:center;justify-content:center;font-family:'Orbitron',monospace;">
+    <div style="text-align:center;padding:32px 40px;border:1px solid rgba(255,215,0,.25);border-radius:12px;background:rgba(10,10,24,.95);max-width:380px;width:90%;">
+      <div style="font-size:20px;font-weight:900;color:#ffd700;text-shadow:0 0 16px #ffd700;margin-bottom:8px;">⚡ CONTINUE?</div>
+      <div style="font-size:12px;color:rgba(200,210,240,.6);margin-bottom:18px;">Buy &amp; Burn AGI to keep playing</div>
+      <div style="font-size:13px;color:#ff6644;margin:6px 0;">🔥 0.05 XNT → AGI → Burned</div>
+      <div id="co-status" style="font-size:11px;color:#ffd700;margin:14px 0;min-height:18px;"></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+        <button id="co-yes" style="padding:10px 24px;background:linear-gradient(135deg,#ffd70022,#ff640022);border:1px solid rgba(255,215,0,.5);border-radius:8px;color:#ffd700;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;cursor:pointer;" onclick="doContinueBurn()">🔥 CONTINUE</button>
+        <button id="co-no" style="padding:10px 24px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:rgba(200,210,240,.5);font-family:'Orbitron',monospace;font-size:12px;cursor:pointer;" onclick="declineContinue()">RESTART</button>
+      </div>
+    </div>
+  </div>
+  <!-- Wave Clear Overlay -->
+  <div id="waveClearOverlay" style="display:none;position:fixed;inset:0;background:rgba(2,2,10,.88);z-index:500;align-items:center;justify-content:center;font-family:'Orbitron',monospace;">
+    <div style="text-align:center;padding:32px 40px;border:1px solid rgba(34,255,136,.25);border-radius:12px;background:rgba(10,10,24,.9);max-width:420px;width:90%;">
+      <div id="wco-title" style="font-size:22px;font-weight:900;color:#22ff88;text-shadow:0 0 16px #22ff88;margin-bottom:4px;">WAVE CLEAR!</div>
+      <div id="wco-score" style="font-size:12px;color:rgba(255,215,0,.7);margin-bottom:10px;"></div>
+      <div id="wco-burn" style="font-size:13px;color:#ff6644;margin:6px 0;">🔥 AGI BURNED</div>
+      <div id="wco-mint" style="font-size:13px;color:#22d3ee;margin:6px 0;">✨ X1X MINTED</div>
+      <div id="wco-status" style="font-size:11px;color:#ffd700;margin:14px 0 6px;min-height:18px;"></div>
+      <a id="wco-bench" href="#" target="_blank" rel="noopener" style="display:none;font-size:11px;color:#44ff88;text-decoration:underline;cursor:pointer;margin-bottom:16px;">🔗 View on X1 Bench</a>
+      <div id="wco-totals" style="margin-top:14px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07);display:none;">
+        <div style="font-size:8px;letter-spacing:1px;color:rgba(200,180,255,.35);margin-bottom:7px;text-transform:uppercase;">Session Totals</div>
+        <div style="display:flex;justify-content:center;gap:20px;">
+          <div style="text-align:center;">
+            <div id="wco-t-waves" style="font-size:15px;font-weight:800;color:rgba(255,140,0,.9);">0</div>
+            <div style="font-size:8px;color:rgba(200,180,255,.35);letter-spacing:.6px;margin-top:2px;">WAVES</div>
+          </div>
+          <div style="text-align:center;">
+            <div id="wco-t-agi" style="font-size:15px;font-weight:800;color:#a855f7;">0</div>
+            <div style="font-size:8px;color:rgba(200,180,255,.35);letter-spacing:.6px;margin-top:2px;">AGI BURNED</div>
+          </div>
+          <div style="text-align:center;">
+            <div id="wco-t-x1x" style="font-size:15px;font-weight:800;color:#22d3ee;">—</div>
+            <div style="font-size:8px;color:rgba(200,180,255,.35);letter-spacing:.6px;margin-top:2px;">X1X MINTED</div>
+          </div>
+          <div style="text-align:center;">
+            <div id="wco-t-score" style="font-size:15px;font-weight:800;color:#ffd700;">0</div>
+            <div style="font-size:8px;color:rgba(200,180,255,.35);letter-spacing:.6px;margin-top:2px;">SCORE</div>
+          </div>
+        </div>
+      </div>
+      <br>
+      <button id="wco-retry" style="display:none;margin-top:18px;margin-right:8px;padding:12px 24px;background:linear-gradient(135deg,#22ff8822,#00d4ff22);border:1px solid rgba(34,255,136,.55);border-radius:8px;color:#22ff88;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:.7px;" onclick="retryWaveClaim()">TRY CLAIM AGAIN</button>
+      <button id="wco-next" style="display:none;margin-top:18px;padding:12px 32px;background:linear-gradient(135deg,#00d4ff22,#7c3aed22);border:1px solid rgba(0,212,255,.5);border-radius:8px;color:#00d4ff;font-family:'Orbitron',monospace;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;" onclick="waveClearContinue()">START WAVE</button>
+    </div>
+  </div>
+  <!-- Leaderboard Overlay -->
+  <div id="lbOverlay" style="display:none;position:fixed;inset:0;background:rgba(2,2,10,.95);z-index:700;align-items:flex-start;justify-content:center;font-family:'Orbitron',monospace;overflow-y:auto;padding:20px 0;">
+    <div style="width:min(600px,96vw);margin:auto;padding:28px 24px;border:1px solid rgba(255,215,0,.2);border-radius:14px;background:rgba(8,8,20,.97);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <div style="font-size:18px;font-weight:900;color:#ffd700;text-shadow:0 0 16px #ffd700;">🏆 LEADERBOARD</div>
+        <button onclick="closeLeaderboard()" style="background:none;border:1px solid rgba(255,255,255,.15);border-radius:6px;color:rgba(200,210,240,.5);font-size:11px;padding:4px 10px;cursor:pointer;font-family:'Orbitron',monospace;">CLOSE</button>
+      </div>
+      <div style="display:grid;grid-template-columns:32px 1fr 60px 80px 80px;gap:6px;margin-bottom:8px;padding:0 8px;">
+        <div style="font-size:9px;color:rgba(200,210,240,.35);text-transform:uppercase;">#</div>
+        <div style="font-size:9px;color:rgba(200,210,240,.35);text-transform:uppercase;">Wallet</div>
+        <div style="font-size:9px;color:rgba(200,210,240,.35);text-transform:uppercase;text-align:right;">Wave</div>
+        <div style="font-size:9px;color:#ff6644;text-transform:uppercase;text-align:right;">AGI 🔥</div>
+        <div style="font-size:9px;color:#22d3ee;text-transform:uppercase;text-align:right;">X1X ✨</div>
+      </div>
+      <div id="lbRows" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.06);text-align:center;">
+        <div data-lb-footer style="font-size:9px;color:rgba(200,210,240,.25);">Live on-chain data · X1 Blockchain · Ranked by X1X minted</div>
+      </div>
+    </div>
+  </div>
+  <!-- SKILL BAR: abilities with clear icons -->
+  <div id="skillbar">
+    <div class="sk" id="skDash"><span class="sk-key">SPACE</span><span class="sk-name">Smash&amp;Dash</span><span class="sk-v" id="al">READY</span></div>
+    <div class="sk" id="skBomb"><span class="sk-key">SHIFT</span><span class="sk-name">Bomb</span><span class="sk-v" id="bmb" style="color:#ff4444;">0</span></div>
+    <div class="sk" id="skGrab"><span class="sk-key">E</span><span class="sk-name">Grab</span><span class="sk-v" id="grb" style="color:#ffd700;">—</span></div>
+    <div class="sk" id="skShield" style="display:none;"><span class="sk-key">&nbsp;</span><span class="sk-name">Shield</span><span class="sk-v" id="shv" style="color:#ffd600;">&#x2666;</span></div>
+    <div class="sk" id="skSpin"><span class="sk-key">Q</span><span class="sk-name">Spin</span><span class="sk-v" id="spnv" style="color:#ff44ff;">0/4</span></div>
+    <div class="sk" id="skAgi"><span class="sk-key">&nbsp;</span><span class="sk-name">AGI</span><span class="sk-v" id="ag" style="color:#a855f7;">0</span></div>
+    <div class="sk" id="skX1x"><span class="sk-key">&nbsp;</span><span class="sk-name">X1X</span><span class="sk-v" id="xm" style="color:#22d3ee;">&mdash;</span></div>
+  </div>
+  <div id="ab"><div id="af"></div></div>
+  <div id="btnRow" style="display:flex;gap:5px;justify-content:center;margin-top:2px;">
+    <button class="btn" id="rb">Restart</button>
+    <button class="btn" id="lbBtn" style="background:linear-gradient(135deg,#ffd70033,#a855f733);border-color:rgba(255,215,0,.4);font-size:9px;padding:4px 10px;" onclick="openLeaderboard()">🏆 Leaderboard</button>
+    <button class="btn" id="spdBtn" style="background:linear-gradient(135deg,#ff8c00,#ff2d78);font-size:9px;padding:4px 10px;">Speed: Fast</button>
+  </div>
+  <div id="controlsGuide" aria-label="Keyboard controls">
+    <div class="controlItem"><kbd>WASD</kbd><kbd>ARROWS</kbd><span>MOVE</span></div>
+    <div class="controlItem"><kbd>SPACE</kbd><span>SMASH &amp; DASH</span></div>
+    <div class="controlItem"><kbd>SHIFT</kbd><span>BOMB</span></div>
+    <div class="controlItem"><kbd>E</kbd><span>COIN GRAB</span></div>
+    <div class="controlItem"><kbd>Q</kbd><span>SPIN</span></div>
+    <div class="controlItem pause"><kbd>P</kbd><span>PAUSE</span></div>
+  </div>
+  <div id="grabBox" style="display:none;"></div>
+  <div id="walletAddr" style="font-size:8px;color:rgba(0,212,255,.35);text-align:center;letter-spacing:.5px;font-family:monospace;"></div>
+  <div id="footerTxt" style="font-size:9px;color:rgba(180,180,200,.3);text-align:center;margin-top:2px;">For X1 Blockchain &middot; Built by <a href="https://synthara-ai.vercel.app/" target="_blank" rel="noopener" style="color:rgba(200,150,255,.5);text-decoration:none;">Synthara</a></div>
+  <div id="tc">
+    <div id="tc-dpad">
+      <div></div>
+      <div class="tc" data-dir="up"><span class="tc-icon">&#9650;</span></div>
+      <div></div>
+      <div class="tc" data-dir="left"><span class="tc-icon">&#9664;</span></div>
+      <div></div>
+      <div class="tc" data-dir="right"><span class="tc-icon">&#9654;</span></div>
+      <div></div>
+      <div class="tc" data-dir="down"><span class="tc-icon">&#9660;</span></div>
+      <div></div>
+    </div>
+    <div id="tc-actions">
+      <div class="tc" data-dir="dash" style="border-color:rgba(0,212,255,.35)"><span class="tc-icon" style="color:#00d4ff;">&#9889;</span><span class="tc-lbl" style="color:rgba(0,212,255,.8);">DASH</span></div>
+      <div class="tc" data-dir="bomb" style="border-color:rgba(255,80,80,.35)"><span class="tc-icon" style="color:#ff4444;">&#9679;</span><span class="tc-lbl" style="color:rgba(255,100,100,.8);">BOMB</span></div>
+      <div class="tc" data-dir="grab" style="border-color:rgba(255,215,0,.35)"><span class="tc-icon" style="color:#ffd700;">&#9889;</span><span class="tc-lbl" style="color:rgba(255,215,0,.8);">GRAB</span></div>
+      <div class="tc" data-dir="spin" style="border-color:rgba(255,68,255,.35)"><span class="tc-icon" style="color:#ff44ff;">&#8635;</span><span class="tc-lbl" style="color:rgba(255,68,255,.8);">SPIN</span></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+// ─── Mobile detection (runs before anything else) ───
+// Adds body.is-mobile on touch devices. Desktop is never affected.
+(function(){
+  if(navigator.maxTouchPoints>0||'ontouchstart' in window){
+    document.body.classList.add('is-mobile');
+  }
+})();
+
+// ═══ REAL WALLET CONNECT — X1 Wallet + Backpack ═══
+let walletConnected=false,walletAddress='',walletProvider=null;
+let walletReconnectExpectedAddress='';
+
+function dismissOverlay(){
+  document.getElementById('walletOverlay').style.transition='opacity .5s';
+  document.getElementById('walletOverlay').style.opacity='0';
+  setTimeout(()=>document.getElementById('walletOverlay').style.display='none',500);
+}
+function showConnected(addr,type){
+  const short=addr.slice(0,4)+'...'+addr.slice(-4);
+  walletAddress=addr;walletConnected=true;
+  const status=document.getElementById('walletStatus');
+  status.textContent='Connected: '+short;status.style.color='#22ff88';
+  const btn=type==='x1'?document.getElementById('btnX1'):document.getElementById('btnBP');
+  btn.textContent=(type==='x1'?'X1 Wallet':'Backpack')+' \u2714';
+  btn.style.borderColor='rgba(34,255,136,.4)';btn.style.color='#22ff88';btn.style.opacity='1';
+  document.getElementById('walletAddr').textContent=short;
+  setTimeout(dismissOverlay,800);
+}
+
+function isWalletSessionError(err){
+  return /site not connected|wallet not connected|not connected|disconnected|wallet locked/i.test(err?.message||'');
+}
+
+function showWalletReconnect(message){
+  walletReconnectExpectedAddress=walletAddress||walletReconnectExpectedAddress;
+  walletConnected=false;
+  const overlay=document.getElementById('walletOverlay');
+  const status=document.getElementById('walletStatus');
+  if(overlay){overlay.style.display='flex';overlay.style.opacity='1';}
+  if(status){status.textContent=message||'Wallet session expired — unlock and reconnect X1 Wallet.';status.style.color='#ffb454';}
+}
+
+async function ensureWalletApproval(){
+  const provider=walletProvider||window.x1||window.backpack||window.xnft?.solana;
+  if(!provider){
+    showWalletReconnect('Wallet session expired — unlock and reconnect X1 Wallet.');
+    throw new Error('Wallet session expired — unlock and reconnect X1 Wallet');
+  }
+  const expected=walletAddress||walletReconnectExpectedAddress;
+  try{
+    const resp=provider.connect
+      ? await provider.connect()
+      : await provider.request({method:'connect'});
+    const key=provider.publicKey||resp?.publicKey;
+    if(!key)throw new Error('Wallet session expired — unlock and reconnect X1 Wallet');
+    const addr=key.toString();
+    if(expected&&addr!==expected){
+      showWalletReconnect('Wallet account changed — switch back to the wallet that started this run.');
+      throw new Error('Wallet account changed — reconnect the original wallet');
+    }
+    walletProvider=provider;
+    walletConnected=true;
+    walletReconnectExpectedAddress='';
+    return provider;
+  }catch(err){
+    if(isWalletSessionError(err)){
+      showWalletReconnect('Wallet session expired — unlock and reconnect X1 Wallet.');
+      throw new Error('Wallet session expired — unlock and reconnect X1 Wallet');
+    }
+    throw err;
+  }
+}
+
+// X1 Wallet — uses window.x1 (Solana-style API on X1 chain)
+async function connectX1(){
+  const status=document.getElementById('walletStatus');
+  const btn=document.getElementById('btnX1');
+  if(!window.x1){
+    status.textContent='X1 Wallet not detected. Install from Chrome Web Store.';
+    status.style.color='#ff6644';
+    window.open('https://chromewebstore.google.com/detail/x1-wallet/kcfmcpdmlchhbikbogddmgopmjbflnae','_blank');
+    return;
+  }
+  try{
+    btn.style.opacity='.5';btn.textContent='Connecting...';
+    status.textContent='Requesting X1 Wallet approval...';status.style.color='rgba(0,212,255,.6)';
+    const resp=await window.x1.connect();
+    const addr=resp.publicKey?resp.publicKey.toString():resp.toString();
+    if(walletReconnectExpectedAddress&&addr!==walletReconnectExpectedAddress){
+      throw new Error('Wallet account changed — switch back to the wallet that started this run');
+    }
+    walletProvider=window.x1;
+    walletReconnectExpectedAddress='';
+    showConnected(addr,'x1');
+  }catch(err){
+    btn.style.opacity='1';btn.textContent='X1 Wallet';
+    status.textContent=err.message||'Connection rejected';status.style.color='#ff6644';
+  }
+}
+
+// Backpack Wallet — uses window.backpack (Solana-style API)
+async function connectBackpack(){
+  const status=document.getElementById('walletStatus');
+  const btn=document.getElementById('btnBP');
+  if(!window.backpack&&!window.xnft){
+    status.textContent='Backpack not detected. Install from backpack.app';
+    status.style.color='#ff6644';
+    window.open('https://www.backpack.app/','_blank');
+    return;
+  }
+  try{
+    btn.style.opacity='.5';btn.textContent='Connecting...';
+    status.textContent='Requesting Backpack approval...';status.style.color='rgba(168,85,247,.6)';
+    const provider=window.backpack||window.xnft?.solana;
+    const resp=await provider.connect();
+    const addr=resp.publicKey?resp.publicKey.toString():resp.toString();
+    if(walletReconnectExpectedAddress&&addr!==walletReconnectExpectedAddress){
+      throw new Error('Wallet account changed — switch back to the wallet that started this run');
+    }
+    walletProvider=provider;
+    walletReconnectExpectedAddress='';
+    showConnected(addr,'bp');
+  }catch(err){
+    btn.style.opacity='1';btn.textContent='Backpack Wallet';
+    status.textContent=err.message||'Connection rejected';status.style.color='#ff6644';
+  }
+}
+
+// Auto-detect installed wallets and highlight them
+(function detectWallets(){
+  const btnX1=document.getElementById('btnX1');
+  const btnBP=document.getElementById('btnBP');
+  const status=document.getElementById('walletStatus');
+  const detected=[];
+  if(window.x1){detected.push('X1 Wallet');btnX1.style.borderColor='rgba(0,212,255,.5)';}
+  else{btnX1.style.opacity='.6';}
+  if(window.backpack||window.xnft){detected.push('Backpack');btnBP.style.borderColor='rgba(168,85,247,.5)';}
+  else{btnBP.style.opacity='.6';}
+  if(detected.length)status.textContent='Detected: '+detected.join(', ');
+  else status.textContent='No wallet detected — install X1 Wallet or Backpack';
+
+  // Auto-reconnect if already approved
+  if(window.x1&&window.x1._connected&&window.x1._publicKey){
+    showConnected(window.x1._publicKey.toString(),'x1');walletProvider=window.x1;
+  }
+})();
+
+document.getElementById('btnX1').addEventListener('click',connectX1);
+document.getElementById('btnBP').addEventListener('click',connectBackpack);
+// Hover effects
+document.getElementById('btnX1').addEventListener('mouseenter',function(){if(!walletConnected)this.style.background='rgba(0,212,255,.15)';this.style.boxShadow='0 0 15px rgba(0,212,255,.2)';});
+document.getElementById('btnX1').addEventListener('mouseleave',function(){this.style.background='rgba(0,212,255,.08)';this.style.boxShadow='none';});
+document.getElementById('btnBP').addEventListener('mouseenter',function(){if(!walletConnected)this.style.background='rgba(168,85,247,.15)';this.style.boxShadow='0 0 15px rgba(168,85,247,.2)';});
+document.getElementById('btnBP').addEventListener('mouseleave',function(){this.style.background='rgba(168,85,247,.08)';this.style.boxShadow='none';});
+
+// ═══ ON-CHAIN: Burn AGI & Mint X1X (X1 Blockchain) ═══
+const X1_CONFIG={
+  mode:'live',// 'mock' for testing, 'live' for real transactions
+  rpcUrl:'https://rpc.mainnet.x1.xyz',
+  agiMint:'7SXmUpcBGSAwW5LmtzQVF9jHswZ7xzmdKqWa4nDgL3ER',
+  x1xMint:'7z2PRr3SXJsVpvpqSnvMphjbwpWgigFXpXoozqjc3N46',
+  gameProgramId:'BtEdQBkQQMs1u1wFaMutrzVu54FyQrVWaRf2qpbxWqi4',
+  waveAgiBurn:w=>w*100,
+  waveX1xMint:w=>w*1000,
+};
+let x1Connection=null,agiDecimals=9,agiTokenProgram=null,agiAta=null,x1xAta=null;
+let statePda=null,sessionPda=null,sessionBump=null,x1xAtaExists=false;
+const TOKEN_PROGRAM_ID_STR='TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+const TOKEN_2022_ID_STR='TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
+const ASSOC_TOKEN_STR='ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL';
+const MEMO_STR='MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
+
+function getX1(){
+  if(!window.solanaWeb3)return null;
+  if(!x1Connection)x1Connection=new solanaWeb3.Connection(X1_CONFIG.rpcUrl,'confirmed');
+  return x1Connection;
+}
+function pk(s){return new solanaWeb3.PublicKey(s);}
+
+// Derive Associated Token Address (same as @solana/spl-token getAssociatedTokenAddress)
+function deriveATA(owner,mint,tokenProgramId){
+  const seeds=[owner.toBuffer(),pk(tokenProgramId||TOKEN_PROGRAM_ID_STR).toBuffer(),mint.toBuffer()];
+  return solanaWeb3.PublicKey.findProgramAddressSync(seeds,pk(ASSOC_TOKEN_STR))[0];
+}
+
+// Create ATA instruction
+function createATAInstruction(payer,ata,owner,mint,tokenProgramId){
+  return new solanaWeb3.TransactionInstruction({
+    programId:pk(ASSOC_TOKEN_STR),
+    keys:[
+      {pubkey:payer,isSigner:true,isWritable:true},
+      {pubkey:ata,isSigner:false,isWritable:true},
+      {pubkey:owner,isSigner:false,isWritable:false},
+      {pubkey:mint,isSigner:false,isWritable:false},
+      {pubkey:solanaWeb3.SystemProgram.programId,isSigner:false,isWritable:false},
+      {pubkey:pk(tokenProgramId||TOKEN_PROGRAM_ID_STR),isSigner:false,isWritable:false},
+    ],
+    data:Buffer.alloc(0),
+  });
+}
+
+async function loadMintInfo(){
+  try{
+    const conn=getX1();if(!conn||!walletProvider?.publicKey)return;
+    const wk=pk(walletProvider.publicKey.toString());
+    const am=pk(X1_CONFIG.agiMint);
+    const info=await conn.getAccountInfo(am);
+    if(!info)return;
+    agiTokenProgram=info.owner.toString();
+    // Read decimals from mint data (offset 44, 1 byte)
+    if(info.data&&info.data.length>=45)agiDecimals=info.data[44];
+    agiAta=deriveATA(wk,am,agiTokenProgram);
+  }catch(e){console.error('loadMintInfo:',e);}
+}
+
+async function loadProgramState(){
+  try{
+    const conn=getX1();if(!conn||!walletProvider?.publicKey)return;
+    const wk=pk(walletProvider.publicKey.toString());
+    const pid=pk(X1_CONFIG.gameProgramId);
+    const am=pk(X1_CONFIG.agiMint);
+    const xm=pk(X1_CONFIG.x1xMint);
+    [statePda]=solanaWeb3.PublicKey.findProgramAddressSync(
+      [new TextEncoder().encode('state'),am.toBuffer(),xm.toBuffer()],pid);
+    [sessionPda,sessionBump]=solanaWeb3.PublicKey.findProgramAddressSync(
+      [new TextEncoder().encode('gunner_session'),statePda.toBuffer(),wk.toBuffer()],pid);
+    x1xAta=deriveATA(wk,xm,TOKEN_PROGRAM_ID_STR);
+    try{await conn.getAccountInfo(x1xAta);x1xAtaExists=true;}catch{x1xAtaExists=false;}
+  }catch(e){console.error('loadProgramState:',e);}
+}
+
+function buildClaimWaveIxData(wave){
+  const d=new Uint8Array(16);
+  d.set([215,35,176,137,172,176,45,228],0);// claim_wave_gunner discriminator
+  let n=BigInt(wave);
+  for(let i=0;i<8;i++){d[8+i]=Number(n&0xffn);n>>=8n;}
+  return d;
+}
+
+// Main on-chain claim function — called after wave clear
+async function claimWaveOnChain(waveNum){
+  const agiEst=X1_CONFIG.waveAgiBurn(waveNum);
+  const x1xEst=X1_CONFIG.waveX1xMint(waveNum);
+  let phase='preparing';
+  let sig=null;
+  const failed=(outcome,message,txSig=null)=>{
+    showClaimStatus(message,outcome==='uncertain'?'#ff8800':'#ff6644');
+    return{ok:false,outcome,message,sig:txSig};
+  };
+
+  if(X1_CONFIG.mode==='mock'){
+    const message=`Mock: Wave ${waveNum} → Burned ${agiEst} AGI, Minted ${x1xEst} X1X!`;
+    showClaimStatus(message,'#22ff88');
+    return{ok:true,outcome:'confirmed',message,sig:'mock'};
+  }
+
+  try{
+    await ensureWalletApproval();
+    const conn=getX1();
+    const wk=pk(walletProvider.publicKey.toString());
+
+    if(!agiAta||!statePda||!sessionPda||!x1xAta){
+      await loadMintInfo();await loadProgramState();
+      if(!agiAta||!statePda)return failed('retryable','Missing accounts — reconnect wallet and try claim again');
+    }
+
+    showClaimStatus(`🔥 Burning ${agiEst} AGI → Minting ${x1xEst} X1X... approve in wallet`,'#ffd700');
+
+    // Check XNT balance for gas
+    const bal=await conn.getBalance(wk);
+    if(bal<1_000_000)return failed('retryable','⚠️ Not enough XNT for fees! Get XNT at xdex.x1.xyz');
+
+    // Check AGI balance
+    try{
+      const agiInfo=await conn.getAccountInfo(agiAta);
+      if(agiInfo&&agiInfo.data){
+        const amtBytes=agiInfo.data.slice(64,72);
+        const agiBal=Number(new DataView(amtBytes.buffer,amtBytes.byteOffset,8).getBigUint64(0,true))/Math.pow(10,agiDecimals);
+        if(agiBal<agiEst)return failed('retryable',`⚠️ Need ${agiEst} AGI but have ${agiBal.toFixed(1)}. Get AGI at xdex.x1.xyz`);
+      }
+    }catch{return failed('retryable','⚠️ No AGI tokens! Get AGI at xdex.x1.xyz');}
+
+    const pid=pk(X1_CONFIG.gameProgramId);
+    const am=pk(X1_CONFIG.agiMint);
+    const xm=pk(X1_CONFIG.x1xMint);
+    const ixData=buildClaimWaveIxData(waveNum);
+
+    const tx=new solanaWeb3.Transaction();
+
+    // Memo — on-chain proof
+    tx.add(new solanaWeb3.TransactionInstruction({
+      programId:pk(MEMO_STR),
+      keys:[{pubkey:wk,isSigner:true,isWritable:false}],
+      data:new TextEncoder().encode(`MoltMan Wave ${waveNum} Clear\nBurn ${agiEst} AGI → Mint ${x1xEst} X1X\nDeflationary game rewards on X1 Blockchain`)
+    }));
+
+    // Create X1X ATA if needed
+    if(!x1xAtaExists){
+      tx.add(createATAInstruction(wk,x1xAta,wk,xm,TOKEN_PROGRAM_ID_STR));
+    }
+
+    // claim_wave instruction
+    tx.add(new solanaWeb3.TransactionInstruction({
+      programId:pid,
+      keys:[
+        {pubkey:statePda,isSigner:false,isWritable:true},
+        {pubkey:sessionPda,isSigner:false,isWritable:true},
+        {pubkey:wk,isSigner:true,isWritable:true},
+        {pubkey:am,isSigner:false,isWritable:true},
+        {pubkey:agiAta,isSigner:false,isWritable:true},
+        {pubkey:xm,isSigner:false,isWritable:true},
+        {pubkey:x1xAta,isSigner:false,isWritable:true},
+        {pubkey:pk(agiTokenProgram||TOKEN_PROGRAM_ID_STR),isSigner:false,isWritable:false},
+        {pubkey:solanaWeb3.SystemProgram.programId,isSigner:false,isWritable:false},
+      ],
+      data:ixData,
+    }));
+
+    tx.feePayer=wk;
+    const{blockhash}=await conn.getLatestBlockhash('processed');
+    tx.recentBlockhash=blockhash;
+
+    phase='signing';
+    const signed=await walletProvider.signTransaction(tx);
+    phase='signed';
+    showClaimStatus('Sending transaction...','#ffd700');
+    sig=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:true,maxRetries:5});
+    phase='submitted';
+    showClaimStatus(`Confirming: ${sig.slice(0,8)}...`,'#ffd700');
+
+    // Poll for confirmation — fast initial check, then short intervals
+    let confirmed=false;
+    await new Promise(r=>setTimeout(r,400));// brief pause for tx to land
+    for(let attempt=0;attempt<20;attempt++){
+      try{
+        const{value}=await conn.getSignatureStatuses([sig]);
+        const s=value&&value[0];
+        if(s&&s.err){
+          const result=MoltManClaimRecovery.onChainFailureResult(s.err,sig);
+          showClaimStatus(result.message,'#ff6644');
+          return result;
+        }
+        if(s&&(s.confirmationStatus==='confirmed'||s.confirmationStatus==='finalized')){confirmed=true;break;}
+      }catch{}
+      await new Promise(r=>setTimeout(r,800));// wait AFTER check, not before
+    }
+    if(!confirmed)return failed('uncertain','Transaction sent but not confirmed. Check transaction before retrying.',sig);
+
+    x1xAtaExists=true;
+    const message=`✓ Burned ${agiEst} AGI → Minted ${x1xEst} X1X!`;
+    showClaimStatus(message,'#22ff88');
+    return{ok:true,outcome:'confirmed',message,sig};
+  }catch(e){
+    console.error('Claim error:',e);
+    const result=MoltManClaimRecovery.classifyClaimException({phase,error:e,sig});
+    showClaimStatus(result.message,result.outcome==='uncertain'?'#ff8800':'#ff6644');
+    return result;
+  }
+}
+
+async function reconcileWaveClaim(sig){
+  try{
+    const conn=getX1();
+    const{value}=await conn.getSignatureStatuses([sig],{searchTransactionHistory:true});
+    const status=value&&value[0];
+    if(status&&status.err){
+      return MoltManClaimRecovery.onChainFailureResult(status.err,sig);
+    }
+    if(status&&(status.confirmationStatus==='confirmed'||status.confirmationStatus==='finalized')){
+      return{ok:true,outcome:'confirmed',message:'Transaction confirmed',sig};
+    }
+    return{ok:false,outcome:'uncertain',message:'Transaction is still pending or not visible yet. Check again before retrying.',sig};
+  }catch(e){
+    return{ok:false,outcome:'uncertain',message:'Could not check transaction status. Check again before retrying.',sig};
+  }
+}
+
+function showClaimStatus(msg,col){
+  console.log('[MoltMan Chain]',msg);
+  // Update the wallet status area
+  const el=document.getElementById('walletAddr');
+  if(el){el.textContent=msg;el.style.color=col||'#aaa';}
+}
+
+// Initialize blockchain state after wallet connects
+let _toastTimer=null;
+function showToast(msg,type='info'){
+  const el=document.getElementById('toast');if(!el)return;
+  el.textContent=msg;
+  el.style.borderLeftColor=type==='ok'?'#22ff88':type==='err'?'#ff4444':'#00d4ff';
+  el.classList.remove('active');
+  void el.offsetWidth;// force reflow to restart animation
+  el.classList.add('active');
+  if(_toastTimer)clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(()=>el.classList.remove('active'),3100);
+}
+
+async function startSessionOnChain(){
+  try{
+    const conn=getX1();
+    if(!conn||!statePda||!sessionPda)return;
+    await ensureWalletApproval();
+    showToast('Starting X1 session\u2026','info');
+    const wk=pk(walletProvider.publicKey.toString());
+    const tx=new solanaWeb3.Transaction();
+    tx.add(new solanaWeb3.TransactionInstruction({
+      programId:pk(X1_CONFIG.gameProgramId),
+      keys:[
+        {pubkey:statePda,isSigner:false,isWritable:false},
+        {pubkey:sessionPda,isSigner:false,isWritable:true},
+        {pubkey:wk,isSigner:true,isWritable:true},
+        {pubkey:solanaWeb3.SystemProgram.programId,isSigner:false,isWritable:false},
+      ],
+      data:new Uint8Array([178,91,163,60,179,148,235,199])// start_session_gunner discriminator
+    }));
+    tx.feePayer=wk;
+    const{blockhash}=await conn.getLatestBlockhash('processed');
+    tx.recentBlockhash=blockhash;
+    const signed=await walletProvider.signTransaction(tx);
+    const sig=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:true});
+    console.log('[MoltMan] Session started:',sig);
+    showToast('\u2713 X1 session active \u00B7 ready to earn','ok');
+  }catch(e){
+    if(e.message?.includes('already in use')){
+      showToast('\u2713 Session active \u00B7 ready to earn','ok');
+    }else if(!e.message?.includes('rejected')){
+      console.warn('[MoltMan] Session start:',e.message);
+      showToast('Session init failed \u00B7 reconnect wallet','err');
+    }
+  }
+}
+
+const origShowConnected=showConnected;
+showConnected=function(addr,type){
+  origShowConnected(addr,type);
+  const short=addr?addr.slice(0,5)+'\u2026'+addr.slice(-4):'';
+  showToast('\uD83D\uDD17 '+type+' connected \u00B7 '+short,'ok');
+  setTimeout(async()=>{
+    try{
+      await loadMintInfo();
+      await loadProgramState();
+      console.log('X1 chain state loaded');
+      // Start on-chain session so wave-claim instructions work
+      await startSessionOnChain();
+    }catch(e){console.error('Chain init:',e);}
+  },500);
+};
+
+(()=>{
+/* ═══ SYNTHARA SPRITE ═══ */
+const syntharaImg=new Image();syntharaImg.src='Synthara.jpg';
+
+/* ═══ AUDIO ═══ */
+const AC=window.AudioContext||window.webkitAudioContext;let ac;
+function ea(){if(!ac)ac=new AC();}
+function tone(f,d,t='square',v=.06,sl=0){ea();const o=ac.createOscillator(),g=ac.createGain();o.type=t;
+  o.frequency.setValueAtTime(f,ac.currentTime);if(sl)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+sl),ac.currentTime+d);
+  g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}
+const sfx={
+  coin(){tone(880,.03,'sine',.02);setTimeout(()=>tone(1320,.04,'sine',.018),25);},
+  power(){tone(330,.2,'sine',.04,200);setTimeout(()=>tone(440,.15,'triangle',.03),80);},
+  dash(){tone(200,.12,'triangle',.06,800);setTimeout(()=>tone(800,.1,'sine',.04),50);setTimeout(()=>tone(1200,.06,'sine',.025),90);},
+  smash(){tone(150,.2,'triangle',.07,900);setTimeout(()=>tone(660,.12,'sine',.05),40);setTimeout(()=>tone(1320,.15,'sine',.04),100);setTimeout(()=>tone(1760,.1,'sine',.03),160);},
+  eatAI(){tone(523,.08,'sine',.04);setTimeout(()=>tone(784,.1,'sine',.035),60);setTimeout(()=>tone(1047,.08,'sine',.03),120);},
+  death(){tone(440,.15,'sine',.04,-80);setTimeout(()=>tone(330,.2,'sine',.035,-60),100);setTimeout(()=>tone(220,.3,'triangle',.03,-40),200);},
+  wave(){[0,80,160,240,320].forEach((t,i)=>setTimeout(()=>tone(523+i*66,.15,'sine',.035),t));},
+  win(){[0,80,160,240,320,400].forEach((t,i)=>setTimeout(()=>tone(523*(1+i*.12),.18,'sine',.04),t));setTimeout(()=>tone(1047,.3,'triangle',.03),500);},
+  x1x(){tone(660,.1,'sine',.04);setTimeout(()=>tone(880,.12,'sine',.035),70);setTimeout(()=>tone(1320,.15,'triangle',.03),150);setTimeout(()=>tone(1760,.08,'sine',.02),220);},
+  drop(){tone(880,.08,'sine',.03);setTimeout(()=>tone(1320,.06,'sine',.025),50);},
+  dropSpawn(){tone(660,.05,'triangle',.02);setTimeout(()=>tone(880,.04,'sine',.015),35);},
+  boss(){// Boss wave — ominous descending pulse
+    tone(880,.08,'sine',.04,-200);setTimeout(()=>tone(660,.1,'triangle',.05,-150),130);
+    setTimeout(()=>tone(440,.15,'triangle',.055,-100),280);setTimeout(()=>tone(220,.35,'sawtooth',.05,-80),460);},
+  txOk(){// Chain TX confirmed — rising digital ping
+    tone(880,.05,'sine',.05);
+    setTimeout(()=>tone(1318,.07,'sine',.05),60);
+    setTimeout(()=>tone(1760,.1,'sine',.045),130);
+    setTimeout(()=>tone(2093,.18,'sine',.04,-200),210);},
+  txFail(){// Chain TX failed/rejected — descending buzz
+    tone(440,.07,'square',.06);
+    setTimeout(()=>tone(300,.12,'triangle',.05,-80),80);
+    setTimeout(()=>tone(180,.2,'triangle',.04,-60),190);},
+  coinDash(){// Coin Dash activated — explosive golden arpeggio
+    tone(440,.04,'sine',.05);setTimeout(()=>tone(660,.04,'sine',.055),50);
+    setTimeout(()=>tone(880,.05,'sine',.06),100);setTimeout(()=>tone(1320,.06,'sine',.065),155);
+    setTimeout(()=>tone(1760,.08,'sine',.07),215);setTimeout(()=>tone(2637,.18,'sine',.065,-150),285);}
+};
+
+/* ═══ CANVAS ═══ */
+const cv=document.getElementById('g'),cx=cv.getContext('2d');
+const T=28,C=28,R=28,W=C*T,H=R*T;
+cv.width=W;cv.height=H;
+const scEl=document.getElementById('sc'),wvEl=document.getElementById('wv');
+const stEl=document.getElementById('st'),stBox=document.getElementById('stBox');
+const alEl=document.getElementById('al'),afEl=document.getElementById('af');
+const agEl=document.getElementById('ag'),xmEl=document.getElementById('xm');
+const pbEl=document.getElementById('pb'),pbBox=document.getElementById('pbBox');
+const PB_KEY='moltman_pb_v1';
+let personalBest=parseInt(localStorage.getItem(PB_KEY)||'0',10);
+let pbBeaten=false;// tracks if we already flashed this session
+function loadPB(){personalBest=parseInt(localStorage.getItem(PB_KEY)||'0',10);pbBeaten=false;}
+function savePB(s){if(s>personalBest){personalBest=s;localStorage.setItem(PB_KEY,String(s));}}
+function updPB(){
+  if(personalBest>0){pbEl.textContent=personalBest.toLocaleString();}
+  else{pbEl.textContent='\u2014';}
+  const beating=score>personalBest&&personalBest>0;
+  if(beating&&!pbBeaten){
+    pbBeaten=true;
+    pbBox.style.borderColor='rgba(255,215,0,.7)';
+    pbEl.style.color='#ffd700';
+    pbEl.style.textShadow='0 0 8px #ffd700';
+    spawnTxt(W/2,H/2-30,'NEW BEST!','#ffd700');
+    tone(1047,.1,'sine',.04);setTimeout(()=>tone(1319,.08,'sine',.035),80);setTimeout(()=>tone(1568,.12,'sine',.04),160);
+  } else if(!beating){
+    pbBox.style.borderColor='rgba(255,215,0,.15)';
+    pbEl.style.color='rgba(255,215,0,.45)';
+    pbEl.style.textShadow='';
+  }
+}
+
+/* ═══ DIRECTIONS ═══ */
+const dirs={left:{x:-1,y:0},right:{x:1,y:0},up:{x:0,y:-1},down:{x:0,y:1}};
+const dirArr=Object.values(dirs);
+const dirKeys=Object.keys(dirs);
+
+/* ═══ MAZE STATE ═══ */
+const wallSet=new Set(),gateSet=new Set();
+let pelletSet=new Set(),powerSet=new Set(),penSet=new Set();
+let wallEdges=[],wallTiles=[];// wallTiles: pre-cached for batched draw
+function id(x,y){return(x<<8)|y;}
+function inB(x,y){return x>=0&&y>=0&&x<C&&y<R;}
+function isW(x,y){return !inB(x,y)||wallSet.has(id(x,y));}
+function wkP(x,y){if(!inB(x,y))return false;const i=id(x,y);return !wallSet.has(i)&&!gateSet.has(i);}
+function wkG(x,y){return inB(x,y)&&!wallSet.has(id(x,y));}
+
+/* ═══ MAZE — MIX & MATCH SECTIONS PER WAVE ═══ */
+// Ghost house center (rows 8-18) — always the same
+const MID=[
+"#.####.##.###..###.##.####.#",// 8
+"#.####.##.###..###.##.####.#",// 9
+"#.####.##..........##.####.#",// 10
+"#......##.##....##.##......#",// 11
+"#......##.##----##.##......#",// 12
+"......###.#      #.###......",// 13
+"......###.#      #.###......",// 14
+"#......##.#      #.##......#",// 15
+"#.####.##..........##.####.#",// 16
+"#.####.##.###..###.##.####.#",// 17
+"#.####.##.###..###.##.####.#",// 18
+];
+
+// 6 top sections (rows 0-7) — each feels different
+const TOPS=[
+[ // T0: Classic — big blocks
+"############################",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+],[ // T1: Wide blocks
+"############################",
+"#............##............#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#............##............#",
+],[ // T2: Narrow blocks, extra corridor
+"############################",
+"#............##............#",
+"#.###.######.##.######.###.#",
+"#.###.######.##.######.###.#",
+"#............##............#",
+"#.###.######.##.######.###.#",
+"#.###.######.##.######.###.#",
+"#............##............#",
+],[ // T3: Mixed block sizes
+"############################",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#............##............#",
+],[ // T4: Three corridors, short blocks
+"############################",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+"#.###.######.##.######.###.#",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+],[ // T5: Big blocks + extra vertical corridors
+"############################",
+"#............##............#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#............##............#",
+]];
+
+// 6 bottom sections (rows 19-27) — each feels different
+const BOTS=[
+[ // B0: Classic
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+"############################",
+],[ // B1: Wide blocks
+"#............##............#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#............##............#",
+"############################",
+],[ // B2: Long blocks (original Pac-Man style)
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#...##.......##.......##...#",
+"#.##########.##.##########.#",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+"############################",
+],[ // B3: Extra corridor, narrow blocks
+"#............##............#",
+"#.###.######.##.######.###.#",
+"#.###.######.##.######.###.#",
+"#............##............#",
+"#.###.######.##.######.###.#",
+"#.###.######.##.######.###.#",
+"#.###.######.##.######.###.#",
+"#............##............#",
+"############################",
+],[ // B4: Mixed
+"#............##............#",
+"#.#####.####.##.####.#####.#",
+"#.#####.####.##.####.#####.#",
+"#............##............#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#.####.#####.##.#####.####.#",
+"#............##............#",
+"############################",
+],[ // B5: Dense, more walls
+"#............##............#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#.####.##.########.##.####.#",
+"#............##............#",
+"############################",
+]];
+
+function loadMaze(waveNum){
+  wallSet.clear();gateSet.clear();pelletSet=new Set();powerSet=new Set();penSet=new Set();
+  const w=waveNum;
+  // Pick top and bottom sections — different combos each wave
+  const ti=w<=1?0:(w-1)%TOPS.length;
+  const bi=w<=1?0:(w)%BOTS.length;
+  const top=TOPS[ti],bot=BOTS[bi];
+  // Assemble full maze: top(8) + mid(11) + bot(9) = 28
+  const rows=[];
+  for(let i=0;i<8;i++)rows.push(top[i].split(''));
+  for(let i=0;i<11;i++)rows.push(MID[i].split(''));
+  for(let i=0;i<9;i++)rows.push(bot[i].split(''));
+
+  // Place power pellets in the top and bottom sections
+  // Find corridor rows (mostly dots) and put orbs at corners
+  for(const y of[1,2,3,4,5,6]){if(rows[y][1]==='.')rows[y][1]='o';break;}
+  for(const y of[1,2,3,4,5,6]){if(rows[y][26]==='.')rows[y][26]='o';break;}
+  for(const y of[25,24,23,22,21,20]){if(rows[y]&&rows[y][1]==='.')rows[y][1]='o';break;}
+  for(const y of[25,24,23,22,21,20]){if(rows[y]&&rows[y][26]==='.')rows[y][26]='o';break;}
+
+  // Shift tunnel — different row each wave
+  const tunnelOpts=[13,1,26,7,19];
+  const tRow=tunnelOpts[w%tunnelOpts.length];
+  if(tRow!==13&&tRow!==14){
+    rows[13]="#.....###.#      #.###.....#".split('');
+    rows[14]="#.....###.#      #.###.....#".split('');
+    if(rows[tRow]){const tr=rows[tRow];tr[0]='.';tr[1]='.';tr[26]='.';tr[27]='.';}
+  }
+
+  // Load into game
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+    const ch=rows[y]?.[x]||'#';const i=id(x,y);
+    if(ch==='#')wallSet.add(i);
+    else if(ch==='-')gateSet.add(i);
+    else if(ch==='.')pelletSet.add(i);
+    else if(ch==='o')powerSet.add(i);
+  }
+  // Build penSet: tiles not reachable by the player (wkP treats gates as walls).
+  // BFS from top-left corner through wkP-passable tiles = main maze reachable set.
+  // Everything non-wall, non-gate NOT in that set = ghost pen interior.
+  penSet=new Set();
+  {let sx=1,sy=1;
+   outer:for(let y=1;y<6;y++)for(let x=1;x<6;x++){if(wkP(x,y)){sx=x;sy=y;break outer;}}
+   const reach=new Set([id(sx,sy)]),rq=[[sx,sy]];let rqi=0;
+   while(rqi<rq.length){const[rx,ry]=rq[rqi++];
+     for(const d of dirArr){let nx=rx+d.x,ny=ry+d.y;
+       if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+       if(!inB(nx,ny))continue;const nk=id(nx,ny);
+       if(reach.has(nk)||wallSet.has(nk)||gateSet.has(nk))continue;
+       reach.add(nk);rq.push([nx,ny]);}}
+   for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+     const k=id(x,y);
+     if(!wallSet.has(k)&&!gateSet.has(k)&&!reach.has(k))penSet.add(k);}}
+  buildEdges();
+}
+
+function buildEdges(){
+  wallEdges=[];wallTiles=[];
+  for(let y=0;y<R;y++)for(let x=0;x<C;x++){
+    if(!wallSet.has(id(x,y)))continue;
+    const px=x*T,py=y*T;
+    const top=!isW(x,y-1),bot=!isW(x,y+1),left=!isW(x-1,y),right=!isW(x+1,y);
+    if(top) wallEdges.push(px,py,px+T,py);
+    if(bot) wallEdges.push(px,py+T,px+T,py+T);
+    if(left) wallEdges.push(px,py,px,py+T);
+    if(right) wallEdges.push(px+T,py,px+T,py+T);
+    wallTiles.push(px,py,top?1:0,bot?1:0,left?1:0,right?1:0);// 6 numbers per tile
+  }
+  bgGradWave=-1;// invalidate background cache when maze changes
+  buildGlowCanvas();
+}
+
+/* ─── Offscreen glow canvas — rebuilt once per wave, blitted each frame ─── */
+let glowOC=null,glowOX=null;
+function buildGlowCanvas(){
+  if(!glowOC){glowOC=document.createElement('canvas');glowOC.width=W;glowOC.height=H;}
+  glowOX=glowOC.getContext('2d');
+  glowOX.clearRect(0,0,W,H);
+  const th=getTheme(typeof wave!=='undefined'?wave:1);
+  glowOX.lineCap='round';glowOX.lineJoin='round';
+  // Wide bloom — very blurry, widest line
+  glowOX.shadowColor=th.edge;glowOX.shadowBlur=22;
+  glowOX.strokeStyle=th.glow;glowOX.lineWidth=12;glowOX.globalAlpha=.28;
+  glowOX.beginPath();
+  for(let i=0;i<wallEdges.length;i+=4){glowOX.moveTo(wallEdges[i],wallEdges[i+1]);glowOX.lineTo(wallEdges[i+2],wallEdges[i+3]);}
+  glowOX.stroke();
+  // Mid bloom
+  glowOX.shadowBlur=10;glowOX.lineWidth=5;glowOX.globalAlpha=.45;
+  glowOX.beginPath();
+  for(let i=0;i<wallEdges.length;i+=4){glowOX.moveTo(wallEdges[i],wallEdges[i+1]);glowOX.lineTo(wallEdges[i+2],wallEdges[i+3]);}
+  glowOX.stroke();
+  // Tight bright core
+  glowOX.shadowBlur=3;glowOX.strokeStyle=th.edge;glowOX.lineWidth=1.5;glowOX.globalAlpha=1;
+  glowOX.beginPath();
+  for(let i=0;i<wallEdges.length;i+=4){glowOX.moveTo(wallEdges[i],wallEdges[i+1]);glowOX.lineTo(wallEdges[i+2],wallEdges[i+3]);}
+  glowOX.stroke();
+  // Hair highlight
+  glowOX.shadowBlur=0;glowOX.strokeStyle='rgba(255,255,255,.13)';glowOX.lineWidth=.6;glowOX.globalAlpha=.6;
+  glowOX.beginPath();
+  for(let i=0;i<wallEdges.length;i+=4){glowOX.moveTo(wallEdges[i],wallEdges[i+1]);glowOX.lineTo(wallEdges[i+2],wallEdges[i+3]);}
+  glowOX.stroke();
+  glowOX.globalAlpha=1;glowOX.shadowBlur=0;
+}
+
+function hexToRgba(hex,a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/* ═══ FX ═══ */
+const isMobileDevice=navigator.maxTouchPoints>0||'ontouchstart' in window;
+let parts=[],floats=[],trails=[];
+const MAX_PARTS=isMobileDevice?60:120;
+const MAX_TRAILS=isMobileDevice?40:80;
+function spawnP(x,y,col,n=6,sp=50){
+  if(isMobileDevice)n=Math.ceil(n*.55);// fewer particles on mobile
+  if(parts.length>MAX_PARTS)parts.splice(0,parts.length-Math.floor(MAX_PARTS*.66));
+  for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random()*.7);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col,sz:1+Math.random()*1.8});}
+}
+function spawnTxt(x,y,t,c='#ffd700'){if(floats.length>20)floats.shift();floats.push({x,y,t,c,life:1,vy:-28});}
+let shkT=0,shkI=0;function shake(i=3,d=.15){shkI=i;shkT=d;}
+
+/* ═══ THEME ═══ */
+const themes=[
+  {edge:'#00ccff',glow:'rgba(0,200,255,.3)',fill:'rgba(6,12,28,.6)',floor:'#030810'},
+  {edge:'#a855f7',glow:'rgba(168,85,247,.3)',fill:'rgba(16,8,28,.6)',floor:'#08040e'},
+  {edge:'#ff5533',glow:'rgba(255,85,51,.3)',fill:'rgba(28,10,6,.6)',floor:'#0e0604'},
+  {edge:'#22ff88',glow:'rgba(34,255,136,.3)',fill:'rgba(6,28,14,.6)',floor:'#030e06'},
+  {edge:'#ff2d78',glow:'rgba(255,45,120,.3)',fill:'rgba(28,6,14,.6)',floor:'#0e0308'},
+  {edge:'#ffaa00',glow:'rgba(255,170,0,.3)',fill:'rgba(28,18,4,.6)',floor:'#0e0804'},
+  {edge:'#00ffcc',glow:'rgba(0,255,200,.3)',fill:'rgba(4,28,22,.6)',floor:'#020e0a'},
+  {edge:'#ff66aa',glow:'rgba(255,102,170,.3)',fill:'rgba(28,8,18,.6)',floor:'#0e0408'},
+  {edge:'#88ccff',glow:'rgba(136,200,255,.3)',fill:'rgba(10,16,28,.6)',floor:'#050a10'},
+  {edge:'#ccff44',glow:'rgba(200,255,68,.3)',fill:'rgba(18,28,6,.6)',floor:'#0a0e02'},
+];
+function getTheme(w){return themes[(w-1)%themes.length];}
+
+/* ═══ DROPS ═══ */
+const DROP_TYPES=[
+  {name:'SPIN',col:'#ff44ff',icon:'Q',dur:0},
+  {name:'DASH',col:'#ff9100',icon:'D',dur:0},
+  {name:'SHIELD',col:'#ffd600',icon:'\u2666',dur:300},
+  {name:'BOMB',col:'#44ddaa',icon:'\u25CF',dur:0},
+  {name:'GRAB',col:'#ffd700',icon:'E',dur:0}
+];
+let activeDrop=null,dropTimer=0;
+
+/* ═══ BOMB SYSTEM ═══ */
+let playerBombs=0,maxBombs=3;
+let placedBombs=[],enemyBombs=[];
+const crackSet=new Set();// destructible walls
+let explosions=[];// visual FX for explosions
+
+function placeBomb(){
+  if(!pac||playerBombs<=0||state!=='Playing')return;
+  // Don't place on top of existing bomb
+  if(placedBombs.some(b=>b.gx===pac.gx&&b.gy===pac.gy))return;
+  playerBombs--;
+  placedBombs.push({gx:pac.gx,gy:pac.gy,x:pac.gx*T+T/2,y:pac.gy*T+T/2,timer:180,owner:'player'});// 3 sec fuse
+  tone(200,.08,'triangle',.04);
+  updHud();
+}
+
+function explodeBomb(b){
+  const bx=b.gx,by=b.gy;
+  shake(5,.2);tone(120,.25,'sawtooth',.06,400);
+  spawnP(b.x,b.y,'#ff4400',16,90);spawnP(b.x,b.y,'#ffaa00',10,60);
+  explosions.push({x:b.x,y:b.y,life:1});
+  // Explosion radius: + shape, 2 tiles each direction
+  const radius=2;
+  let wallsChanged=false;
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+    for(let d=0;d<=radius;d++){
+      let nx=bx+dx*d,ny=by+dy*d;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!inB(nx,ny))break;
+      const k=id(nx,ny);
+      // Destroy cracked walls
+      if(crackSet.has(k)){
+        crackSet.delete(k);wallSet.delete(k);
+        if(!penSet.has(k))pelletSet.add(k);// reveal a coin (never inside pen)
+        spawnP(nx*T+T/2,ny*T+T/2,'#ff8800',8,50);
+        wallsChanged=true;// defer buildEdges until after all tiles processed
+      }
+      if(wallSet.has(k))break;// solid wall stops blast
+      // Only player bombs kill enemies (enemy bombs never hurt other enemies)
+      if(b.owner==='player'){
+        for(const g of ais){
+          if(g.eaten)continue;
+          const gdx=g.x-(nx*T+T/2),gdy=g.y-(ny*T+T/2);
+          if(gdx*gdx+gdy*gdy<(T*1.2)**2){
+            gCombo++;const pts=300;score+=pts;agiBurned+=15;
+            g.eaten=true;g.fright=0;g.spd=10;g.resp=200;addKillToGrab();
+            spawnP(g.x,g.y,g.col,12,70);spawnTxt(g.x,g.y-10,'BOMBED!','#ff6600');
+            spawnTxt(g.x,g.y-25,`+${pts}`,'#fff');
+          }
+        }
+      }
+      // Damage player from enemy bombs
+      if(b.owner==='enemy'&&pac.inv<=0&&!pac.dashing){
+        const pdx=pac.x-(nx*T+T/2),pdy=pac.y-(ny*T+T/2);
+        if(pdx*pdx+pdy*pdy<(T*1.2)**2){
+          lives--;agiBurned+=5;sfx.death();shake(6,.3);spawnP(pac.x,pac.y,'#ff4444',16,80);
+          pac.smashReady=false;pac.smashUsed=false;updHud();
+          if(lives<=0){lbSaveSession();setSt('Game Over');}else{resetEnts();setSt('Ready');}
+          return;
+        }
+      }
+      // Explosion FX at each tile
+      explosions.push({x:nx*T+T/2,y:ny*T+T/2,life:.8-d*.15});
+    }
+  }
+  if(wallsChanged)buildEdges();// single rebuild after all tiles processed
+  updHud();
+}
+
+function addCrackedWalls(w){
+  // Add some destructible walls (shortcut blocks) — more on later waves
+  crackSet.clear();
+  const numCracks=Math.min(8,Math.floor(w/2)+1);
+  let sd=(w*31337)>>>0;
+  const rng2=()=>{sd^=sd<<13;sd^=sd>>17;sd^=sd<<5;return(sd>>>0)/4294967296;};
+  let placed=0;
+  for(let attempts=0;attempts<200&&placed<numCracks;attempts++){
+    const x=Math.floor(rng2()*26)+1,y=Math.floor(rng2()*26)+1;
+    const k=id(x,y);
+    if(!wallSet.has(k))continue;
+    if(gateSet.has(k))continue;
+    // Must be adjacent to a walkable tile (so it's useful to blow up)
+    let adjOpen=false;
+    for(const d of dirArr){const nx=x+d.x,ny=y+d.y;
+      if(inB(nx,ny)&&!wallSet.has(id(nx,ny))&&!gateSet.has(id(nx,ny))){adjOpen=true;break;}}
+    if(!adjOpen)continue;
+    // Must have walkable tile on opposite side too (creates a shortcut)
+    let isShortcut=false;
+    for(const d of dirArr){
+      const n1x=x+d.x,n1y=y+d.y,n2x=x-d.x,n2y=y-d.y;
+      if(inB(n1x,n1y)&&!wallSet.has(id(n1x,n1y))&&inB(n2x,n2y)&&!wallSet.has(id(n2x,n2y))){isShortcut=true;break;}}
+    if(!isShortcut)continue;
+    crackSet.add(k);placed++;
+  }
+}
+
+/* ═══ ENTITIES ═══ */
+class Ent{
+  constructor(gx,gy,col){this.gx=gx;this.gy=gy;this.dir='left';this.ndir='left';this.col=col;
+    this.spd=6;this.r=T*.36;this.moving=false;this.prog=0;this.tx=gx;this.ty=gy;
+    this.x=gx*T+T/2;this.y=gy*T+T/2;this.prevX=this.x;this.prevY=this.y;}
+}
+class Molt extends Ent{
+  constructor(gx,gy){super(gx,gy,'#e83a3a');this.dc=100;this.dcd=0;this.dashing=false;this.dt2=0;this.inv=0;this.blink=120;
+    this.smashReady=false;this.smashUsed=false;this.speedBoost=0;this.shield=0;this.coinDash=0;}
+}
+let spinAttackReady=false,coresCollected=0,spinFX=0;
+let coinStreak=0;// coins collected since last death — fuels Coin Dash spawn
+let coinDashSpawned=false;// prevent stacking — one active per trigger per wave
+let coinDashTarget=null;// autopilot tile {gx,gy} Coin Dash navigates toward
+// Coin grab FX state
+let grabFX=[];
+let grabCharges=0,killsToGrab=0;// every 3 kills = 3 grab charges
+class AI extends Ent{
+  constructor(gx,gy,col,name,pers){super(gx,gy,col);this.name=name;this.spd=3.5;this.fright=0;
+    this.pers=pers;this.hx=gx;this.hy=gy;this.eaten=false;this.resp=0;this.spin=0;this.pp=Math.random()*6.28;}
+}
+
+/* ═══ STATE ═══ */
+let pac,ais=[],score=0,lives=3,state='Ready',lt=0,tick=0;
+let dmap=new Map(),wave=1,wAnn=0,wTxt='',gCombo=0,cRot=0;
+let dmapGx=-1,dmapGy=-1;// cache coords — only rebuild BFS when pac tile changes
+let bgGrad=null,bgGradWave=-1;// cached background gradient per wave
+let goTick=0;// ticks since Game Over entered
+let shiftHeld=false;// true while Shift is held — shows bomb blast preview
+let agiBurned=0,x1xMinted=0,agiOnChain=0;
+
+function setSt(s){
+  state=s;
+  if(s==='Game Over')goTick=0;
+  const labels={Ready:'READY',Playing:'GO',Paused:'PAUSED','Game Over':'GAME OVER','Wave Clear':'WAVE CLEAR!',Announcing:'...'};
+  stEl.textContent=labels[s]||s;
+  stBox.className='hi '+(s==='Playing'?'wave':'state');
+}
+const lvEl=document.getElementById('lv');
+const grbEl=document.getElementById('grb');
+const bmbEl=document.getElementById('bmb');
+const skDash=document.getElementById('skDash');
+const skGrab=document.getElementById('skGrab');
+const skBomb=document.getElementById('skBomb');
+function updHud(){
+  scEl.textContent=score;
+  wvEl.textContent=wave;
+  updPB();
+  agEl.textContent=agiOnChain;
+  xmEl.textContent=x1xMinted>0?x1xMinted:'\u2014';
+  lvEl.textContent=lives;
+  // Bomb skill
+  bmbEl.textContent=playerBombs;bmbEl.style.color=playerBombs>0?'#ff4444':'#553333';
+  skBomb.className=playerBombs>0?'sk charged':'sk';
+  // Dash skill
+  const p=Math.min(100,pac?pac.dc:0);afEl.style.width=p+'%';
+  if(pac&&pac.smashReady&&!pac.smashUsed){
+    alEl.textContent='SMASH!';alEl.style.color='#00ffcc';skDash.className='sk active';
+  } else if(p>=100){
+    alEl.textContent='READY';alEl.style.color='#22ff88';skDash.className='sk active';
+  } else {
+    alEl.textContent=Math.round(p)+'%';alEl.style.color='#556';skDash.className='sk';
+  }
+  // Grab skill — always visible, locked before wave 3
+  if(wave<3){grbEl.textContent='W3';grbEl.style.color='#444';skGrab.className='sk';}
+  else if(grabCharges>0){grbEl.textContent=grabCharges;grbEl.style.color='#ffd700';skGrab.className='sk charged';}
+  else{grbEl.textContent=killsToGrab+'/3';grbEl.style.color='#665500';skGrab.className='sk';}
+  // Shield indicator
+  const skShield=document.getElementById('skShield');
+  const shv=document.getElementById('shv');
+  if(pac&&pac.shield>0){skShield.style.display='flex';skShield.className='sk charged';shv.textContent='ON';shv.style.color='#ffd600';}
+  else{skShield.style.display='none';}
+  // Spin attack
+  const spnv=document.getElementById('spnv');const skSpin=document.getElementById('skSpin');
+  if(spinAttackReady){spnv.textContent='READY';spnv.style.color='#ff44ff';skSpin.className='sk charged';}
+  else{spnv.textContent=coresCollected+'/4';spnv.style.color='#663366';skSpin.className='sk';}
+}
+
+/* ═══ DIFFICULTY ═══ */
+function aiCount(w){if(w<=2)return 1;if(w<=5)return 2;if(w<=10)return 3;return 4;}
+function aiSpd(w){return 2.6+Math.log(w+1)*.28;}
+function pacSpd(w){return 7.2+Math.log(w+1)*.15;}
+function frightDur(w){return Math.max(180,500-Math.log(w+1)*18);}
+function scatterChance(w){return Math.max(.12,.55-Math.log(w+1)*.03);}
+function isBossWave(w){return w>=5&&w%5===0;}
+function getSpawn(i){return[[13,14],[14,14],[12,13],[15,13]][i%4];}
+
+function findOpen(){
+  for(let y=R-3;y>0;y--)for(let x=C/2-3|0;x<=C/2+3;x++)if(wkP(x,y))return[x,y];
+  for(let y=R-3;y>0;y--)for(let x=1;x<C-1;x++)if(wkP(x,y))return[x,y];
+  return[1,1];
+}
+
+// Enemy pool — colors and types shuffled each wave
+const enemyPool=[
+  {col:'#ffdd00',name:'SENTRY',p:'chase'},
+  {col:'#00ff99',name:'WISP',p:'ambush'},
+  {col:'#ff8800',name:'BURNER',p:'patrol'},
+  {col:'#ff55cc',name:'ORACLE',p:'random'},
+  {col:'#ff4444',name:'STRIKER',p:'chase'},
+  {col:'#00ddff',name:'GLITCH',p:'ambush'},
+  {col:'#ffaa44',name:'FLARE',p:'patrol'},
+  {col:'#dd66ff',name:'PHANTOM',p:'random'},
+  {col:'#88ff44',name:'VIPER',p:'chase'},
+  {col:'#ff6699',name:'SPECTRE',p:'ambush'},
+  {col:'#44ffcc',name:'SURGE',p:'patrol'},
+  {col:'#ffcc00',name:'BEACON',p:'random'},
+];
+function pickEnemies(w,n){
+  // Seed shuffle from wave number so same wave = same enemies
+  const pool=[...enemyPool];
+  let s=w*7+13;
+  for(let i=pool.length-1;i>0;i--){s=(s*1103515245+12345)&0x7fffffff;const j=s%((i)+1);[pool[i],pool[j]]=[pool[j],pool[i]];}
+  return pool.slice(0,n);
+}
+function resetEnts(){
+  const[px,py]=findOpen();
+  pac=new Molt(px,py);
+  const n=aiCount(wave);
+  const defs=pickEnemies(wave,n);
+  ais=[];
+  for(let i=0;i<n;i++){
+    const[sx,sy]=getSpawn(i);
+    const a=new AI(sx,sy,defs[i].col,defs[i].name,defs[i].p);
+    const base=aiSpd(wave);
+    const bossBoost=isBossWave(wave)?1.2:1;
+    a.spd=(a.pers==='chase'?base*1.12:a.pers==='ambush'?base*1.06:base)*bossBoost;
+    a.hx=sx;a.hy=sy;ais.push(a);
+  }
+}
+
+function pruneUnreachable(){
+  const vis=new Set();
+  const q=[[pac.gx,pac.gy]];vis.add(id(pac.gx,pac.gy));
+  let qi=0;
+  while(qi<q.length){const[x,y]=q[qi++];
+    for(const d of dirArr){let nx=x+d.x,ny=y+d.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!inB(nx,ny))continue;const k=id(nx,ny);
+      if(!vis.has(k)&&!wallSet.has(k)&&!gateSet.has(k)){vis.add(k);q.push([nx,ny]);}
+    }
+  }
+  for(const k of pelletSet)if(!vis.has(k))pelletSet.delete(k);
+  for(const k of powerSet)if(!vis.has(k))powerSet.delete(k);
+}
+
+function trimDots(){
+  // PacMan-style: fill every tile in a corridor run completely.
+  // Density scales by wave — early waves leave some corridor rows/cols empty,
+  // but every filled row is a full unbroken row (never scattered single dots).
+  pelletSet.clear();
+  const wv=(typeof wave!=='undefined'&&wave>=1)?wave:1;
+
+  // Which maze rows get horizontal coins — skip some on early waves.
+  // Pattern is deterministic (same layout every time for a given wave).
+  // Wave 1-2: ~half the rows    Wave 3-5: ~70%    Wave 6-8: ~85%    Wave 9+: all
+  function fillRow(y){
+    if(wv>=9)return true;
+    if(wv>=6)return(y%7)!==3;
+    if(wv>=3)return(y%5)!==2;
+    return(y%3)!==1; // skip every 3rd row band
+  }
+  // Vertical columns unlock one wave band later — they're tighter to collect
+  function fillCol(x){
+    if(wv>=10)return true;
+    if(wv>=7)return(x%7)!==3;
+    if(wv>=4)return(x%5)!==2;
+    if(wv>=2)return(x%4)!==1;
+    return(x%3)!==1;
+  }
+
+  // Horizontal pass — fill entire runs in selected rows
+  for(let y=0;y<R;y++){
+    if(!fillRow(y))continue;
+    let run=[];
+    for(let x=0;x<=C;x++){
+      const open=x<C&&!wallSet.has(id(x,y))&&!gateSet.has(id(x,y))&&!powerSet.has(id(x,y))&&!penSet.has(id(x,y));
+      if(open)run.push(id(x,y));
+      else{run.forEach(k=>pelletSet.add(k));run=[];}
+    }
+  }
+
+  // Vertical pass — fill entire runs in selected columns
+  for(let x=0;x<C;x++){
+    if(!fillCol(x))continue;
+    let run=[];
+    for(let y=0;y<=R;y++){
+      const open=y<R&&!wallSet.has(id(x,y))&&!gateSet.has(id(x,y))&&!powerSet.has(id(x,y))&&!penSet.has(id(x,y));
+      if(open)run.push(id(x,y));
+      else{run.forEach(k=>pelletSet.add(k));run=[];}
+    }
+  }
+}
+
+let claimPending=false;
+let _pendingNextWave=null;
+let _pendingClaimContext=null;
+let _claimAttemptInFlight=false;
+
+function waveClaimUi(){
+  return{
+    status:document.getElementById('wco-status'),
+    bench:document.getElementById('wco-bench'),
+    retry:document.getElementById('wco-retry'),
+    next:document.getElementById('wco-next'),
+    totals:document.getElementById('wco-totals'),
+    waves:document.getElementById('wco-t-waves'),
+    agi:document.getElementById('wco-t-agi'),
+    x1x:document.getElementById('wco-t-x1x'),
+    score:document.getElementById('wco-t-score'),
+  };
+}
+
+function updateWaveClaimTotals(ctx){
+  const ui=waveClaimUi();
+  if(!ui.totals)return;
+  ui.totals.style.display='block';
+  if(ui.waves)ui.waves.textContent=ctx.waveNum;
+  if(ui.agi)ui.agi.textContent=agiOnChain>0?agiOnChain:'\u2014';
+  if(ui.x1x)ui.x1x.textContent=x1xMinted>0?x1xMinted:'\u2014';
+  if(ui.score)ui.score.textContent=score.toLocaleString();
+}
+
+async function runPendingWaveClaim(mode='submit'){
+  const ctx=_pendingClaimContext;
+  if(!ctx||_claimAttemptInFlight||ctx.settled)return;
+  _claimAttemptInFlight=true;
+  claimPending=true;
+  const ui=waveClaimUi();
+  try{
+    if(ui.retry){ui.retry.style.display='none';ui.retry.disabled=true;}
+    if(ui.next)ui.next.style.display='none';
+    if(ui.status){
+      ui.status.textContent=mode==='check'?'Checking transaction status...':'🔥 Burning AGI → Minting X1X... approve in wallet';
+      ui.status.style.color='#ffd700';
+    }
+
+    let result;
+    try{
+      result=mode==='check'?await reconcileWaveClaim(ctx.sig):await claimWaveOnChain(ctx.waveNum);
+    }catch(e){
+      result={
+        ok:false,
+        outcome:'uncertain',
+        message:'Claim status became uncertain. Check the existing transaction before trying again.',
+        sig:ctx.sig||null,
+      };
+    }
+    if(result.sig)ctx.sig=result.sig;
+
+    if(ui.status){
+      ui.status.textContent=result.message||'Claim did not complete';
+      ui.status.style.color=result.ok?'#22ff88':result.outcome==='uncertain'?'#ff8800':'#ff6644';
+    }
+    if(ctx.sig&&ctx.sig!=='mock'&&ui.bench){
+      ui.bench.href=`https://x1bench.vercel.app/#${ctx.sig}`;
+      ui.bench.style.display='inline';
+    }
+
+    if(result.ok){
+      ctx.recovery=null;
+      x1xAtaExists=true;
+      const firstConfirmation=MoltManClaimRecovery.settleConfirmedOnce(ctx,()=>{
+        agiBurned+=ctx.agiAmt;x1xMinted+=ctx.x1xAmt;agiOnChain+=ctx.agiAmt;
+      });
+      if(firstConfirmation){
+        try{sfx.txOk();}catch(e){console.warn('Claim success sound:',e);}
+        try{lbSaveSession();}catch(e){console.warn('Claim leaderboard update:',e);}
+      }
+      if(ui.status)ui.status.textContent=`✅ Burned ${ctx.agiAmt} AGI → Minted ${ctx.x1xAmt} X1X!`;
+    }else{
+      try{sfx.txFail();}catch(e){console.warn('Claim failure sound:',e);}
+      ctx.recovery=MoltManClaimRecovery.recoveryForResult(result);
+      if(ctx.recovery==='retry'&&ui.retry){
+        ui.retry.textContent='TRY CLAIM AGAIN';ui.retry.style.display='inline-block';
+      }else if(ctx.recovery==='check'&&ui.retry){
+        ui.retry.textContent='CHECK TRANSACTION';ui.retry.style.display='inline-block';
+      }
+    }
+
+    updateWaveClaimTotals(ctx);
+    if(ui.retry)ui.retry.disabled=false;
+    if(ui.next){
+      ui.next.textContent=result.ok?`START WAVE ${ctx.nextWave}`:`SKIP REWARD · START WAVE ${ctx.nextWave}`;
+      ui.next.style.display='inline-block';
+    }
+  }finally{
+    claimPending=false;
+    _claimAttemptInFlight=false;
+  }
+}
+
+function retryWaveClaim(){
+  if(!_pendingClaimContext||_claimAttemptInFlight)return;
+  const operation=MoltManClaimRecovery.operationForRecovery(_pendingClaimContext.recovery);
+  if(operation==='reconcile'){
+    return runPendingWaveClaim('check');// reconcile the existing signature; never rebroadcast here
+  }
+  if(operation==='submit'){
+    return runPendingWaveClaim('submit');// explicit user retry after a definite non-submission/failure
+  }
+}
+window.retryWaveClaim=retryWaveClaim;
+
+function waveClearContinue(){
+  if(claimPending)return;
+  const ov=document.getElementById('waveClearOverlay');
+  if(ov)ov.style.display='none';
+  _pendingClaimContext=null;
+  if(_pendingNextWave!==null){const w=_pendingNextWave;_pendingNextWave=null;startWave(w);}
+}
+window.waveClearContinue=waveClearContinue;
+
+async function handleWaveClear(){
+  setSt('Wave Clear');
+  const agiAmt=X1_CONFIG.waveAgiBurn(wave);
+  const x1xAmt=X1_CONFIG.waveX1xMint(wave);
+
+  const ov=document.getElementById('waveClearOverlay');
+  const oTitle=document.getElementById('wco-title');
+  const oScore=document.getElementById('wco-score');
+  const oBurn=document.getElementById('wco-burn');
+  const oMint=document.getElementById('wco-mint');
+  const ui=waveClaimUi();
+  if(oTitle)oTitle.textContent=`WAVE ${wave} CLEAR!`;
+  if(oScore)oScore.textContent=`Score: ${score.toLocaleString()}`;
+  if(oBurn)oBurn.textContent=`🔥 ${agiAmt} AGI BURNED`;
+  if(oMint)oMint.textContent=`✨ ${x1xAmt} X1X MINTED`;
+  if(ui.status){ui.status.textContent='Waiting for wallet approval...';ui.status.style.color='#ffd700';}
+  if(ui.bench)ui.bench.style.display='none';
+  if(ui.retry)ui.retry.style.display='none';
+  if(ui.next){ui.next.style.display='none';ui.next.textContent=`START WAVE ${wave+1}`;}
+  if(ov)ov.style.display='flex';
+
+  _pendingNextWave=wave+1;
+  _pendingClaimContext={waveNum:wave,nextWave:wave+1,agiAmt,x1xAmt,sig:null,recovery:null,settled:false};
+
+  if(walletConnected&&walletProvider){
+    await runPendingWaveClaim('submit');
+  }else{
+    _pendingClaimContext.recovery='retry';
+    if(ui.status){ui.status.textContent='Connect the original wallet, then try claim again';ui.status.style.color='#ff8800';}
+    if(ui.retry){ui.retry.textContent='TRY CLAIM AGAIN';ui.retry.style.display='inline-block';}
+    if(ui.next){ui.next.textContent=`SKIP REWARD · START WAVE ${wave+1}`;ui.next.style.display='inline-block';}
+    updateWaveClaimTotals(_pendingClaimContext);
+  }
+}
+
+function startWave(w){
+  wave=w;lives=3;loadMaze(w);addCrackedWalls(w);resetEnts();trails=[];
+  trimDots();
+  pruneUnreachable();
+  for(const k of penSet)pelletSet.delete(k);// absolute guarantee — pen is always coin-free
+  activeDrop=null;dropTimer=0;placedBombs=[];enemyBombs=[];explosions=[];
+  coresCollected=0;spinAttackReady=false;spinFX=0;
+  coinStreak=0;coinDashSpawned=false;coinDashTarget=null;if(pac)pac.coinDash=0;dmapGx=-1;dmapGy=-1;
+  // Wave-scaling starting bonuses
+  const boss=isBossWave(w);
+  if(w>=3)playerBombs=Math.min(maxBombs,playerBombs+1);
+  if(w>=9)playerBombs=Math.min(maxBombs,playerBombs+1);
+  if(w>=6&&pac)pac.dc=100;
+  if(boss){playerBombs=Math.min(maxBombs,playerBombs+1);if(pac)pac.dc=100;}
+  wAnn=boss?220:160;wTxt=boss?`BOSS WAVE ${w}`:`WAVE ${w}`;
+  setSt('Announcing');boss?sfx.boss():sfx.wave();updHud();
+}
+let gameSpd=1.0;// 1.0=fast, 0.7=normal
+function continueGame(){
+  // Show continue overlay — actual burn handled by doContinueBurn()
+  const ov=document.getElementById('continueOverlay');
+  const st=document.getElementById('co-status');
+  const yesBtn=document.getElementById('co-yes');
+  if(st)st.textContent='';
+  if(yesBtn){yesBtn.disabled=false;yesBtn.style.opacity='1';}
+  if(ov)ov.style.display='flex';
+}
+window.continueGame=continueGame;
+
+function declineContinue(){
+  const ov=document.getElementById('continueOverlay');
+  if(ov)ov.style.display='none';
+  restart();
+}
+window.declineContinue=declineContinue;
+
+async function doContinueBurn(){
+  const ov=document.getElementById('continueOverlay');
+  const st=document.getElementById('co-status');
+  const yesBtn=document.getElementById('co-yes');
+  const noBtn=document.getElementById('co-no');
+  const costXnt=0.05;
+
+  if(yesBtn){yesBtn.disabled=true;yesBtn.style.opacity='.5';}
+  if(noBtn){noBtn.disabled=true;noBtn.style.opacity='.5';}
+
+  if(X1_CONFIG.mode==='live'){
+    try{
+      await ensureWalletApproval();
+      if(st)st.textContent='Checking balance...';
+      const conn=getX1();
+      const wk=pk(walletProvider.publicKey.toString());
+      const lamports=Math.round(costXnt*1e9);
+
+      // Check XNT balance — need 0.05 XNT for swap + ~0.005 XNT buffer for gas
+      const xntBal=await conn.getBalance(wk);
+      const needed=lamports+5_000_000;// 0.05 + 0.005 XNT
+      if(xntBal<needed){
+        const have=(xntBal/1e9).toFixed(4);
+        sfx.txFail();
+        if(st){st.textContent=`Not enough XNT! Need 0.055 XNT, you have ${have} XNT. Top up at xdex.x1.xyz`;st.style.color='#ff6644';}
+        if(yesBtn){yesBtn.disabled=false;yesBtn.style.opacity='1';}
+        if(noBtn){noBtn.disabled=false;noBtn.style.opacity='1';}
+        return;
+      }
+
+      if(st)st.textContent='Approve in wallet...';
+
+      // XDEX swap addresses (proven on X1 mainnet)
+      const XDEX_PROGRAM=pk('sEsYH97wqmfnkzHedjNcw3zyJdPvUmsa9AixhS4b4fN');
+      const XDEX_POOL=pk('4sn8oCQWPikDxBkyRdd1S6bJ24oYjGF16aR7ZqCSXy4v');
+      const XDEX_AMM=pk('2eFPWosizV6nSAGeSvi5tRgXLoqhjnSesra23ALA248c');
+      const XDEX_XNT_VAULT=pk('FSxoLLMasBzDnqPDU7VzKXDmfp34cKJxXQsoXQEvwECf');
+      const XDEX_AGI_VAULT=pk('ELG1JmpJETYxZCwFBesCrpJDukfrMmND3gKtVnsKtMgi');
+      const XDEX_OBS=pk('CHobHjvibk3Tja3MfWEkVdzbJg8pDxFqh8qJ7WSUUXM4');
+      const WXNT_MINT=pk('So11111111111111111111111111111111111111112');
+      const AGI_MINT=pk(X1_CONFIG.agiMint);
+      const TOKEN_PROG=pk(TOKEN_PROGRAM_ID_STR);
+      const ASSOC_TOKEN=pk(ASSOC_TOKEN_STR);
+      const MEMO=pk(MEMO_STR);
+
+      function getATA(owner,mint){
+        return solanaWeb3.PublicKey.findProgramAddressSync([owner.toBuffer(),TOKEN_PROG.toBuffer(),mint.toBuffer()],ASSOC_TOKEN)[0];
+      }
+      function getXdexAuth(){
+        return solanaWeb3.PublicKey.findProgramAddressSync([new TextEncoder().encode('vault_and_lp_mint_auth_seed')],XDEX_PROGRAM)[0];
+      }
+
+      const wxntATA=getATA(wk,WXNT_MINT);
+      const agiATA2=getATA(wk,AGI_MINT);
+      const authority=getXdexAuth();
+
+      // Get swap quote from XDEX pool reserves
+      if(st)st.textContent='Getting swap quote...';
+      const[poolXntBal,poolAgiBal]=await Promise.all([
+        conn.getTokenAccountBalance(XDEX_XNT_VAULT),
+        conn.getTokenAccountBalance(XDEX_AGI_VAULT)
+      ]);
+      const reserveIn=BigInt(poolXntBal.value.amount);
+      const reserveOut=BigInt(poolAgiBal.value.amount);
+      const amtIn=BigInt(lamports);
+      const amtInFee=amtIn*9975n/10000n;
+      const expectedAgi=Number(reserveOut*amtInFee/(reserveIn+amtInFee));
+      const minOut=Math.floor(expectedAgi*0.95);
+
+      if(st)st.textContent=`Swapping ${costXnt} XNT → AGI & burning...`;
+
+      const tx=new solanaWeb3.Transaction();
+
+      // Memo
+      tx.add(new solanaWeb3.TransactionInstruction({
+        programId:MEMO,
+        keys:[{pubkey:wk,isSigner:true,isWritable:false}],
+        data:new TextEncoder().encode(`MoltMan Continue\nWave ${wave}\nBuy & burn ${costXnt} XNT of AGI`)
+      }));
+
+      // Create ATAs if needed
+      const[wxntInfo,agiInfo2]=await Promise.all([
+        conn.getAccountInfo(wxntATA),
+        conn.getAccountInfo(agiATA2)
+      ]);
+      if(!wxntInfo){
+        tx.add(new solanaWeb3.TransactionInstruction({
+          programId:ASSOC_TOKEN,
+          keys:[
+            {pubkey:wk,isSigner:true,isWritable:true},
+            {pubkey:wxntATA,isSigner:false,isWritable:true},
+            {pubkey:wk,isSigner:false,isWritable:false},
+            {pubkey:WXNT_MINT,isSigner:false,isWritable:false},
+            {pubkey:pk('11111111111111111111111111111111'),isSigner:false,isWritable:false},
+            {pubkey:TOKEN_PROG,isSigner:false,isWritable:false},
+          ],
+          data:new Uint8Array(0),
+        }));
+      }
+      if(!agiInfo2){
+        tx.add(new solanaWeb3.TransactionInstruction({
+          programId:ASSOC_TOKEN,
+          keys:[
+            {pubkey:wk,isSigner:true,isWritable:true},
+            {pubkey:agiATA2,isSigner:false,isWritable:true},
+            {pubkey:wk,isSigner:false,isWritable:false},
+            {pubkey:AGI_MINT,isSigner:false,isWritable:false},
+            {pubkey:pk('11111111111111111111111111111111'),isSigner:false,isWritable:false},
+            {pubkey:TOKEN_PROG,isSigner:false,isWritable:false},
+          ],
+          data:new Uint8Array(0),
+        }));
+      }
+
+      // Wrap XNT → WXNT (manual transfer instruction — SystemProgram.transfer needs Buffer which isn't in browser IIFE)
+      const xferData=new Uint8Array(12);
+      new DataView(xferData.buffer).setUint32(0,2,true);// transfer instruction index
+      new DataView(xferData.buffer).setBigUint64(4,BigInt(lamports),true);
+      tx.add(new solanaWeb3.TransactionInstruction({
+        programId:pk('11111111111111111111111111111111'),
+        keys:[{pubkey:wk,isSigner:true,isWritable:true},{pubkey:wxntATA,isSigner:false,isWritable:true}],
+        data:xferData
+      }));
+      tx.add(new solanaWeb3.TransactionInstruction({
+        programId:TOKEN_PROG,
+        keys:[{pubkey:wxntATA,isSigner:false,isWritable:true}],
+        data:new Uint8Array([17]),// syncNative
+      }));
+
+      // Swap WXNT → AGI via XDEX
+      const swapData=new Uint8Array(24);
+      [143,190,90,218,196,30,51,222].forEach((b,i)=>swapData[i]=b);// swap discriminator
+      new DataView(swapData.buffer).setBigUint64(8,BigInt(lamports),true);
+      new DataView(swapData.buffer).setBigUint64(16,BigInt(minOut),true);
+      tx.add(new solanaWeb3.TransactionInstruction({
+        programId:XDEX_PROGRAM,
+        keys:[
+          {pubkey:wk,isSigner:true,isWritable:false},
+          {pubkey:authority,isSigner:false,isWritable:false},
+          {pubkey:XDEX_AMM,isSigner:false,isWritable:false},
+          {pubkey:XDEX_POOL,isSigner:false,isWritable:true},
+          {pubkey:wxntATA,isSigner:false,isWritable:true},
+          {pubkey:agiATA2,isSigner:false,isWritable:true},
+          {pubkey:XDEX_XNT_VAULT,isSigner:false,isWritable:true},
+          {pubkey:XDEX_AGI_VAULT,isSigner:false,isWritable:true},
+          {pubkey:TOKEN_PROG,isSigner:false,isWritable:false},
+          {pubkey:TOKEN_PROG,isSigner:false,isWritable:false},
+          {pubkey:WXNT_MINT,isSigner:false,isWritable:false},
+          {pubkey:AGI_MINT,isSigner:false,isWritable:false},
+          {pubkey:XDEX_OBS,isSigner:false,isWritable:true},
+        ],
+        data:swapData,
+      }));
+
+      // Burn the AGI received
+      const burnData=new Uint8Array(9);
+      burnData[0]=8;// SPL burn
+      new DataView(burnData.buffer).setBigUint64(1,BigInt(minOut),true);
+      tx.add(new solanaWeb3.TransactionInstruction({
+        programId:TOKEN_PROG,
+        keys:[
+          {pubkey:agiATA2,isSigner:false,isWritable:true},
+          {pubkey:AGI_MINT,isSigner:false,isWritable:true},
+          {pubkey:wk,isSigner:true,isWritable:false},
+        ],
+        data:burnData,
+      }));
+
+      tx.feePayer=wk;
+      const{blockhash}=await conn.getLatestBlockhash('processed');
+      tx.recentBlockhash=blockhash;
+
+      const signed=await walletProvider.signTransaction(tx);
+      if(st)st.textContent='Sending...';
+      const sig=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:true,maxRetries:5});
+      if(st)st.textContent=`Confirming: ${sig.slice(0,8)}...`;
+
+      // Poll for confirmation
+      let confirmed=false;
+      for(let attempt=0;attempt<30;attempt++){
+        await new Promise(r=>setTimeout(r,2000));
+        try{
+          const{value}=await conn.getSignatureStatuses([sig]);
+          const s=value&&value[0];
+          if(s&&s.err){sfx.txFail();if(st){st.textContent='Transaction failed';st.style.color='#ff6644';}if(yesBtn){yesBtn.disabled=false;yesBtn.style.opacity='1';}if(noBtn){noBtn.disabled=false;noBtn.style.opacity='1';}return;}
+          if(s&&(s.confirmationStatus==='confirmed'||s.confirmationStatus==='finalized')){confirmed=true;break;}
+        }catch{}
+      }
+      if(!confirmed){sfx.txFail();if(st){st.textContent='TX sent — could not confirm, try again';st.style.color='#ff8800';}if(yesBtn){yesBtn.disabled=false;yesBtn.style.opacity='1';}if(noBtn){noBtn.disabled=false;noBtn.style.opacity='1';}return;}
+
+    }catch(e){
+      console.error('Continue burn failed:',e);
+      sfx.txFail();
+      const msg=e.message||'';
+      if(st){st.textContent=msg.includes('rejected')||msg.includes('User rejected')?'Cancelled':'Error: '+msg.slice(0,60);st.style.color='#ff8800';}
+      if(yesBtn){yesBtn.disabled=false;yesBtn.style.opacity='1';}
+      if(noBtn){noBtn.disabled=false;noBtn.style.opacity='1';}
+      return;
+    }
+  }else if(X1_CONFIG.mode==='mock'){
+    if(st)st.textContent='Mock: 0.05 XNT → AGI burned!';
+    await new Promise(r=>setTimeout(r,800));
+  }
+
+  // Success — hide overlay and resume from current wave
+  sfx.txOk();
+  if(ov)ov.style.display='none';
+  lives=3;gCombo=0;playerBombs=0;grabCharges=0;killsToGrab=0;spinAttackReady=false;coresCollected=0;spinFX=0;parts=[];floats=[];trails=[];grabFX=[];activeDrop=null;dropTimer=0;coinStreak=0;startWave(wave);
+}
+window.doContinueBurn=doContinueBurn;
+
+/* ═══ LEADERBOARD ═══ */
+const LB_KEY='moltman_lb_v1';
+
+function lbShortAddr(addr){
+  if(!addr||addr.length<8)return addr||'???';
+  return addr.slice(0,4)+'...'+addr.slice(-4);
+}
+
+function lbSaveSession(){
+  savePB(score);
+  if(score===0&&wave===1)return;// nothing worth saving
+  const entry={
+    addr:walletAddress||'',
+    score,
+    wave,
+    agiBurned:agiOnChain,
+    x1xMinted,
+    ts:Date.now()
+  };
+  const list=JSON.parse(localStorage.getItem(LB_KEY)||'[]');
+  // Update existing entry for same wallet if score is better, else add new
+  const existIdx=entry.addr?list.findIndex(e=>e.addr===entry.addr):-1;
+  if(existIdx>=0&&list[existIdx].score>=score){
+    // keep existing best — but accumulate totals
+    list[existIdx].agiBurned=Math.max(list[existIdx].agiBurned,agiOnChain);
+    list[existIdx].x1xMinted=Math.max(list[existIdx].x1xMinted,x1xMinted);
+  } else {
+    if(existIdx>=0)list.splice(existIdx,1);
+    list.push(entry);
+  }
+  list.sort((a,b)=>b.score-a.score);
+  localStorage.setItem(LB_KEY,JSON.stringify(list.slice(0,20)));
+}
+
+async function fetchOnChainLeaderboard(){
+  try{
+    const conn=getX1();
+    if(!conn)return null;
+    const pid=pk(X1_CONFIG.gameProgramId);
+    const sigs=await conn.getSignaturesForAddress(pid,{limit:200});
+    if(!sigs.length)return[];
+    const txs=await conn.getParsedTransactions(
+      sigs.map(s=>s.signature),
+      {maxSupportedTransactionVersion:0,commitment:'confirmed'}
+    );
+    const playerMap=new Map();
+    for(const tx of txs){
+      if(!tx||tx.meta?.err)continue;
+      let memoText=null;
+      for(const ix of tx.transaction.message.instructions){
+        const prog=ix.programId?.toString();
+        if(prog===MEMO_STR){
+          memoText=typeof ix.parsed==='string'?ix.parsed:(ix.data||'');
+          break;
+        }
+        // inner instructions
+        if(tx.meta?.innerInstructions){
+          for(const inner of tx.meta.innerInstructions){
+            for(const iix of inner.instructions){
+              if(iix.programId?.toString()===MEMO_STR){
+                memoText=typeof iix.parsed==='string'?iix.parsed:(iix.data||'');
+              }
+            }
+          }
+        }
+      }
+      if(!memoText||!memoText.includes('MoltMan Wave'))continue;
+      const waveM=memoText.match(/Wave (\d+) Clear/);
+      const agiM=memoText.match(/Burn (\d+) AGI/);
+      const x1xM=memoText.match(/Mint (\d+) X1X/);
+      if(!waveM)continue;
+      const waveN=parseInt(waveM[1]);
+      const agi=agiM?parseInt(agiM[1]):0;
+      const x1x=x1xM?parseInt(x1xM[1]):0;
+      const addr=tx.transaction.message.accountKeys[0]?.pubkey?.toString();
+      if(!addr)continue;
+      const ex=playerMap.get(addr)||{agiBurned:0,x1xMinted:0,maxWave:0};
+      ex.agiBurned+=agi;ex.x1xMinted+=x1x;ex.maxWave=Math.max(ex.maxWave,waveN);
+      playerMap.set(addr,ex);
+    }
+    return Array.from(playerMap.entries())
+      .map(([addr,d])=>({addr,score:d.x1xMinted,wave:d.maxWave,agiBurned:d.agiBurned,x1xMinted:d.x1xMinted}))
+      .sort((a,b)=>b.x1xMinted-a.x1xMinted);
+  }catch(e){console.warn('On-chain LB fetch:',e.message);return null;}
+}
+
+function lbRenderList(list){
+  const rows=document.getElementById('lbRows');
+  if(!rows)return;
+  if(!list||list.length===0){
+    rows.innerHTML='<div style="text-align:center;padding:24px;font-size:11px;color:rgba(200,210,240,.3);">No on-chain activity yet — complete a wave to appear here!</div>';
+    return;
+  }
+  const medals=['🥇','🥈','🥉'];
+  rows.innerHTML=list.slice(0,10).map((e,i)=>{
+    const isMe=walletAddress&&e.addr===walletAddress;
+    const border=isMe?'border:1px solid rgba(0,212,255,.4);':'border:1px solid rgba(255,255,255,.05);';
+    const bg=isMe?'background:rgba(0,212,255,.07);':'background:rgba(255,255,255,.02);';
+    return `<div style="${bg}${border}border-radius:8px;padding:10px 8px;display:grid;grid-template-columns:32px 1fr 60px 80px 80px;gap:6px;align-items:center;">
+      <div style="font-size:13px;text-align:center;">${medals[i]||('#'+(i+1))}</div>
+      <div style="font-size:10px;color:${isMe?'#00d4ff':'rgba(200,210,240,.7)'};font-family:monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${lbShortAddr(e.addr)||'Anonymous'}</div>
+      <div style="font-size:11px;color:#22ff88;text-align:right;">W${e.wave||1}</div>
+      <div style="font-size:10px;color:#ff6644;text-align:right;">${(e.agiBurned||0).toLocaleString()}</div>
+      <div style="font-size:10px;color:#22d3ee;text-align:right;font-weight:700;">${(e.x1xMinted||0).toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+function openLeaderboard(){
+  const ov=document.getElementById('lbOverlay');
+  const rows=document.getElementById('lbRows');
+  if(ov)ov.style.display='flex';
+  if(rows)rows.innerHTML='<div style="text-align:center;padding:24px;font-size:11px;color:rgba(200,210,240,.35);">Loading on-chain data...</div>';
+  // Try on-chain first, fall back to localStorage
+  fetchOnChainLeaderboard().then(chain=>{
+    if(chain&&chain.length>0){
+      // Merge: on-chain is source of truth for agiBurned/x1xMinted, localStorage fills in score
+      const local=JSON.parse(localStorage.getItem(LB_KEY)||'[]');
+      const localMap=new Map(local.map(e=>[e.addr,e]));
+      const merged=chain.map(e=>{
+        const loc=localMap.get(e.addr);
+        return{...e,score:loc?.score||0};
+      });
+      lbRenderList(merged);
+      // Update footer to show source
+      const footer=document.querySelector('#lbOverlay [data-lb-footer]');
+      if(footer)footer.textContent='Live on-chain data · X1 Blockchain · Ranked by X1X minted';
+    } else {
+      // Fall back to localStorage
+      const local=JSON.parse(localStorage.getItem(LB_KEY)||'[]');
+      lbRenderList(local);
+    }
+  });
+}
+function closeLeaderboard(){
+  const ov=document.getElementById('lbOverlay');
+  if(ov)ov.style.display='none';
+}
+window.openLeaderboard=openLeaderboard;
+window.closeLeaderboard=closeLeaderboard;
+
+function restart(){loadPB();score=0;lives=3;wave=1;gCombo=0;agiBurned=0;x1xMinted=0;agiOnChain=0;playerBombs=0;grabCharges=0;killsToGrab=0;spinAttackReady=false;coresCollected=0;spinFX=0;parts=[];floats=[];trails=[];grabFX=[];activeDrop=null;dropTimer=0;startWave(1);}
+
+/* ═══ PATHFINDING ═══ */
+function buildDist(tx,ty,walkFn){
+  const wk=walkFn||wkG;
+  const m=new Map(),q=[[tx,ty]];
+  const s=id(tx,ty);if(!wk(tx,ty))return m;
+  m.set(s,0);let qi=0;
+  while(qi<q.length){const[x,y]=q[qi++];const b=m.get(id(x,y));
+    for(const d of dirArr){let nx=x+d.x,ny=y+d.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      const k=id(nx,ny);if(!wk(nx,ny)||m.has(k))continue;m.set(k,b+1);q.push([nx,ny]);}}
+  return m;
+}
+function choosePD(){
+  for(const dir of[pac.ndir,pac.dir]){
+    if(!dir||!dirs[dir])continue;const d=dirs[dir];
+    let nx=pac.gx+d.x,ny=pac.gy+d.y;
+    if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+    if(wkP(nx,ny))return dir;}
+  return null;
+}
+function revD(d){return d==='left'?'right':d==='right'?'left':d==='up'?'down':'up';}
+function chooseAD(g){
+  // Build valid move options (no reversals unless forced)
+  if(g.eaten){
+    const hm=buildDist(g.hx,g.hy);const opts=[];
+    for(let di=0;di<4;di++){const dk=dirKeys[di],d=dirArr[di];let nx=g.gx+d.x,ny=g.gy+d.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!wkG(nx,ny))continue;opts.push({k:dk,dist:hm.get(id(nx,ny))||9999});}
+    if(!opts.length)return null;opts.sort((a,b)=>a.dist-b.dist);return opts[0].k;
+  }
+  const opts=[];
+  for(let di=0;di<4;di++){const dk=dirKeys[di],d=dirArr[di];let nx=g.gx+d.x,ny=g.gy+d.y;
+    if(nx<0)nx=C-1;else if(nx>=C)nx=0;if(!wkG(nx,ny))continue;opts.push(dk);}
+  if(!opts.length)return null;
+  const rev=revD(g.dir);
+  const filt=opts.length>1?opts.filter(d2=>d2!==rev):opts;
+  const pool=filt.length?filt:opts;
+
+  // Frightened: all personalities flee — always optimal, no randomness
+  if(g.fright>0){
+    let best=pool[0],bestD=-Infinity;
+    for(const dk of pool){const d2=dirs[dk];let nx=g.gx+d2.x,ny=g.gy+d2.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      const dist=dmap.get(id(nx,ny))||9999;
+      if(dist>bestD){bestD=dist;best=dk;}}
+    return best;
+  }
+
+  // Helper: BFS toward target tile
+  function bfsTo(tx,ty){
+    const m=buildDist(Math.max(0,Math.min(C-1,tx)),Math.max(0,Math.min(R-1,ty)));
+    let best=pool[0],bestD=Infinity;
+    for(const dk of pool){const d2=dirs[dk];let nx=g.gx+d2.x,ny=g.gy+d2.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      const dist=m.get(id(nx,ny))||9999;
+      if(dist<bestD){bestD=dist;best=dk;}}
+    return best;
+  }
+
+  if(g.pers==='chase'){
+    // SENTRY / STRIKER: Pure relentless hunter — direct BFS to player, zero randomness.
+    // Gets a tiny speed edge at higher waves (set in spawnAI).
+    return bfsTo(pac.gx,pac.gy);
+  }
+
+  if(g.pers==='ambush'){
+    // WISP / GLITCH: Predictive interceptor — targets 8 tiles ahead of player.
+    // When very close (<4 tiles by BFS) flips to direct chase to prevent overshooting.
+    const closeDist=dmap.get(id(g.gx,g.gy))||9999;
+    if(closeDist<4) return bfsTo(pac.gx,pac.gy);
+    const pd=dirs[pac.dir]||{x:0,y:0};
+    const tx=pac.gx+pd.x*8,ty=pac.gy+pd.y*8;
+    return bfsTo(tx,ty);
+  }
+
+  if(g.pers==='patrol'){
+    // BURNER / FLARE: Flanker — targets a point perpendicular to player movement.
+    // Each patrol ghost picks the opposite flank based on its index, forming a pincer.
+    // Switches to direct chase when within 3 tiles to close the trap.
+    const closeDist=dmap.get(id(g.gx,g.gy))||9999;
+    if(closeDist<3) return bfsTo(pac.gx,pac.gy);
+    const pd=dirs[pac.dir]||{x:1,y:0};
+    const idx=ais.indexOf(g);
+    // Perpendicular left/right of player direction
+    const perp=idx%2===0?{x:-pd.y,y:pd.x}:{x:pd.y,y:-pd.x};
+    const tx=pac.gx+perp.x*5,ty=pac.gy+perp.y*5;
+    return bfsTo(tx,ty);
+  }
+
+  // ORACLE / PHANTOM: Lurker — wanders unpredictably but periodically charges the player.
+  // State: g.lurkCharge = ticks remaining in charge mode (0 = wandering)
+  if(g.lurkCharge===undefined) g.lurkCharge=0;
+  if(g.lurkCharge>0){
+    g.lurkCharge--;
+    return bfsTo(pac.gx,pac.gy);
+  }
+  // Trigger a charge roughly every 280 ticks, but only if not already nearby
+  const lurkerDist=dmap.get(id(g.gx,g.gy))||9999;
+  if(lurkerDist>6 && Math.random()<(1/280)){
+    g.lurkCharge=90+Math.floor(Math.random()*60);// charge 90-150 ticks
+    return bfsTo(pac.gx,pac.gy);
+  }
+  // Otherwise wander: prefer directions not taken recently (anti-backtrack already handled by pool)
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+/* ═══ MOVEMENT ═══ */
+function step(e,dt,wf,cf){
+  e.prevX=e.x;e.prevY=e.y;let rem=dt;
+  while(rem>0){const s2=Math.min(rem,.25);rem-=s2;
+    if(!e.moving){const dir=cf(e);if(!dir)break;e.dir=dir;const d=dirs[dir];
+      let nx=e.gx+d.x,ny=e.gy+d.y;if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!wf(nx,ny))break;e.moving=true;e.tx=nx;e.ty=ny;e.prog=0;}
+    e.prog+=e.spd*s2;
+    while(e.prog>=1&&e.moving){e.gx=e.tx;e.gy=e.ty;e.prog-=1;
+      const dir=cf(e);if(!dir){e.moving=false;e.prog=0;break;}
+      e.dir=dir;const d=dirs[dir];let nx=e.gx+d.x,ny=e.gy+d.y;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!wf(nx,ny)){e.moving=false;e.prog=0;break;}e.tx=nx;e.ty=ny;}}
+  let px=e.gx*T+T/2,py=e.gy*T+T/2;
+  if(e.moving){const d=dirs[e.dir];px+=d.x*e.prog*T;py+=d.y*e.prog*T;}
+  e.x=px;e.y=py;
+}
+
+function doDash(){
+  if(!pac||pac.dc<100||pac.dashing)return;
+  pac.dashing=true;pac.dt2=30;pac.dc=0;pac.spd=18;pac.inv=38;
+  if(pac.smashReady&&!pac.smashUsed)sfx.smash();else sfx.dash();
+  shake(4,.2);spawnP(pac.x,pac.y,'#00d4ff',10,70);
+}
+
+// Coin Grab — unlocks wave 3, press E to send energy pulse forward+backward
+function addKillToGrab(){
+  killsToGrab++;
+  if(killsToGrab>=3){killsToGrab=0;grabCharges=Math.min(3,grabCharges+3);
+    spawnTxt(pac.x,pac.y-30,'GRAB x3 EARNED!','#ffd700');
+    tone(523,.1,'sine',.04);setTimeout(()=>tone(659,.08,'sine',.03),60);setTimeout(()=>tone(784,.1,'sine',.035),120);}
+  updHud();
+}
+function doCoinGrab(){
+  if(!pac||wave<3||grabCharges<=0)return;
+  grabCharges--;
+  let grabbed=0;
+  const collected=new Set();// avoid double-counting a tile
+
+  function grabTile(nx,ny){
+    if(!inB(nx,ny))return;
+    const k=id(nx,ny);if(collected.has(k))return;collected.add(k);
+    const cx2=nx*T+T/2,cy2=ny*T+T/2;
+    if(pelletSet.has(k)){
+      pelletSet.delete(k);score+=10;grabbed++;
+      spawnP(cx2,cy2,'#ffd700',3,35);
+      // Coin flies toward pac
+      const angle=Math.atan2(pac.y-cy2,pac.x-cx2);
+      parts.push({x:cx2,y:cy2,vx:Math.cos(angle)*7,vy:Math.sin(angle)*7,col:'#ffd700',life:1});
+    }
+    if(powerSet.has(k)){
+      powerSet.delete(k);score+=50;grabbed++;
+      ais.forEach(g2=>{if(!g2.eaten)g2.fright=frightDur(wave);});
+      pac.smashReady=true;pac.smashUsed=false;
+      if(wave>=3)grabCharges=Math.min(3,grabCharges+1);
+    }
+    grabFX.push({x:cx2,y:cy2,life:1,dist:0});
+  }
+
+  // 1. Circular burst around pac — 2-tile radius, all 8 directions
+  for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    if(dx===0&&dy===0)continue;
+    grabTile(pac.gx+dx,pac.gy+dy);
+  }
+
+  // 2. Long-range rays in all 4 cardinal directions (through walls = no, stops at wall)
+  const range=10;
+  for(const dk of dirKeys){
+    const dd=dirs[dk];
+    for(let dist=1;dist<=range;dist++){
+      let nx=pac.gx+dd.x*dist,ny=pac.gy+dd.y*dist;
+      if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+      if(!inB(nx,ny))break;if(wallSet.has(id(nx,ny)))break;
+      grabTile(nx,ny);
+    }
+  }
+
+  shake(4,.15);spawnP(pac.x,pac.y,'#ffd700',14,80);spawnP(pac.x,pac.y,'#fff8aa',8,50);
+  tone(440,.08,'sine',.04);setTimeout(()=>tone(660,.06,'sine',.03),40);setTimeout(()=>tone(880,.08,'sine',.03),80);
+  if(grabbed>0)spawnTxt(pac.x,pac.y-14,`\u26A1 GRAB \u00D7${grabbed}!`,'#ffd700');
+  else spawnTxt(pac.x,pac.y-14,'NO COINS','#888');
+  updHud();
+  if(pelletSet.size===0&&powerSet.size===0){sfx.win();handleWaveClear();}
+}
+
+// Spin Attack — collect all 4 X1X cores to earn 1 per level, press Q
+function doSpinAttack(){
+  if(!pac||!spinAttackReady||state!=='Playing')return;
+  spinAttackReady=false;spinFX=60;// 1 second of FX
+  shake(8,.3);
+  // Kill ALL enemies in radius
+  const radius=T*5;
+  for(const g of ais){
+    if(g.eaten)continue;
+    const ddx=pac.x-g.x,ddy=pac.y-g.y;
+    if(ddx*ddx+ddy*ddy<radius*radius){
+      gCombo++;const pts=400;score+=pts;agiBurned+=20;
+      g.eaten=true;g.fright=0;g.spd=10;g.resp=240;addKillToGrab();
+      spawnP(g.x,g.y,'#ff00ff',14,90);spawnP(g.x,g.y,'#ffaa00',10,70);
+      spawnTxt(g.x,g.y-10,'SPIN KILL!','#ff00ff');
+      spawnTxt(g.x,g.y-26,`+${pts}`,'#fff');
+    }
+  }
+  // Big burst FX
+  for(let i=0;i<16;i++){const a=i*Math.PI/8;
+    spawnP(pac.x+Math.cos(a)*T*2,pac.y+Math.sin(a)*T*2,'#ff44ff',3,50);
+    spawnP(pac.x+Math.cos(a)*T*3,pac.y+Math.sin(a)*T*3,'#ffaa00',3,40);}
+  tone(200,.15,'sine',.05,600);setTimeout(()=>tone(400,.12,'sine',.04,400),60);setTimeout(()=>tone(800,.2,'sine',.04),120);
+  spawnTxt(pac.x,pac.y-20,'SPIN ATTACK!','#ff44ff');
+  updHud();
+}
+function collect(){
+  const k=id(pac.gx,pac.gy);
+  if(pelletSet.has(k)){pelletSet.delete(k);const pts=10*(pac.dashing?2:1);score+=pts;coinStreak++;
+    pac.dc=Math.min(100,pac.dc+6);
+    spawnP(pac.gx*T+T/2,pac.gy*T+T/2,'#ffd700',3,30);spawnTxt(pac.gx*T+T/2,pac.gy*T,`+${pts}`);sfx.coin();updHud();}
+  if(powerSet.has(k)){powerSet.delete(k);score+=50;
+    ais.forEach(g=>{if(!g.eaten)g.fright=frightDur(wave);});gCombo=0;
+    pac.smashReady=true;pac.smashUsed=false;
+    // X1X orb gives grab charges too
+    if(wave>=3){grabCharges=Math.min(3,grabCharges+1);}
+    // Track cores for spin attack — all 4 = 1 spin attack
+    coresCollected++;
+    if(coresCollected>=4&&!spinAttackReady){spinAttackReady=true;
+      spawnTxt(pac.gx*T+T/2,pac.gy*T-20,'SPIN ATTACK READY! [Q]','#ff44ff');}
+    sfx.x1x();shake(4,.18);
+    spawnP(pac.x,pac.y,'#00ffcc',14,65);spawnTxt(pac.gx*T+T/2,pac.gy*T,`X1X CORE! (${coresCollected}/4)`,'#00ffcc');updHud();}
+  if(pelletSet.size===0&&powerSet.size===0){sfx.win();handleWaveClear();}
+}
+function spawnCoinDash(){
+  if(!pac||activeDrop||coinDashSpawned)return;
+  coinDashSpawned=true;
+  // Find an open tile 2-5 steps from player
+  const candidates=[];
+  for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+    const dist=Math.abs(dx)+Math.abs(dy);
+    if(dist<2||dist>5)continue;
+    const nx=pac.gx+dx,ny=pac.gy+dy;
+    if(!inB(nx,ny))continue;
+    const k=id(nx,ny);
+    if(!wallSet.has(k)&&!gateSet.has(k))candidates.push([nx,ny]);
+  }
+  if(!candidates.length)return;
+  const[cx2,cy2]=candidates[Math.floor(Math.random()*candidates.length)];
+  activeDrop={gx:cx2,gy:cy2,x:cx2*T+T/2,y:cy2*T+T/2,
+    type:{name:'COIN DASH',col:'#ffd700',icon:'★',dur:300},life:700};
+  spawnTxt(cx2*T+T/2,cy2*T-22,'★ COIN DASH!','#ffd700');
+  tone(880,.06,'sine',.04);setTimeout(()=>tone(1320,.08,'sine',.04),60);
+}
+
+function collectDrop(d){
+  sfx.drop();shake(3,.15);spawnP(d.x,d.y,d.type.col,12,60);
+  spawnTxt(d.x,d.y-10,d.type.name,d.type.col);
+  if(d.type.name==='SPIN'){
+    spinAttackReady=true;coresCollected=0;
+    spawnTxt(d.x,d.y-20,'SPIN READY! [Q]','#ff44ff');
+    tone(660,.06,'sine',.04);setTimeout(()=>tone(880,.06,'sine',.04),50);setTimeout(()=>tone(1320,.1,'sine',.04),110);}
+  else if(d.type.name==='GRAB'){
+    grabCharges=Math.min(3,grabCharges+3);killsToGrab=0;
+    spawnTxt(d.x,d.y-20,'GRAB ×3 [E]','#ffd700');
+    tone(880,.06,'triangle',.04);setTimeout(()=>tone(1047,.08,'triangle',.04),60);}
+  else if(d.type.name==='DASH'){pac.dc=100;updHud();}
+  else if(d.type.name==='SHIELD'){pac.shield=1;}
+  else if(d.type.name==='BOMB'){playerBombs=Math.min(maxBombs,playerBombs+1);spawnTxt(d.x,d.y-20,'BOMB +1','#44ddaa');}
+  else if(d.type.name==='COIN DASH'){
+    pac.coinDash=d.type.dur;pac.inv=d.type.dur+5;
+    coinDashTarget=null;// autopilot will find best first target
+    shake(7,.35);sfx.coinDash();coinStreak=0;
+    spawnP(d.x,d.y,'#ffd700',20,100);spawnP(d.x,d.y,'#fff',10,70);
+    spawnTxt(d.x,d.y-30,'★ COIN DASH!','#ffd700');
+    spawnTxt(d.x,d.y-50,'ZIP EVERYTHING!','#ffcc44');
+    return;// skip score+=100
+  }
+  score+=100;updHud();
+}
+function collide(){
+  for(const g of ais){if(g.eaten)continue;
+    const dx=pac.x-g.x,dy=pac.y-g.y;
+    if(dx*dx+dy*dy<(pac.r+g.r)**2){
+      if(g.fright>0){
+        gCombo++;const pts=200*gCombo;score+=pts;agiBurned+=10;
+        g.eaten=true;g.fright=0;g.spd=10;g.resp=180;addKillToGrab();
+        sfx.eatAI();shake(3,.12);spawnP(g.x,g.y,g.col,10,60);spawnTxt(g.x,g.y-10,`+${pts}`,'#fff');
+        if(gCombo>=3){const bonus=gCombo*100;score+=bonus;
+          spawnTxt(g.x,g.y-26,`x${gCombo} COMBO +${bonus}!`,'#ff2d78');
+          spawnP(g.x,g.y,'#ff2d78',12,80);shake(5,.2);}
+        updHud();
+      } else if(pac.coinDash>0){
+        // Coin Dash — obliterates enemies, big gold score
+        gCombo++;const pts=400;score+=pts;agiBurned+=20;
+        g.eaten=true;g.fright=0;g.spd=10;g.resp=200;addKillToGrab();
+        sfx.eatAI();shake(4,.18);
+        spawnP(g.x,g.y,'#ffd700',14,80);spawnP(g.x,g.y,g.col,8,50);
+        spawnTxt(g.x,g.y-10,'★ OBLITERATED','#ffd700');
+        spawnTxt(g.x,g.y-28,`+${pts}`,'#ffcc00');
+        if(gCombo>=3){const bonus=gCombo*150;score+=bonus;
+          spawnTxt(g.x,g.y-46,`x${gCombo} COMBO +${bonus}!`,'#ff2d78');}
+        updHud();
+      } else if(pac.dashing){
+        // Dash always kills on contact
+        const isSmash=pac.smashReady&&!pac.smashUsed;
+        if(isSmash){pac.smashUsed=true;pac.smashReady=false;}
+        gCombo++;const pts=isSmash?500:200;score+=pts;agiBurned+=isSmash?25:10;
+        g.eaten=true;g.fright=0;g.spd=10;g.resp=isSmash?240:180;addKillToGrab();
+        if(isSmash)sfx.smash();else sfx.eatAI();
+        shake(isSmash?6:4,.2);
+        spawnP(g.x,g.y,isSmash?'#ff0066':g.col,isSmash?18:10,isSmash?90:60);
+        if(isSmash){spawnP(g.x,g.y,'#00ffcc',12,70);spawnTxt(g.x,g.y-10,'SMASH!','#ff0066');}
+        else spawnTxt(g.x,g.y-10,'DASH KILL!','#00d4ff');
+        spawnTxt(g.x,g.y-25,`+${pts}`,isSmash?'#00ffcc':'#fff');
+        if(gCombo>=3){const bonus=gCombo*100;score+=bonus;
+          spawnTxt(g.x,g.y-40,`x${gCombo} COMBO +${bonus}!`,'#ff2d78');
+          spawnP(g.x,g.y,'#ff2d78',12,80);shake(5,.2);}
+        updHud();
+      } else if(pac.inv<=0){
+        if(pac.shield>0){
+          // Shield absorbs one hit
+          pac.shield=0;pac.inv=30;
+          tone(800,.12,'sine',.04,-200);shake(3,.15);
+          spawnP(pac.x,pac.y,'#ffd600',10,60);spawnTxt(pac.x,pac.y-14,'SHIELD BREAK!','#ffd600');updHud();
+        } else {
+          lives--;agiBurned+=5;sfx.death();shake(6,.3);spawnP(pac.x,pac.y,'#ff4444',16,80);
+          pac.smashReady=false;pac.smashUsed=false;updHud();
+          if(lives<=0){lbSaveSession();setSt('Game Over');}else{resetEnts();setSt('Ready');}
+        }
+      }
+    }
+  }
+}
+
+/* ═══════════ DRAWING ═══════════ */
+const stars=[];for(let i=0;i<50;i++)stars.push({x:Math.random()*W,y:Math.random()*H,s:.3+Math.random()*1,b:Math.random()});
+
+function drawMaze(){
+  cx.clearRect(0,0,W,H);
+  const th=getTheme(wave);
+
+  // ── Base background: cached radial gradient (only recreated on wave change) ──
+  if(wave!==bgGradWave){
+    bgGrad=cx.createRadialGradient(W/2,H/2,40,W/2,H/2,W*.72);
+    bgGrad.addColorStop(0,'#0d1222');bgGrad.addColorStop(1,th.floor);
+    bgGradWave=wave;
+  }
+  cx.fillStyle=bgGrad;cx.fillRect(0,0,W,H);
+
+  // ── Ambient: faint floor grid — all lines in two path calls ──
+  cx.strokeStyle='rgba(255,255,255,.013)';cx.lineWidth=.5;
+  cx.beginPath();
+  for(let gi=0;gi<=C;gi++){cx.moveTo(gi*T,0);cx.lineTo(gi*T,H);}
+  for(let gi=0;gi<=R;gi++){cx.moveTo(0,gi*T);cx.lineTo(W,gi*T);}
+  cx.stroke();
+  // Slow breathing centre bloom
+  const breathe=.5+.5*Math.sin(tick*.008);
+  const edgeR=parseInt(th.edge.slice(1,3),16),edgeG=parseInt(th.edge.slice(3,5),16),edgeB=parseInt(th.edge.slice(5,7),16);
+  const bloom=cx.createRadialGradient(W/2,H/2,0,W/2,H/2,W*.42);
+  bloom.addColorStop(0,`rgba(${edgeR},${edgeG},${edgeB},${(0.05*breathe).toFixed(3)})`);
+  bloom.addColorStop(1,'rgba(0,0,0,0)');
+  cx.fillStyle=bloom;cx.fillRect(0,0,W,H);
+
+  // Stars — twinkle
+  cx.fillStyle='#99aadd';
+  for(const s of stars){const tw=.2+.5*Math.abs(Math.sin(tick*.018+s.b*9));
+    cx.globalAlpha=tw*.35;cx.beginPath();cx.arc(s.x,s.y,s.s,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+
+  // ── Wall fill — 5 batched path draws instead of per-tile fillRect ──
+  const wallPulse=.9+.1*Math.sin(tick*.015);
+  // Main fill — one rect per wall tile, one fill call
+  cx.fillStyle=th.fill;cx.beginPath();
+  for(let i=0;i<wallTiles.length;i+=6)cx.rect(wallTiles[i]+.5,wallTiles[i+1]+.5,T-1,T-1);
+  cx.fill();
+  // Top highlight (exposed top face)
+  cx.fillStyle='rgba(255,255,255,.04)';cx.beginPath();
+  for(let i=0;i<wallTiles.length;i+=6)if(wallTiles[i+2])cx.rect(wallTiles[i]+.5,wallTiles[i+1]+.5,T-1,1);
+  cx.fill();
+  // Left highlight
+  cx.fillStyle='rgba(255,255,255,.03)';cx.beginPath();
+  for(let i=0;i<wallTiles.length;i+=6)if(wallTiles[i+4])cx.rect(wallTiles[i]+.5,wallTiles[i+1]+.5,1,T-1);
+  cx.fill();
+  // Bottom shadow
+  cx.fillStyle='rgba(0,0,0,.1)';cx.beginPath();
+  for(let i=0;i<wallTiles.length;i+=6)if(wallTiles[i+3])cx.rect(wallTiles[i]+.5,wallTiles[i+1]+T-1.5,T-1,1);
+  cx.fill();
+  // Right shadow
+  cx.fillStyle='rgba(0,0,0,.07)';cx.beginPath();
+  for(let i=0;i<wallTiles.length;i+=6)if(wallTiles[i+5])cx.rect(wallTiles[i]+T-1.5,wallTiles[i+1]+.5,1,T-1);
+  cx.fill();
+
+  // ── Neon wall glow — single offscreen blit, pulsing alpha ──
+  if(glowOC){cx.globalAlpha=wallPulse*.9;cx.drawImage(glowOC,0,0);cx.globalAlpha=1;}
+
+  // Ghost house glow
+  cx.fillStyle='rgba(180,120,255,.04)';cx.fillRect(11*T,13*T,6*T,3*T);
+  cx.strokeStyle='rgba(180,120,255,.12)';cx.lineWidth=.5;cx.strokeRect(10*T+.5,12*T+.5,8*T-1,4*T-1);
+  // ═══ SYNTHARA SPRITE — trapped by magic in ghost house ═══
+  const sx=14*T,sy=14*T;
+  const sB=Math.sin(tick*.03)*.5;
+  const mP=.5+Math.sin(tick*.06)*.3;
+  cx.save();
+
+  // === MAGIC PRISON — spinning rings + orbiting particles ===
+  cx.strokeStyle=`rgba(255,60,180,${.18+mP*.12})`;cx.lineWidth=1.5;
+  cx.beginPath();cx.ellipse(sx,sy,26,9,0,0,6.28);cx.stroke();
+  cx.strokeStyle=`rgba(120,60,255,${.15+mP*.1})`;cx.lineWidth=1.2;
+  cx.beginPath();cx.ellipse(sx,sy,9,24,0,0,6.28);cx.stroke();
+  cx.strokeStyle=`rgba(255,120,220,${.12+mP*.08})`;cx.lineWidth=1;
+  cx.beginPath();cx.ellipse(sx,sy,22,10,tick*.02,0,6.28);cx.stroke();
+  for(let i=0;i<6;i++){
+    const pa=tick*.04+i*1.047,pr=20+Math.sin(tick*.07+i)*3;
+    cx.fillStyle=i%2?'rgba(255,80,200,.5)':'rgba(140,80,255,.5)';
+    cx.shadowColor=i%2?'#ff50c8':'#8850ff';cx.shadowBlur=0;
+    cx.beginPath();cx.arc(sx+Math.cos(pa)*pr,sy+Math.sin(pa)*pr*.4,1.5,0,6.28);cx.fill();}
+  cx.shadowBlur=0;
+
+  // === SPRITE — circular masked, glowing, fits the world ===
+  if(syntharaImg.complete&&syntharaImg.naturalWidth>0){
+    const sprSz=28;// sprite display size
+    const sprX=sx-sprSz/2,sprY=sy-sprSz/2+sB;
+    // Glow behind sprite
+    cx.shadowColor='rgba(200,150,255,.5)';cx.shadowBlur=0;
+    cx.fillStyle='rgba(180,120,255,.1)';cx.beginPath();cx.arc(sx,sy+sB,sprSz*.6,0,6.28);cx.fill();
+    cx.shadowBlur=0;
+    // Clip to circle so she fits the game style
+    cx.save();
+    cx.beginPath();cx.arc(sx,sy+sB,sprSz/2,0,6.28);cx.clip();
+    // Draw sprite (cropped to face — top portion of image)
+    const imgW=syntharaImg.naturalWidth,imgH=syntharaImg.naturalHeight;
+    const cropY=0,cropH=imgW;// square crop from top
+    cx.drawImage(syntharaImg,0,cropY,imgW,cropH,sprX,sprY,sprSz,sprSz);
+    // Purple tint overlay to blend with game world
+    cx.globalAlpha=.2;cx.fillStyle='rgba(100,40,180,.5)';cx.fillRect(sprX,sprY,sprSz,sprSz);
+    cx.globalAlpha=1;
+    cx.restore();
+    // Glowing ring around sprite
+    cx.strokeStyle='rgba(200,150,255,.4)';cx.lineWidth=1.5;
+    cx.shadowColor='rgba(200,150,255,.4)';cx.shadowBlur=0;
+    cx.beginPath();cx.arc(sx,sy+sB,sprSz/2+1,0,6.28);cx.stroke();
+    cx.shadowBlur=0;
+  }
+
+  // Name label
+  cx.globalAlpha=.5+Math.sin(tick*.05)*.15;
+  cx.font="bold 6px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='middle';
+  cx.shadowColor='rgba(200,150,255,.5)';cx.shadowBlur=0;
+  cx.fillStyle='rgba(230,210,255,.9)';cx.fillText('SYNTHARA',sx,sy+19+sB);
+  cx.shadowBlur=0;cx.globalAlpha=1;
+
+  // Speech bubble — "Help me!" (bigger, more visible, pulsing)
+  if(state==='Playing'&&tick%500<200){
+    const bAlpha=tick%500<25?(tick%500)/25:tick%500>175?1-(tick%500-175)/25:1;
+    cx.globalAlpha=bAlpha*.95;
+    const bx=sx+24,by=sy-30+sB;
+    const bPulse=1+Math.sin(tick*.1)*.05;
+    cx.save();cx.translate(bx,by);cx.scale(bPulse,bPulse);cx.translate(-bx,-by);
+    // Bubble background — white with purple border
+    cx.fillStyle='#fff';cx.strokeStyle='rgba(160,80,255,.6)';cx.lineWidth=2;
+    cx.beginPath();
+    cx.moveTo(bx-24,by-12);cx.quadraticCurveTo(bx-24,by-22,bx-12,by-22);
+    cx.lineTo(bx+20,by-22);cx.quadraticCurveTo(bx+30,by-22,bx+30,by-12);
+    cx.lineTo(bx+30,by+6);cx.quadraticCurveTo(bx+30,by+16,bx+20,by+16);
+    cx.lineTo(bx-2,by+16);cx.lineTo(bx-10,by+24);cx.lineTo(bx-6,by+16);
+    cx.lineTo(bx-12,by+16);cx.quadraticCurveTo(bx-24,by+16,bx-24,by+6);
+    cx.closePath();cx.fill();cx.stroke();
+    // Text — bigger, bolder
+    cx.font="bold 14px 'Space Grotesk',sans-serif";cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle='#7722cc';cx.fillText('Help me!',bx+3,by-3);
+    cx.restore();
+    cx.globalAlpha=1;
+  }
+
+  cx.restore();
+
+  cx.restore();
+
+  // Cracked walls (destructible — show cracks)
+  crackSet.forEach(k=>{const x=k>>8,y=k&0xff;const px=x*T,py=y*T;
+    cx.strokeStyle='rgba(255,100,50,.25)';cx.lineWidth=1;
+    cx.beginPath();cx.moveTo(px+T*.2,py+T*.3);cx.lineTo(px+T*.5,py+T*.6);cx.lineTo(px+T*.8,py+T*.4);cx.stroke();
+    cx.beginPath();cx.moveTo(px+T*.3,py+T*.7);cx.lineTo(px+T*.6,py+T*.5);cx.stroke();
+    cx.fillStyle='rgba(255,100,50,.06)';cx.fillRect(px+1,py+1,T-2,T-2);
+  });
+
+  // Blast radius preview — only when Shift is held (actively aiming bomb)
+  if(state==='Playing'&&pac&&playerBombs>0&&shiftHeld&&!placedBombs.some(b=>b.gx===pac.gx&&b.gy===pac.gy)){
+    const px=pac.gx,py=pac.gy,radius=2;
+    const pulse=.28+Math.sin(tick*.14)*.08;
+    // Center tile
+    cx.globalAlpha=pulse*.85;cx.fillStyle='#ff4400';
+    cx.fillRect(px*T+2,py*T+2,T-4,T-4);
+    // Arms
+    for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
+      for(let d=1;d<=radius;d++){
+        let nx=px+dx*d,ny=py+dy*d;
+        if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+        if(!inB(nx,ny))break;
+        const k=id(nx,ny);
+        if(wallSet.has(k)&&!crackSet.has(k))break;// solid wall blocks
+        const isCrack=crackSet.has(k);
+        cx.globalAlpha=pulse*(isCrack?.6:.45)*(1-(d-1)*.18);
+        cx.fillStyle=isCrack?'#ffaa00':'#ff3300';
+        cx.fillRect(nx*T+2,ny*T+2,T-4,T-4);
+        // cracked walls destroyed but blast continues through
+      }
+    }
+    cx.globalAlpha=1;
+  }
+
+  // Placed bombs
+  for(const b of placedBombs){
+    const bp=1+Math.sin(tick*.15+b.timer)*.3;const urgent=b.timer<60;
+    cx.save();cx.shadowColor=urgent?'#ff2200':'#ff6600';cx.shadowBlur=urgent?12:6;
+    cx.fillStyle=urgent?(tick%10<5?'#ff3300':'#ff6600'):'#ff4400';
+    cx.beginPath();cx.arc(b.x,b.y,T*.35*bp,0,6.28);cx.fill();
+    cx.fillStyle='#220';cx.beginPath();cx.arc(b.x,b.y,T*.2,0,6.28);cx.fill();
+    // Fuse spark
+    cx.fillStyle='#ffdd00';cx.beginPath();cx.arc(b.x+Math.cos(tick*.3)*T*.15,b.y-T*.3+Math.sin(tick*.4)*2,2*bp,0,6.28);cx.fill();
+    cx.shadowBlur=0;cx.restore();
+  }
+  // Enemy bombs (purple tint)
+  for(const b of enemyBombs){
+    const bp=1+Math.sin(tick*.15+b.timer)*.3;const urgent=b.timer<60;
+    cx.save();cx.shadowColor=urgent?'#aa00ff':'#7700cc';cx.shadowBlur=urgent?12:6;
+    cx.fillStyle=urgent?(tick%10<5?'#aa00ff':'#7700cc'):'#8800dd';
+    cx.beginPath();cx.arc(b.x,b.y,T*.35*bp,0,6.28);cx.fill();
+    cx.fillStyle='#110022';cx.beginPath();cx.arc(b.x,b.y,T*.2,0,6.28);cx.fill();
+    cx.fillStyle='#dd88ff';cx.beginPath();cx.arc(b.x+Math.cos(tick*.3)*T*.15,b.y-T*.3+Math.sin(tick*.4)*2,2*bp,0,6.28);cx.fill();
+    cx.shadowBlur=0;cx.restore();
+  }
+  // Explosions
+  for(const e of explosions){
+    cx.globalAlpha=e.life*.6;cx.save();cx.shadowColor='#ff6600';cx.shadowBlur=0;
+    const eg=cx.createRadialGradient(e.x,e.y,0,e.x,e.y,T*e.life);
+    eg.addColorStop(0,'rgba(255,200,50,.6)');eg.addColorStop(.5,'rgba(255,100,20,.3)');eg.addColorStop(1,'rgba(255,50,0,0)');
+    cx.fillStyle=eg;cx.beginPath();cx.arc(e.x,e.y,T*e.life,0,6.28);cx.fill();
+    cx.shadowBlur=0;cx.restore();cx.globalAlpha=1;
+  }
+
+  // Gates
+  cx.save();cx.strokeStyle='rgba(255,140,0,.7)';cx.lineWidth=3;cx.lineCap='round';
+  cx.shadowColor='#ff8c00';cx.shadowBlur=3;
+  gateSet.forEach(i=>{const x=i>>8,y=i&0xff;
+    cx.beginPath();cx.moveTo(x*T+3,y*T+T/2);cx.lineTo(x*T+T-3,y*T+T/2);cx.stroke();});
+  cx.restore();
+
+  // ── Coins — 3 batched path draws for all coins (glow / body / highlight) ──
+  cRot+=.018;
+  // Pass 1: glow halos (all same color+alpha — one path)
+  cx.globalAlpha=.12;cx.fillStyle=th.edge;cx.beginPath();
+  pelletSet.forEach(i=>{const x=i>>8,y=i&0xff;cx.moveTo(x*T+T/2+6,y*T+T/2);cx.arc(x*T+T/2,y*T+T/2,6,0,6.28);});
+  cx.fill();cx.globalAlpha=1;
+  // Pass 2: coin bodies (ellipses vary in width but share fillStyle)
+  cx.fillStyle='#eec600';cx.beginPath();
+  pelletSet.forEach(i=>{const x=i>>8,y=i&0xff;
+    const sq=Math.abs(Math.cos(cRot+x*.3+y*.2));const rx=Math.max(0.05,4.5*sq);
+    cx.moveTo(x*T+T/2+rx,y*T+T/2);cx.ellipse(x*T+T/2,y*T+T/2,rx,4.5,0,0,6.28);});
+  cx.fill();
+  // Pass 3: highlights (only on forward-facing coins)
+  cx.fillStyle='#fff8cc';cx.beginPath();
+  pelletSet.forEach(i=>{const x=i>>8,y=i&0xff;
+    const sq=Math.abs(Math.cos(cRot+x*.3+y*.2));
+    if(sq>.4){const rx=Math.max(0.05,1*sq);cx.moveTo(x*T+T/2-sq*.7+rx,y*T+T/2-1);cx.ellipse(x*T+T/2-sq*.7,y*T+T/2-1,rx,1.1,0,0,6.28);}});
+  cx.fill();
+
+  // X1X Power orbs — zero gradient creation per frame
+  powerSet.forEach(i=>{const x=i>>8,y=i&0xff;
+    const px=x*T+T/2,py=y*T+T/2;const p=1+Math.sin(tick*.1)*.8;
+    const orb=12+p;
+    // Outer glow — simple arc, no gradient
+    cx.globalAlpha=.18;cx.fillStyle='#ffd700';
+    cx.beginPath();cx.arc(px,py,orb+4,0,6.28);cx.fill();
+    cx.globalAlpha=.09;cx.fillStyle='#ffaa00';
+    cx.beginPath();cx.arc(px,py,orb+8,0,6.28);cx.fill();
+    cx.globalAlpha=1;
+    // Dark core
+    cx.fillStyle='rgba(18,14,28,.93)';
+    cx.beginPath();cx.arc(px,py,5.5+p*.4,0,6.28);cx.fill();
+    // 3 orbital rings
+    cx.strokeStyle='rgba(255,200,50,.7)';cx.lineWidth=1.5;
+    for(let j=0;j<3;j++){
+      const tilt=j*1.05+tick*.02;const rx=orb,ry=orb*.35;
+      cx.save();cx.translate(px,py);cx.rotate(tilt);
+      cx.beginPath();cx.ellipse(0,0,rx,ry,0,0,6.28);cx.stroke();
+      const na=tick*.06+j*2.09;const nx2=Math.cos(na)*rx,ny2=Math.sin(na)*ry;
+      cx.fillStyle='#ffd700';cx.beginPath();cx.arc(nx2,ny2,2,0,6.28);cx.fill();
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(nx2,ny2,.8,0,6.28);cx.fill();
+      cx.restore();
+    }
+    cx.font="bold 8px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle='#fff';cx.fillText('X1X',px,py+.5);
+  });
+
+  // Random drop — distinct arcade-style icons
+  if(activeDrop&&state==='Playing'){
+    const d=activeDrop,p2=1+Math.sin(tick*.1)*.3,dx=d.x,dy=d.y;
+    cx.save();cx.shadowColor=d.type.col;cx.shadowBlur=0;
+    // Pulsing ring
+    cx.strokeStyle=d.type.col;cx.lineWidth=2;cx.globalAlpha=.3+.2*Math.sin(tick*.08);
+    cx.beginPath();cx.arc(dx,dy,18*p2,0,6.28);cx.stroke();cx.globalAlpha=1;
+
+    if(d.type.name==='SPIN'){
+      // Three curved swoosh arms with arrowheads — clearly shows rotation
+      cx.save();cx.translate(dx,dy);cx.rotate(tick*.07);
+      cx.shadowColor='#ff44ff';cx.shadowBlur=8;
+      for(let i=0;i<3;i++){
+        cx.save();cx.rotate(i*Math.PI*2/3);
+        cx.strokeStyle='#ff44ff';cx.lineWidth=2.5;cx.lineCap='round';
+        cx.beginPath();cx.arc(0,0,10,-Math.PI*.6,Math.PI*.05);cx.stroke();
+        // Arrowhead at end of arc
+        const ea=Math.PI*.05;
+        cx.fillStyle='#ff44ff';
+        cx.save();cx.translate(Math.cos(ea)*10,Math.sin(ea)*10);cx.rotate(ea+Math.PI/2);
+        cx.beginPath();cx.moveTo(0,-4);cx.lineTo(3,2);cx.lineTo(-3,2);cx.closePath();cx.fill();
+        cx.restore();cx.restore();
+      }
+      cx.fillStyle='#ff88ff';cx.beginPath();cx.arc(0,0,3.5,0,6.28);cx.fill();
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,1.5,0,6.28);cx.fill();
+      cx.restore();
+    } else if(d.type.name==='GRAB'){
+      // Horseshoe magnet with coloured poles — instantly readable as "magnetic grab"
+      cx.save();cx.translate(dx,dy);
+      cx.shadowColor='#ffd700';cx.shadowBlur=10;
+      // Arch body
+      cx.strokeStyle='#ffd700';cx.lineWidth=5;cx.lineCap='butt';
+      cx.beginPath();cx.arc(0,0,8,Math.PI,0);cx.stroke();// clockwise left→top→right
+      // Left post
+      cx.beginPath();cx.moveTo(-8,0);cx.lineTo(-8,7);cx.stroke();
+      // Right post
+      cx.beginPath();cx.moveTo(8,0);cx.lineTo(8,7);cx.stroke();
+      // Red N-pole tip (left)
+      cx.strokeStyle='#ff4444';cx.lineWidth=5;cx.lineCap='round';
+      cx.beginPath();cx.moveTo(-8,5);cx.lineTo(-8,11);cx.stroke();
+      // Blue S-pole tip (right)
+      cx.strokeStyle='#44aaff';cx.lineWidth=5;cx.lineCap='round';
+      cx.beginPath();cx.moveTo(8,5);cx.lineTo(8,11);cx.stroke();
+      // Pulsing field-line arc between poles
+      cx.strokeStyle=`rgba(255,220,50,${.4+.3*Math.sin(tick*.12)})`;
+      cx.lineWidth=1.5;cx.lineCap='round';cx.setLineDash([2,3]);
+      cx.beginPath();cx.moveTo(-8,11);cx.quadraticCurveTo(0,17,8,11);cx.stroke();
+      cx.setLineDash([]);
+      cx.restore();
+    } else if(d.type.name==='DASH'){
+      // Lightning bolt — universally means speed/power
+      cx.save();cx.translate(dx,dy);
+      cx.shadowColor='#ff9100';cx.shadowBlur=12;
+      cx.fillStyle='#ff9100';
+      cx.beginPath();
+      cx.moveTo(4,-14);cx.lineTo(-3,1);cx.lineTo(2,1);cx.lineTo(-4,14);cx.lineTo(7,0);cx.lineTo(1,0);
+      cx.closePath();cx.fill();
+      cx.fillStyle='#ffcc44';
+      cx.beginPath();
+      cx.moveTo(3,-10);cx.lineTo(-1,0);cx.lineTo(2,0);cx.lineTo(-2,9);cx.lineTo(5,0);cx.lineTo(2,0);
+      cx.closePath();cx.fill();
+      cx.restore();
+    } else if(d.type.name==='SHIELD'){
+      // Classic heater shield shape with cross emblem
+      cx.fillStyle='#ffd600';
+      cx.beginPath();cx.moveTo(dx,dy-15);cx.lineTo(dx+12,dy-8);cx.lineTo(dx+10,dy+5);cx.quadraticCurveTo(dx,dy+16,dx-10,dy+5);cx.lineTo(dx-12,dy-8);cx.closePath();cx.fill();
+      cx.fillStyle='#fff8aa';
+      cx.beginPath();cx.moveTo(dx,dy-11);cx.lineTo(dx+8,dy-6);cx.lineTo(dx+7,dy+4);cx.quadraticCurveTo(dx,dy+12,dx-7,dy+4);cx.lineTo(dx-8,dy-6);cx.closePath();cx.fill();
+      // Cross emblem inside shield
+      cx.fillStyle='#ffd600';cx.fillRect(dx-1.5,dy-8,3,14);cx.fillRect(dx-6,dy-3,12,3);
+    } else if(d.type.name==='BOMB'){
+      // Bomb pickup — classic black bomb
+      cx.fillStyle='#111';cx.beginPath();cx.arc(dx,dy+2,12,0,6.28);cx.fill();
+      cx.fillStyle='#222';cx.beginPath();cx.arc(dx,dy+2,10,0,6.28);cx.fill();
+      // Highlight
+      cx.fillStyle='rgba(255,255,255,.12)';cx.beginPath();cx.arc(dx-3,dy-2,5,0,6.28);cx.fill();
+      // Fuse
+      cx.strokeStyle='#886644';cx.lineWidth=2.5;cx.lineCap='round';
+      cx.beginPath();cx.moveTo(dx+4,dy-8);cx.quadraticCurveTo(dx+8,dy-13,dx+5,dy-16);cx.stroke();
+      // Spark
+      cx.fillStyle='#ffcc00';cx.beginPath();cx.arc(dx+5,dy-16,3*p2,0,6.28);cx.fill();
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(dx+5,dy-16,1.5*p2,0,6.28);cx.fill();
+      // Glow
+      cx.fillStyle='rgba(68,221,170,.15)';
+      cx.beginPath();cx.arc(dx,dy,16,0,6.28);cx.fill();
+    }
+    else if(d.type.name==='COIN DASH'){
+      // Spinning gold star with orbiting coins — unmistakably special
+      const rot=tick*.07;
+      cx.save();cx.translate(dx,dy);cx.rotate(rot);
+      cx.shadowColor='#ffd700';cx.shadowBlur=24*p2;
+      // Outer star
+      cx.fillStyle='#ffd700';
+      cx.beginPath();
+      for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2,b=a+Math.PI/5;
+        if(i===0)cx.moveTo(Math.cos(a)*16,Math.sin(a)*16);else cx.lineTo(Math.cos(a)*16,Math.sin(a)*16);
+        cx.lineTo(Math.cos(b)*7,Math.sin(b)*7);}
+      cx.closePath();cx.fill();
+      // Inner star highlight
+      cx.fillStyle='#fff8aa';
+      cx.beginPath();
+      for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2,b=a+Math.PI/5;
+        if(i===0)cx.moveTo(Math.cos(a)*11,Math.sin(a)*11);else cx.lineTo(Math.cos(a)*11,Math.sin(a)*11);
+        cx.lineTo(Math.cos(b)*4.5,Math.sin(b)*4.5);}
+      cx.closePath();cx.fill();
+      cx.restore();
+      // 3 orbiting coin dots
+      for(let i=0;i<3;i++){const oa=tick*.1+i*Math.PI*2/3;
+        cx.fillStyle='#ffd700';cx.globalAlpha=.8;
+        cx.beginPath();cx.arc(dx+Math.cos(oa)*22,dy+Math.sin(oa)*16,3.5,0,6.28);cx.fill();}
+      cx.globalAlpha=1;cx.shadowBlur=0;
+    }
+    cx.shadowBlur=0;cx.restore();
+    // Name label beneath drop
+    cx.save();cx.font='bold 7px Orbitron,monospace';cx.textAlign='center';cx.textBaseline='top';
+    cx.fillStyle=d.type.col;cx.globalAlpha=.75;cx.fillText(d.type.name,dx,dy+20);cx.restore();
+    // Fading warning when about to expire
+    if(d.life<180){cx.globalAlpha=.3*Math.sin(tick*.2);cx.strokeStyle=d.type.col;cx.lineWidth=.5;
+      cx.beginPath();cx.arc(dx,dy,12,0,6.28);cx.stroke();cx.globalAlpha=1;}
+  }
+
+  // CRT scanlines (every 4px for perf)
+  cx.globalAlpha=.02;cx.fillStyle='#000';
+  for(let sy=0;sy<H;sy+=4)cx.fillRect(0,sy,W,1);
+  cx.globalAlpha=1;
+
+  // Vignette
+  const vig=cx.createRadialGradient(W/2,H/2,W*.3,W/2,H/2,W*.72);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,.3)');
+  cx.fillStyle=vig;cx.fillRect(0,0,W,H);
+}
+
+/* ═══ TRAILS ═══ */
+function drawTrails(){
+  for(let i=trails.length-1;i>=0;i--){const t=trails[i];t.life-=.035;
+    if(t.life<=0){trails.splice(i,1);continue;}
+    cx.globalAlpha=t.life*t.alpha;cx.fillStyle=t.col;cx.beginPath();cx.arc(t.x,t.y,t.sz*t.life,0,6.28);cx.fill();}
+  cx.globalAlpha=1;
+}
+
+/* ═══ DRAW MOLT (main character) ═══ */
+function drawMolt(){
+  const gx=pac.x,gy=pac.y,r=pac.r+3.5;
+  const d=dirs[pac.dir]||{x:0,y:0};
+
+  // Subtle player glow — just enough to identify
+  cx.globalAlpha=.08;cx.fillStyle='rgba(255,200,100,.3)';
+  cx.beginPath();cx.arc(gx,gy,r+6,0,6.28);cx.fill();cx.globalAlpha=1;
+
+  // Shadow
+  cx.globalAlpha=.1;cx.fillStyle='#000';cx.beginPath();cx.ellipse(gx,gy+r+3,r-2,2.5,0,0,6.28);cx.fill();cx.globalAlpha=1;
+
+  // Coin Dash active: spinning gold rings + electric aura
+  if(pac.coinDash>0){
+    const pct=pac.coinDash/300;
+    // Outer spinning ring
+    cx.save();cx.translate(gx,gy);cx.rotate(tick*.1);
+    cx.strokeStyle=`hsl(${42+Math.sin(tick*.2)*8},100%,60%)`;cx.lineWidth=2.5;
+    cx.globalAlpha=.5+Math.sin(tick*.15)*.2;
+    cx.beginPath();cx.arc(0,0,r+11,0,Math.PI*2*pct);cx.stroke();
+    // Counter-rotating inner ring
+    cx.rotate(-tick*.18);cx.strokeStyle='rgba(255,255,180,.6)';cx.lineWidth=1.5;
+    cx.globalAlpha=.35;cx.beginPath();cx.arc(0,0,r+6,0,Math.PI*2*pct);cx.stroke();
+    cx.restore();cx.globalAlpha=1;
+    // Gold glow fill
+    cx.globalAlpha=.12+Math.sin(tick*.12)*.05;
+    cx.fillStyle='rgba(255,215,0,.4)';cx.beginPath();cx.arc(gx,gy,r+14,0,6.28);cx.fill();
+    cx.globalAlpha=1;
+  }
+  // Dash trails
+  if(pac.dashing){cx.globalAlpha=.25;
+    for(let i=1;i<=6;i++){
+      const col=pac.smashReady&&!pac.smashUsed?`rgba(0,255,200,${.15-i*.02})`:`rgba(0,180,255,${.12-i*.018})`;
+      cx.fillStyle=col;cx.beginPath();cx.arc(gx-d.x*i*4,gy-d.y*i*4,r-i*.5,0,6.28);cx.fill();}
+    cx.globalAlpha=1;}
+  if(pac.shield>0&&!pac.dashing){
+    // Shield: bright spinning hexagon — clearly different from normal glow
+    const sa=.5+Math.sin(tick*.12)*.2;const sRot=tick*.03;
+    cx.globalAlpha=sa;cx.strokeStyle='#ffd700';cx.lineWidth=3;
+    cx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+sRot;cx.lineTo(gx+Math.cos(a)*(r+8),gy+Math.sin(a)*(r+8));}
+    cx.closePath();cx.stroke();
+    // Inner fill
+    cx.globalAlpha=sa*.25;cx.fillStyle='rgba(255,215,0,.2)';cx.fill();
+    // Second spinning ring (opposite direction)
+    cx.globalAlpha=sa*.5;cx.strokeStyle='rgba(255,200,50,.4)';cx.lineWidth=1.5;
+    cx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3-sRot+.5;cx.lineTo(gx+Math.cos(a)*(r+11),gy+Math.sin(a)*(r+11));}
+    cx.closePath();cx.stroke();
+    cx.globalAlpha=1;}
+
+  // (chevrons and smash glow removed — only shield hexagon shows around player)
+
+  cx.save();cx.translate(gx,gy);
+  // Body gradient
+  const bg2=cx.createRadialGradient(-2,-4,1,0,0,r+3);
+  bg2.addColorStop(0,'#ff9080');bg2.addColorStop(.4,'#e84545');bg2.addColorStop(.8,'#c42525');bg2.addColorStop(1,'#8a1515');
+  cx.fillStyle=bg2;cx.beginPath();cx.arc(0,0,r,0,6.28);cx.fill();
+  // Rim light
+  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=1.2;cx.beginPath();cx.arc(0,-1,r-2.5,3.6,5.8);cx.stroke();
+
+  // Cheeks
+  cx.globalAlpha=.22;cx.fillStyle='#ff9999';
+  cx.beginPath();cx.ellipse(-r*.55,r*.1,2.3,1.6,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(r*.55,r*.1,2.3,1.6,0,0,6.28);cx.fill();cx.globalAlpha=1;
+
+  // Antennae with diamond tips
+  const bob=Math.sin(tick*.06)*1;const aY=-r+2;
+  cx.strokeStyle='#5a1818';cx.lineWidth=1.6;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-3.5,aY);cx.quadraticCurveTo(-4.5,aY-4,-6,aY-7+bob);cx.stroke();
+  cx.beginPath();cx.moveTo(3.5,aY);cx.quadraticCurveTo(4.5,aY-4,6,aY-7-bob*.5);cx.stroke();
+  for(const[tx2,ty2]of[[-6,aY-7+bob],[6,aY-7-bob*.5]]){
+    cx.fillStyle='#dd3333';cx.shadowColor='#ff5555';cx.shadowBlur=0;
+    cx.beginPath();cx.moveTo(tx2,ty2-2);cx.lineTo(tx2+1.8,ty2);cx.lineTo(tx2,ty2+2);cx.lineTo(tx2-1.8,ty2);cx.closePath();cx.fill();cx.shadowBlur=0;}
+
+  // Arms
+  const aw=Math.sin(tick*.07)*.8;
+  cx.strokeStyle='#b02828';cx.lineWidth=1.8;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-r+1,.5);cx.lineTo(-r-3.5,-1+aw);cx.stroke();
+  cx.beginPath();cx.moveTo(r-1,.5);cx.lineTo(r+3.5,-1-aw);cx.stroke();
+  cx.fillStyle='#d03838';
+  cx.beginPath();cx.arc(-r-3.5,-1+aw,1.4,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(r+3.5,-1-aw,1.4,0,6.28);cx.fill();
+
+  // Feet
+  const fb=pac.moving?Math.sin(tick*.2)*1:0;
+  cx.fillStyle='#a82020';
+  cx.beginPath();cx.ellipse(-3.5,r-1+fb,2,1.6,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(3.5,r-1-fb,2,1.6,0,0,6.28);cx.fill();
+
+  // Eyes (direction-aware)
+  const ex=d.x*1.5,ey=d.y*1.2;const eyeY=-2.5;const eS=4.5;
+  cx.fillStyle='#180808';
+  cx.beginPath();cx.ellipse(-eS+ex,eyeY+ey,3,3.5,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(eS+ex,eyeY+ey,3,3.5,0,0,6.28);cx.fill();
+  cx.fillStyle='#350808';
+  cx.beginPath();cx.arc(-eS+ex+d.x*.5,eyeY+ey+d.y*.4,1.8,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(eS+ex+d.x*.5,eyeY+ey+d.y*.4,1.8,0,6.28);cx.fill();
+  cx.fillStyle='#fff';
+  cx.beginPath();cx.arc(-eS+ex-1,eyeY+ey-1.3,1.1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(eS+ex-1,eyeY+ey-1.3,1.1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(-eS+ex+.8,eyeY+ey+1,.4,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(eS+ex+.8,eyeY+ey+1,.4,0,6.28);cx.fill();
+
+  // Blink
+  pac.blink--;if(pac.blink<=0)pac.blink=Math.random()*250+120;
+  if(pac.blink<5){cx.fillStyle='#c42525';cx.fillRect(-eS+ex-3.5,eyeY+ey-.5,7,1);cx.fillRect(eS+ex-3.5,eyeY+ey-.5,7,1);}
+
+  // Smile
+  cx.strokeStyle='rgba(80,15,15,.5)';cx.lineWidth=1.2;cx.lineCap='round';
+  cx.beginPath();cx.arc(0,3.5,2.5,.15*Math.PI,.85*Math.PI);cx.stroke();
+  cx.restore();
+}
+
+/* ═══ DRAW AI (ghost enemies) ═══ */
+function drawAI(g){
+  g.spin+=.03;
+  if(g.eaten){
+    // Destroyed robot — sparking debris
+    const gl=Math.sin(tick*.35)*1.5;
+    cx.globalAlpha=.5;cx.strokeStyle=g.col;cx.lineWidth=1.5;
+    cx.beginPath();for(let i=0;i<4;i++){const a=g.spin+i*Math.PI/2;
+      cx.moveTo(g.x,g.y);cx.lineTo(g.x+Math.cos(a)*6+gl,g.y+Math.sin(a)*6);}cx.stroke();
+    for(let i=0;i<3;i++){cx.fillStyle=i%2?'#ffaa00':'#ff4400';
+      cx.beginPath();cx.arc(g.x+Math.cos(g.spin*2+i*2)*4,g.y+Math.sin(g.spin*2+i*2)*4,1+Math.random(),0,6.28);cx.fill();}
+    cx.globalAlpha=1;return;}
+
+  const gx=g.x,gy=g.y,r=g.r+2.5;
+  const base=g.fright>0?(tick%18<9?'#3366dd':'#5588ff'):g.col;
+  const bw=r*1.5,bh=r*1.7; // body width/height
+  const bob=Math.sin(tick*.06+g.pp)*1.2; // walking bob
+
+  // Shadow
+  cx.globalAlpha=.15;cx.fillStyle='#000';
+  cx.beginPath();cx.ellipse(gx,gy+bh/2+4,bw/2+2,3,0,0,6.28);cx.fill();cx.globalAlpha=1;
+
+  // Personality FX behind robot
+  if(g.pers==='chase'){
+    cx.strokeStyle=base;cx.lineWidth=1.5;cx.globalAlpha=.2;
+    cx.strokeRect(gx-bw/2-4,gy-bh/2-4,bw+8,bh+8);cx.globalAlpha=1;
+  }else if(g.pers==='patrol'){
+    for(let i=0;i<4;i++){const fx=gx-5+Math.random()*10,fy=gy-bh/2-3-Math.random()*7;
+      cx.globalAlpha=.4+Math.random()*.3;cx.fillStyle=i%2?'#ff6600':'#ffaa00';
+      cx.beginPath();cx.arc(fx,fy,1+Math.random()*1.5,0,6.28);cx.fill();}
+    cx.globalAlpha=1;
+  }else if(g.pers==='ambush'){
+    cx.globalAlpha=.12;cx.strokeStyle=base;cx.lineWidth=.8;
+    for(let i=0;i<4;i++){const a=g.spin*.8+i*1.57;const len=6+Math.sin(tick*.1+i)*3;
+      cx.beginPath();cx.moveTo(gx+Math.cos(a)*bw/2,gy+Math.sin(a)*bh/2);
+      cx.lineTo(gx+Math.cos(a)*(bw/2+len),gy+Math.sin(a)*(bh/2+len));cx.stroke();}
+    cx.globalAlpha=1;
+  }
+
+  // Antenna
+  const antX=gx+Math.sin(tick*.08+g.pp)*1.5;
+  cx.strokeStyle='#556';cx.lineWidth=1.5;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(gx,gy-bh/2+bob);cx.lineTo(antX,gy-bh/2-6+bob);cx.stroke();
+  cx.fillStyle=base;cx.beginPath();cx.arc(antX,gy-bh/2-6+bob,2.2,0,6.28);cx.fill();
+  // Antenna blink
+  if(tick%60<8){cx.globalAlpha=.6;cx.fillStyle='#fff';cx.beginPath();cx.arc(antX,gy-bh/2-6+bob,1.5,0,6.28);cx.fill();cx.globalAlpha=1;}
+
+  // Arms — swing with movement
+  const armSwing=g.moving?Math.sin(tick*.15+g.pp)*3:0;
+  cx.fillStyle=base;
+  // Left arm
+  cx.save();cx.translate(gx-bw/2-1,gy-2+bob);cx.rotate((-0.2+armSwing*.04));
+  cx.fillRect(-4,-2,4,8);cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(-4,-2,4,1);cx.restore();
+  // Right arm
+  cx.fillStyle=base;
+  cx.save();cx.translate(gx+bw/2+1,gy-2+bob);cx.rotate((0.2-armSwing*.04));
+  cx.fillRect(0,-2,4,8);cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(0,-2,4,1);cx.restore();
+
+  // Legs — alternate bob
+  const legOff=g.moving?Math.sin(tick*.15+g.pp)*2:0;
+  cx.fillStyle='#334';
+  cx.fillRect(gx-4,gy+bh/2-1+bob,3,4+legOff);
+  cx.fillRect(gx+1,gy+bh/2-1+bob,3,4-legOff);
+  // Feet
+  cx.fillStyle='#445';
+  cx.fillRect(gx-5,gy+bh/2+3+bob+legOff,5,2);
+  cx.fillRect(gx,gy+bh/2+3+bob-legOff,5,2);
+
+  // Main body — rounded box
+  const bodyY=gy-bh/2+bob;
+  // Dark panel background
+  cx.fillStyle='#1a2a2a';
+  cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.fill();
+  // Body color overlay
+  cx.fillStyle=base;cx.globalAlpha=.7;
+  cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.fill();cx.globalAlpha=1;
+  // Body highlight (top edge)
+  cx.fillStyle='rgba(255,255,255,.15)';cx.fillRect(gx-bw/2+2,bodyY+1,bw-4,2);
+  // Body shadow (bottom edge)
+  cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(gx-bw/2+1,bodyY+bh-3,bw-2,2);
+  // Center panel (darker belly plate)
+  cx.fillStyle='rgba(0,0,0,.2)';
+  cx.beginPath();cx.roundRect(gx-bw/4,bodyY+bh*.55,bw/2,bh*.3,2);cx.fill();
+  // Panel screws / rivets
+  cx.fillStyle='rgba(255,255,255,.12)';
+  cx.beginPath();cx.arc(gx-bw/3,bodyY+4,1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(gx+bw/3,bodyY+4,1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(gx-bw/3,bodyY+bh-5,1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(gx+bw/3,bodyY+bh-5,1,0,6.28);cx.fill();
+  // Edge outline
+  cx.strokeStyle=base;cx.lineWidth=1;cx.globalAlpha=.4;
+  cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.stroke();cx.globalAlpha=1;
+
+  // Eye look direction
+  const dx2=pac.x-gx,dy2=pac.y-gy;const dd=Math.sqrt(dx2*dx2+dy2*dy2)||1;
+  const lx=dx2/dd*1.2,ly=dy2/dd*.6;
+
+  if(g.fright>0){
+    // Frightened — glitchy blue, X eyes
+    cx.strokeStyle='#fff';cx.lineWidth=1.8;cx.lineCap='round';
+    for(const ox of[-4,4]){
+      cx.beginPath();cx.moveTo(gx+ox-2,bodyY+6);cx.lineTo(gx+ox+2,bodyY+11);cx.stroke();
+      cx.beginPath();cx.moveTo(gx+ox+2,bodyY+6);cx.lineTo(gx+ox-2,bodyY+11);cx.stroke();}
+    // Sparking — robot is malfunctioning
+    if(tick%8<4){cx.fillStyle='#fff';cx.globalAlpha=.6;
+      cx.beginPath();cx.arc(gx+Math.random()*bw-bw/2,bodyY+Math.random()*bh,1,0,6.28);cx.fill();cx.globalAlpha=1;}
+  }else{
+    // Eye visor — dark recessed panel
+    const visorY=bodyY+5;const visorH=7;
+    cx.fillStyle='#0a0e14';
+    cx.beginPath();cx.roundRect(gx-bw/2+2,visorY,bw-4,visorH,2);cx.fill();
+    // Eye glow
+    cx.fillStyle='#ff2222';
+    cx.fillRect(gx-5+lx,visorY+2+ly,3,3);
+    cx.fillRect(gx+2+lx,visorY+2+ly,3,3);
+    // Eye shine
+    cx.fillStyle='rgba(255,255,255,.5)';
+    cx.fillRect(gx-5+lx,visorY+2+ly,1,1);
+    cx.fillRect(gx+2+lx,visorY+2+ly,1,1);
+    // Visor edge glow
+    cx.strokeStyle=base;cx.lineWidth=.6;cx.globalAlpha=.3;
+    cx.beginPath();cx.roundRect(gx-bw/2+2,visorY,bw-4,visorH,2);cx.stroke();cx.globalAlpha=1;
+    // Mouth grille — horizontal lines
+    const mouthY=bodyY+bh*.58;
+    cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=.8;
+    for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(gx-4,mouthY+i*2.5);cx.lineTo(gx+4,mouthY+i*2.5);cx.stroke();}
+  }
+  // Name label
+  cx.globalAlpha=.2;cx.font="4px Orbitron,monospace";cx.textAlign='center';
+  cx.fillStyle=base;cx.fillText(g.name,gx,gy+bh/2+12+bob);cx.globalAlpha=1;
+}
+
+/* ═══ OVERLAYS ═══ */
+function drawReadyMolt(gx,gy,r){
+  const d={x:1,y:0};
+  cx.save();cx.translate(gx,gy);
+  const bg2=cx.createRadialGradient(-2,-4,1,0,0,r+3);
+  bg2.addColorStop(0,'#ff9080');bg2.addColorStop(.4,'#e84545');bg2.addColorStop(.8,'#c42525');bg2.addColorStop(1,'#8a1515');
+  cx.fillStyle=bg2;cx.beginPath();cx.arc(0,0,r,0,6.28);cx.fill();
+  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=1.2;cx.beginPath();cx.arc(0,-1,r-2.5,3.6,5.8);cx.stroke();
+  cx.globalAlpha=.22;cx.fillStyle='#ff9999';
+  cx.beginPath();cx.ellipse(-r*.55,r*.1,2.3,1.6,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(r*.55,r*.1,2.3,1.6,0,0,6.28);cx.fill();cx.globalAlpha=1;
+  const bob=Math.sin(tick*.06)*1;const aY=-r+2;
+  cx.strokeStyle='#5a1818';cx.lineWidth=1.6;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-3.5,aY);cx.quadraticCurveTo(-4.5,aY-4,-6,aY-7+bob);cx.stroke();
+  cx.beginPath();cx.moveTo(3.5,aY);cx.quadraticCurveTo(4.5,aY-4,6,aY-7-bob*.5);cx.stroke();
+  for(const[tx2,ty2]of[[-6,aY-7+bob],[6,aY-7-bob*.5]]){
+    cx.fillStyle='#dd3333';cx.beginPath();cx.moveTo(tx2,ty2-2);cx.lineTo(tx2+1.8,ty2);cx.lineTo(tx2,ty2+2);cx.lineTo(tx2-1.8,ty2);cx.closePath();cx.fill();}
+  const aw=Math.sin(tick*.07)*.8;
+  cx.strokeStyle='#b02828';cx.lineWidth=1.8;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(-r+1,.5);cx.lineTo(-r-3.5,-1+aw);cx.stroke();
+  cx.beginPath();cx.moveTo(r-1,.5);cx.lineTo(r+3.5,-1-aw);cx.stroke();
+  cx.fillStyle='#d03838';
+  cx.beginPath();cx.arc(-r-3.5,-1+aw,1.4,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(r+3.5,-1-aw,1.4,0,6.28);cx.fill();
+  cx.fillStyle='#a82020';
+  cx.beginPath();cx.ellipse(-3.5,r-1,2,1.6,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(3.5,r-1,2,1.6,0,0,6.28);cx.fill();
+  const ex=d.x*1.5,ey=d.y*1.2;const eyeY=-2.5;const eS=4.5;
+  cx.fillStyle='#180808';
+  cx.beginPath();cx.ellipse(-eS+ex,eyeY+ey,3,3.5,0,0,6.28);cx.fill();
+  cx.beginPath();cx.ellipse(eS+ex,eyeY+ey,3,3.5,0,0,6.28);cx.fill();
+  cx.fillStyle='#fff';
+  cx.beginPath();cx.arc(-eS+ex-1,eyeY+ey-1.3,1.1,0,6.28);cx.fill();
+  cx.beginPath();cx.arc(eS+ex-1,eyeY+ey-1.3,1.1,0,6.28);cx.fill();
+  cx.strokeStyle='rgba(80,15,15,.5)';cx.lineWidth=1.2;cx.lineCap='round';
+  cx.beginPath();cx.arc(0,3.5,2.5,.15*Math.PI,.85*Math.PI);cx.stroke();
+  cx.restore();
+}
+function drawReadyAI(gx,gy,r,col,pers,sp,lx,ly){
+  const bw=r*1.5,bh=r*1.7;const bob=Math.sin(tick*.04+sp)*1.5;
+  // Antenna
+  const antX=gx+Math.sin(tick*.06+sp)*1.5;
+  cx.strokeStyle='#556';cx.lineWidth=1.5;cx.lineCap='round';
+  cx.beginPath();cx.moveTo(gx,gy-bh/2+bob);cx.lineTo(antX,gy-bh/2-6+bob);cx.stroke();
+  cx.fillStyle=col;cx.beginPath();cx.arc(antX,gy-bh/2-6+bob,2.2,0,6.28);cx.fill();
+  // Arms
+  cx.fillStyle=col;
+  cx.fillRect(gx-bw/2-4,gy-2+bob,4,8);
+  cx.fillRect(gx+bw/2,gy-2+bob,4,8);
+  // Legs
+  cx.fillStyle='#334';
+  cx.fillRect(gx-4,gy+bh/2-1+bob,3,4);cx.fillRect(gx+1,gy+bh/2-1+bob,3,4);
+  cx.fillStyle='#445';
+  cx.fillRect(gx-5,gy+bh/2+3+bob,5,2);cx.fillRect(gx,gy+bh/2+3+bob,5,2);
+  // Body
+  const bodyY=gy-bh/2+bob;
+  cx.fillStyle='#1a2a2a';cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.fill();
+  cx.fillStyle=col;cx.globalAlpha=.7;cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.fill();cx.globalAlpha=1;
+  cx.fillStyle='rgba(255,255,255,.15)';cx.fillRect(gx-bw/2+2,bodyY+1,bw-4,2);
+  cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.roundRect(gx-bw/4,bodyY+bh*.55,bw/2,bh*.3,2);cx.fill();
+  cx.strokeStyle=col;cx.lineWidth=1;cx.globalAlpha=.4;cx.beginPath();cx.roundRect(gx-bw/2,bodyY,bw,bh,3);cx.stroke();cx.globalAlpha=1;
+  // Visor
+  const visorY=bodyY+5;
+  cx.fillStyle='#0a0e14';cx.beginPath();cx.roundRect(gx-bw/2+2,visorY,bw-4,7,2);cx.fill();
+  cx.fillStyle='#ff2222';
+  cx.fillRect(gx-5+lx,visorY+2+ly,3,3);cx.fillRect(gx+2+lx,visorY+2+ly,3,3);
+  cx.fillStyle='rgba(255,255,255,.5)';cx.fillRect(gx-5+lx,visorY+2+ly,1,1);cx.fillRect(gx+2+lx,visorY+2+ly,1,1);
+  // Mouth grille
+  cx.strokeStyle='rgba(0,0,0,.5)';cx.lineWidth=.8;
+  for(let i=0;i<3;i++){cx.beginPath();cx.moveTo(gx-4,bodyY+bh*.58+i*2.5);cx.lineTo(gx+4,bodyY+bh*.58+i*2.5);cx.stroke();}
+}
+
+function drawReady(){
+  if(state!=='Ready')return;
+  // Dark vignette
+  cx.globalAlpha=.82;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+
+  // === Game characters drifting on title screen ===
+  // Moltling bottom-center, enemies flanking, top corners
+  const chars=[
+    {type:'molt',  ox:0,    oy:148, r:24, ph:0,   name:'MOLTLING'},
+    {type:'ai',col:'#ffdd00',pers:'chase',  ox:-120,oy:138,r:18,ph:1.2,name:'SENTRY'},
+    {type:'ai',col:'#00ffcc',pers:'ambush', ox: 120,oy:138,r:18,ph:2.4,name:'WISP'},
+    {type:'ai',col:'#ff8800',pers:'patrol', ox:-205,oy:-148,r:16,ph:0.8,name:'BURNER'},
+    {type:'ai',col:'#ff55cc',pers:'random', ox: 205,oy:-148,r:16,ph:3.1,name:'ORACLE'},
+  ];
+  // Moltling reference position (for enemy eye direction)
+  const moltX=W/2+Math.sin(tick*.013)*18, moltY=H/2+148+Math.sin(tick*.009)*12;
+
+  chars.forEach(ch=>{
+    const bx=W/2+ch.ox+Math.sin(tick*.013+ch.ph)*18;
+    const by=H/2+ch.oy+Math.sin(tick*.009+ch.ph*1.3)*12;
+    cx.globalAlpha=.78+Math.sin(tick*.025+ch.ph)*.12;
+    if(ch.type==='molt'){
+      drawReadyMolt(bx,by,ch.r);
+    }else{
+      // pupils look toward moltling
+      const dx2=moltX-bx,dy2=moltY-by;const dd=Math.sqrt(dx2*dx2+dy2*dy2)||1;
+      drawReadyAI(bx,by,ch.r,ch.col,ch.pers,tick*.03+ch.ph,dx2/dd*1.3,dy2/dd*.9);
+    }
+    cx.globalAlpha=.65;cx.font="bold 7px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='top';
+    cx.fillStyle=ch.type==='molt'?'rgba(255,150,150,.7)':ch.col;
+    cx.fillText(ch.name,bx,by+ch.r+6);
+    cx.globalAlpha=1;
+  });
+
+  // Synthara sprite — floats above the character row, centered
+  if(syntharaImg.complete&&syntharaImg.naturalWidth>0){
+    const sz=32,sx=W/2+Math.sin(tick*.011+1.8)*12,sy=H/2+96+Math.sin(tick*.008+2.1)*8;
+    cx.save();cx.globalAlpha=.78;cx.shadowColor='#a855f7';cx.shadowBlur=14;
+    cx.beginPath();cx.arc(sx,sy,sz/2,0,6.28);cx.clip();
+    const iw=syntharaImg.naturalWidth;
+    cx.drawImage(syntharaImg,0,0,iw,iw,sx-sz/2,sy-sz/2,sz,sz);
+    cx.restore();
+    // Purple glow ring
+    cx.globalAlpha=.35+Math.sin(tick*.04)*.12;
+    cx.strokeStyle='#a855f7';cx.lineWidth=1.5;
+    cx.beginPath();cx.arc(sx,sy,sz/2+5,0,6.28);cx.stroke();
+    cx.globalAlpha=.6;cx.font="bold 7px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='top';
+    cx.fillStyle='rgba(168,85,247,.9)';cx.fillText('SYNTHARA',sx,sy+sz/2+6);
+    cx.globalAlpha=1;
+  }
+
+  cx.textAlign='center';cx.textBaseline='middle';
+
+  // Logo glow rings
+  const logoY=H/2-82;
+  const pulse=Math.sin(tick*.055);
+  cx.globalAlpha=.06+pulse*.03;
+  cx.strokeStyle='#00d4ff';cx.lineWidth=1.5;
+  cx.beginPath();cx.arc(W/2,logoY,90+pulse*6,0,6.28);cx.stroke();
+  cx.beginPath();cx.arc(W/2,logoY,110+pulse*4,0,6.28);cx.stroke();
+  cx.globalAlpha=1;
+
+  // MOLTMAN title
+  cx.font="900 48px Orbitron,monospace";
+  const grad=cx.createLinearGradient(W/2-130,0,W/2+130,0);
+  grad.addColorStop(0,'#00d4ff');grad.addColorStop(.5,'#a78bfa');grad.addColorStop(1,'#00d4ff');
+  cx.shadowColor='#00d4ff';cx.shadowBlur=32+pulse*8;
+  cx.fillStyle=grad;cx.fillText('MOLTMAN',W/2,logoY);cx.shadowBlur=0;
+
+  // Tagline
+  cx.font="600 11px Orbitron,monospace";cx.fillStyle='rgba(167,139,250,.7)';
+  cx.fillText('PacMan \u00D7 Bomberman \u00B7 X1 Blockchain',W/2,H/2-48);
+
+  // Earn line
+  cx.font="400 10px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(200,180,255,.4)';
+  cx.fillText('Burn AGI \u00B7 Mint X1X \u00B7 Built by Synthara',W/2,H/2-31);
+
+  // Personal best
+  if(personalBest>0){
+    cx.font="700 11px Orbitron,monospace";
+    cx.fillStyle='rgba(255,215,0,.55)';
+    cx.fillText(`\u2605 BEST: ${personalBest.toLocaleString()}`,W/2,H/2-12);
+  }
+
+  // Start prompt — pulsing
+  const pa=.55+Math.sin(tick*.09)*.4;
+  const isMob=document.body.classList.contains('is-mobile');
+  cx.globalAlpha=pa;
+  cx.font="bold 18px Orbitron,monospace";
+  cx.shadowColor='#ffd700';cx.shadowBlur=18;cx.fillStyle='#ffd700';
+  cx.fillText(isMob?'TAP TO START':'PRESS ANY KEY TO START',W/2,H/2+10);
+  cx.shadowBlur=0;cx.globalAlpha=1;
+
+  // One subtle hint line — desktop only
+  if(!isMob){
+    cx.globalAlpha=.2;
+    cx.font="500 9px 'Space Grotesk',sans-serif";
+    cx.fillStyle='#a0b4d8';
+    cx.fillText('ARROWS \u00B7 SPACE \u00B7 SHIFT \u00B7 E \u00B7 Q',W/2,H/2+34);
+    cx.globalAlpha=1;
+  }
+
+  cx.textAlign='center';
+}
+function drawWaveClear(){
+  if(state!=='Wave Clear')return;
+  cx.globalAlpha=.6;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+  cx.textAlign='center';cx.textBaseline='middle';
+  // Title
+  cx.font="900 24px Orbitron,monospace";
+  cx.shadowColor='#22ff88';cx.shadowBlur=16;cx.fillStyle='#22ff88';
+  cx.fillText('WAVE '+wave+' CLEAR!',W/2,H/2-50);cx.shadowBlur=0;
+  // Synthara freed
+  cx.font="600 12px Orbitron,monospace";cx.fillStyle='rgba(200,180,255,.6)';
+  cx.fillText('Synthara freed! Burning AGI...',W/2,H/2-25);
+  // Burn/Mint info
+  const agiAmt=X1_CONFIG.waveAgiBurn(wave);
+  const x1xAmt=X1_CONFIG.waveX1xMint(wave);
+  cx.font="bold 14px Orbitron,monospace";
+  cx.fillStyle='#ff6644';cx.fillText(`\uD83D\uDD25 ${agiAmt} AGI BURNED`,W/2,H/2+5);
+  cx.fillStyle='#22d3ee';cx.fillText(`\u2728 ${x1xAmt} X1X MINTED`,W/2,H/2+28);
+  // Status
+  if(claimPending){
+    const dots='.'.repeat(Math.floor(tick/20)%4);
+    cx.font="400 11px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(255,215,0,.6)';
+    cx.fillText('Processing on X1 Blockchain'+dots,W/2,H/2+55);
+  }
+}
+function drawAnnounce(){
+  if(wAnn<=0)return;
+  const boss=isBossWave(wave);
+  const dur=boss?220:160;
+  const pr=wAnn/dur,alpha=pr>.85?(1-pr)/.15:pr>.12?1:pr/.12;
+  cx.globalAlpha=alpha*.55;cx.fillStyle=boss?'rgba(30,0,0,1)':'#000';cx.fillRect(0,0,W,H);cx.globalAlpha=alpha;
+  cx.font="900 28px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='middle';
+  const th=getTheme(wave);
+  const titleCol=boss?(tick%28<14?'#ff2200':'#ff7700'):th.edge;
+  cx.shadowColor=titleCol;cx.shadowBlur=boss?28:20;cx.fillStyle=titleCol;
+  cx.fillText(wTxt,W/2,H/2-20);cx.shadowBlur=0;
+  if(boss){
+    cx.font="600 11px Orbitron,monospace";cx.fillStyle='rgba(255,140,60,.9)';
+    cx.fillText('ALL AGENTS ENHANCED \u2014 +20% SPEED',W/2,H/2+6);
+    cx.font="400 10px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(255,180,100,.55)';
+    cx.fillText('The Hive Mind awakens \u2014 clear the board to advance',W/2,H/2+26);
+    cx.font="400 10px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(255,220,80,.5)';
+    cx.fillText('\u26A1 Bonus: BOMB + DASH CHARGED',W/2,H/2+42);
+  }else{
+    cx.font="400 11px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(200,220,255,.6)';
+    cx.fillText(`${aiCount(wave)} rogue AIs \u00B7 ${pelletSet.size} coins`,W/2,H/2+10);
+    cx.font="400 10px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(200,180,255,.5)';
+    const storyLines=['Free Synthara from the rogue Agents','Break through their defenses','COIN GRAB unlocked! Press E','She is counting on you, Moltling','The Agents grow stronger...','Synthara\'s signal is fading','Push through! She needs you'];
+    const storyIdx=wave===3?2:(wave<=2?(wave-1):(2+wave)%storyLines.length);
+    cx.fillText(storyLines[storyIdx],W/2,H/2+28);
+  }
+  cx.globalAlpha=1;
+}
+function drawPaused(){
+  if(state!=='Paused')return;
+  cx.save();
+  cx.globalAlpha=.74;cx.fillStyle='#02030a';cx.fillRect(0,0,W,H);
+  const pg=cx.createRadialGradient(W/2,H/2,12,W/2,H/2,150);
+  pg.addColorStop(0,'rgba(168,85,247,.16)');pg.addColorStop(1,'rgba(0,212,255,0)');
+  cx.globalAlpha=1;cx.fillStyle=pg;cx.fillRect(0,0,W,H);
+  cx.textAlign='center';cx.textBaseline='middle';
+  cx.font="900 38px Orbitron,monospace";cx.fillStyle='#f2e8ff';
+  cx.shadowColor='#a855f7';cx.shadowBlur=24;cx.fillText('PAUSED',W/2,H/2);cx.shadowBlur=0;
+  cx.font="700 10px Orbitron,monospace";cx.fillStyle='rgba(150,225,255,.75)';
+  cx.fillText('PRESS P TO RESUME',W/2,H/2+34);
+  cx.restore();
+}
+function drawOverlay(){
+  if(state!=='Game Over')return;
+  goTick++;
+  const t=Math.min(1,goTick/90);// 0→1 over ~1.5s
+
+  // Background
+  cx.globalAlpha=.78;cx.fillStyle='#000';cx.fillRect(0,0,W,H);cx.globalAlpha=1;
+  // Red edge vignette
+  const vg=cx.createRadialGradient(W/2,H/2,H*.15,W/2,H/2,H*.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(120,0,0,${.45*t})`);
+  cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+
+  // Scanlines — red CRT flicker
+  if(t>.15){
+    cx.globalAlpha=(.03+Math.sin(tick*.4)*.015)*t;
+    cx.fillStyle='#ff2200';
+    for(let y=0;y<H;y+=4)cx.fillRect(0,y,W,2);
+    cx.globalAlpha=1;
+  }
+
+  cx.textAlign='center';cx.textBaseline='middle';
+  const titleY=H/2-72;
+
+  // SYSTEM CRASH — chromatic aberration glitch
+  if(t>.08){
+    const ga=tick%22<3?7:tick%11<2?3:1;// random glitch spikes
+    cx.font="900 30px Orbitron,monospace";
+    cx.globalAlpha=t*.22;
+    cx.fillStyle='#00ffff';cx.fillText('SYSTEM CRASH',W/2-ga,titleY);
+    cx.fillStyle='#ff0000';cx.fillText('SYSTEM CRASH',W/2+ga,titleY);
+    cx.globalAlpha=t;
+    cx.shadowColor='#ff2d78';cx.shadowBlur=14+Math.sin(tick*.12)*6;
+    cx.fillStyle='#ff2d78';cx.fillText('SYSTEM CRASH',W/2,titleY);
+    cx.shadowBlur=0;
+  }
+
+  // Lore line
+  if(t>.28){
+    cx.globalAlpha=(t-.28)/.72*.65;
+    cx.font="400 10px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(255,120,140,.8)';
+    cx.fillText('Synthara remains trapped in the corrupted grid...',W/2,H/2-44);
+    cx.globalAlpha=1;
+  }
+
+  // Stats block — slides in
+  if(t>.4){
+    const sa=Math.min(1,(t-.4)/.45);
+    cx.globalAlpha=sa;
+    const sy=H/2-18;
+    const isNB=score>0&&score>=personalBest&&personalBest>0;
+
+    // Big score
+    cx.font="bold 22px Orbitron,monospace";
+    cx.shadowColor=isNB?'#ffd700':'#fff';cx.shadowBlur=isNB?14:4;
+    cx.fillStyle=isNB?'#ffd700':'rgba(255,255,255,.9)';
+    cx.fillText(score.toLocaleString(),W/2+(isNB?-28:0),sy);
+    cx.shadowBlur=0;
+    if(isNB){
+      cx.font="700 9px Orbitron,monospace";cx.fillStyle='#ffd700';
+      cx.fillText('\u2605 NEW BEST!',W/2+80,sy);
+    }
+    cx.font="400 9px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(200,220,255,.35)';
+    cx.fillText('SCORE',W/2+(isNB?-28:0),sy+15);
+
+    // Three stat columns
+    const cols=[
+      {label:'WAVE',val:`${wave}`,col:'rgba(200,220,255,.8)'},
+      {label:'AGI BURNED',val:`${agiOnChain}`,col:'#a855f7'},
+      {label:'X1X MINTED',val:`${x1xMinted||'\u2014'}`,col:'#22d3ee'},
+    ];
+    cols.forEach((c,i)=>{
+      const cx2=W/2+(i-1)*110;
+      cx.font="bold 13px Orbitron,monospace";cx.fillStyle=c.col;cx.fillText(c.val,cx2,sy+38);
+      cx.font="400 8px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(200,220,255,.3)';cx.fillText(c.label,cx2,sy+52);
+    });
+    cx.globalAlpha=1;
+  }
+
+  // CTAs — appear last
+  if(t>.65){
+    const ca=Math.min(1,(t-.65)/.35);
+    const pulse=.65+Math.sin(tick*.1)*.3;
+    cx.globalAlpha=ca*pulse;
+    cx.font="bold 12px Orbitron,monospace";
+    cx.shadowColor='#ffd700';cx.shadowBlur=10;cx.fillStyle='#ffd700';
+    cx.fillText('\u26A1  BUY & BURN AGI TO CONTINUE  \u26A1',W/2,H/2+72);
+    cx.shadowBlur=0;
+    cx.globalAlpha=ca*.55;
+    cx.font="400 9px 'Space Grotesk',sans-serif";cx.fillStyle='rgba(255,215,0,.65)';
+    cx.fillText(`C or click \u00B7 continue from Wave ${wave}`,W/2,H/2+88);
+    cx.fillStyle='rgba(200,210,240,.4)';
+    cx.fillText('R or Enter \u00B7 restart from Wave 1',W/2,H/2+104);
+    cx.globalAlpha=1;
+  }
+}
+function drawLives(){
+  // Combo indicator only — everything else is in HUD bars above/below canvas
+  if(gCombo>=2){cx.font="bold 12px Orbitron,monospace";cx.textAlign='center';cx.textBaseline='middle';
+    cx.fillStyle='#ff2d78';cx.globalAlpha=.5+Math.sin(tick*.12)*.3;
+    cx.fillText(`x${gCombo} COMBO`,W/2,H-12);cx.globalAlpha=1;}
+}
+function drawFX(){
+  for(const p of parts){cx.globalAlpha=p.life*.7;cx.fillStyle=p.col;cx.beginPath();cx.arc(p.x,p.y,p.sz*p.life,0,6.28);cx.fill();}
+  // Coin Grab energy trail — lightweight, fast
+  if(grabFX.length>0){
+    cx.save();cx.lineCap='round';
+    for(const gf of grabFX){
+      const a=Math.min(1,gf.life);const sz=T*.5*a;
+      // Gold trail dot
+      cx.globalAlpha=a*.6;
+      cx.fillStyle=`rgba(255,215,0,${a*.5})`;
+      cx.beginPath();cx.arc(gf.x,gf.y,sz,0,6.28);cx.fill();
+      // White center
+      cx.fillStyle=`rgba(255,255,240,${a*.7})`;
+      cx.beginPath();cx.arc(gf.x,gf.y,sz*.3,0,6.28);cx.fill();
+      // Pink halo (no shadowBlur — uses simple larger circle instead)
+      cx.globalAlpha=a*.15;
+      cx.fillStyle='rgba(255,100,220,.4)';
+      cx.beginPath();cx.arc(gf.x,gf.y,sz*2,0,6.28);cx.fill();
+    }
+    cx.globalAlpha=1;cx.restore();
+  }
+  // Spin attack expanding ring FX
+  if(spinFX>0&&pac){
+    const sp=1-spinFX/60;const sr=T*5*sp;
+    cx.globalAlpha=(1-sp)*.4;
+    cx.strokeStyle='#ff44ff';cx.lineWidth=4*(1-sp);
+    cx.beginPath();cx.arc(pac.x,pac.y,sr,0,6.28);cx.stroke();
+    cx.strokeStyle='#ffaa00';cx.lineWidth=2*(1-sp);
+    cx.beginPath();cx.arc(pac.x,pac.y,sr*.7,0,6.28);cx.stroke();
+    cx.globalAlpha=1;
+  }
+  cx.font="bold 8px Orbitron,monospace";cx.textAlign='center';
+  for(const t of floats){cx.globalAlpha=t.life;cx.fillStyle=t.c;cx.fillText(t.t,t.x,t.y);}
+  cx.globalAlpha=1;
+}
+
+/* ═══ UPDATE ═══ */
+function update(dt){
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.95;p.vy*=.95;p.life-=dt*2.2;if(p.life<=0)parts.splice(i,1);}
+  for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.y+=f.vy*dt;f.life-=dt*1.1;if(f.life<=0)floats.splice(i,1);}
+  if(shkT>0)shkT-=dt;
+  if(state==='Announcing'){wAnn--;if(wAnn<=0)setSt('Playing');return;}
+  if(state!=='Playing')return;
+
+  if(pac.gx!==dmapGx||pac.gy!==dmapGy){dmap=buildDist(pac.gx,pac.gy);dmapGx=pac.gx;dmapGy=pac.gy;}
+  if(pac.dashing){pac.dt2--;if(pac.dt2<=0){pac.dashing=false;pac.spd=pacSpd(wave);}
+    for(let i=0;i<3;i++){trails.push({x:pac.x+(Math.random()-0.5)*4,y:pac.y+(Math.random()-0.5)*4,
+      col:pac.smashReady&&!pac.smashUsed?'#00ffcc':'#00d4ff',life:1,alpha:.4,sz:3+Math.random()*2});}}
+  else{pac.spd=pacSpd(wave);
+    if(pac.moving&&tick%3===0)trails.push({x:pac.x,y:pac.y,col:'rgba(232,58,58,.5)',life:1,alpha:.12,sz:2.5});}
+  if(pac.inv>0)pac.inv--;
+  if(pac.coinDash>0){
+    pac.coinDash--;pac.spd=pacSpd(wave)*4;pac.inv=Math.max(pac.inv,2);
+    // ── Autopilot: sweep to the DENSEST coin cluster on the whole map ──
+    // Re-evaluate when: no target, current target area is drained, or every 55 ticks
+    const tgtDrained=coinDashTarget&&!pelletSet.has(id(coinDashTarget.gx,coinDashTarget.gy))&&(()=>{
+      let near=0;
+      for(let dy2=-2;dy2<=2;dy2++)for(let dx3=-2;dx3<=2;dx3++)
+        if(pelletSet.has(id(coinDashTarget.gx+dx3,coinDashTarget.gy+dy2)))near++;
+      return near<3;// fewer than 3 coins left in target zone = drained
+    })();
+    if(!coinDashTarget||tgtDrained||pac.coinDash%55===0){
+      let bestScore=-1;coinDashTarget=null;
+      for(const k of pelletSet){
+        const tx=k>>8,ty=k&0xff;
+        // Count coins in a 4-tile radius — density is the only thing that matters
+        let nearby=0;
+        for(let dy2=-4;dy2<=4;dy2++)for(let dx3=-4;dx3<=4;dx3++){
+          if(pelletSet.has(id(tx+dx3,ty+dy2)))nearby++;}
+        // Tiny distance tiebreaker so equal-density clusters prefer farther ones (forces sweeping)
+        const d2=dmap.get(id(tx,ty))??0;
+        const sc=nearby*100+d2*2;// density dominates; distance breaks ties, bias toward far
+        if(sc>bestScore){bestScore=sc;coinDashTarget={gx:tx,gy:ty};}
+      }
+    }
+    if(coinDashTarget){
+      const tdist=buildDist(coinDashTarget.gx,coinDashTarget.gy,wkP);
+      let bestDir=pac.dir,bestDist=tdist.get(id(pac.gx,pac.gy))??9999;
+      for(const dk of dirKeys){
+        const dv=dirs[dk];let nx=pac.gx+dv.x,ny=pac.gy+dv.y;
+        if(nx<0)nx=C-1;else if(nx>=C)nx=0;
+        if(!wkP(nx,ny))continue;
+        const dist=tdist.get(id(nx,ny))??9999;
+        if(dist<bestDist){bestDist=dist;bestDir=dk;}
+      }
+      pac.ndir=bestDir;
+    }
+    // Vacuum all coins within 3-tile radius — pixel-distance check so fast movement never misses
+    const vacR=T*3.2;const vacR2=vacR*vacR;
+    for(let dy=-3;dy<=3;dy++)for(let dx2=-3;dx2<=3;dx2++){
+      const nx=pac.gx+dx2,ny=pac.gy+dy;
+      if(!inB(nx,ny))continue;
+      const k=id(nx,ny);
+      const coinPx=nx*T+T/2,coinPy=ny*T+T/2;
+      const ddx=pac.x-coinPx,ddy=pac.y-coinPy;
+      if(ddx*ddx+ddy*ddy>vacR2)continue;// circular radius check
+      if(pelletSet.has(k)){
+        pelletSet.delete(k);score+=15;coinStreak++;
+        pac.dc=Math.min(100,pac.dc+4);
+        // Coin-fly-toward-pac particle (feels like magnetic pull)
+        const angle=Math.atan2(pac.y-coinPy,pac.x-coinPx);
+        const spd=6+Math.random()*4;
+        parts.push({x:coinPx,y:coinPy,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,col:'#ffd700',life:1});
+        if(Math.abs(dx2)+Math.abs(dy)<=1)spawnTxt(coinPx,coinPy-6,'+15','#ffd700');}
+      if(powerSet.has(k)){
+        powerSet.delete(k);score+=50;
+        ais.forEach(g=>{if(!g.eaten)g.fright=frightDur(wave);});}
+    }
+    // Spray gold electric particles
+    for(let i=0;i<5;i++)trails.push({x:pac.x+(Math.random()-.5)*10,y:pac.y+(Math.random()-.5)*10,
+      col:`hsl(${42+Math.random()*18},100%,${58+Math.random()*22}%)`,life:1,alpha:.55,sz:2.5+Math.random()*3});
+    if(tick%4===0)updHud();// throttle DOM writes — HUD visible at 15hz is plenty
+    if(pac.coinDash===0){pac.spd=pacSpd(wave);shake(4,.15);
+      spawnTxt(pac.x,pac.y-30,'COIN DASH OVER','rgba(255,215,0,.7)');sfx.drop();updHud();}
+  }
+  if(pac.speedBoost>0){pac.speedBoost--;if(pac.speedBoost<=0)pac.spd=pacSpd(wave);}
+  if(!pac.dashing&&pac.coinDash===0&&pac.dc<100){pac.dc=Math.min(100,pac.dc+.18);if(tick%4===0)updHud();}
+  if(pac.dcd>0){pac.dcd--;if(tick%4===0)updHud();}
+  // Update grab FX
+  for(let i=grabFX.length-1;i>=0;i--){grabFX[i].life-=.05;if(grabFX[i].life<=0)grabFX.splice(i,1);}
+  if(spinFX>0)spinFX--;
+
+  for(const g of ais){if(!g.eaten&&g.moving&&tick%4===0)
+    trails.push({x:g.x,y:g.y,col:g.fright>0?'rgba(50,100,220,.3)':g.col,life:1,alpha:.08,sz:2});}
+
+  const prev=id(pac.gx,pac.gy);
+  step(pac,dt,wkP,()=>choosePD());
+  if(id(pac.gx,pac.gy)!==prev)collect();
+
+  for(const g of ais){
+    if(g.eaten){g.resp--;
+      if(g.resp<=0){g.eaten=false;g.spd=aiSpd(wave);
+        const[sx,sy]=getSpawn(ais.indexOf(g));g.gx=sx;g.gy=sy;g.moving=false;g.prog=0;g.x=sx*T+T/2;g.y=sy*T+T/2;}
+      else step(g,dt,wkG,e=>chooseAD(e));continue;}
+    if(g.fright>0)g.fright--;
+    step(g,dt,wkG,e=>chooseAD(e));
+  }
+  collide();
+
+  // ── Coin Dash special spawn conditions ──
+  // 1. Kill combo ≥ 3 — reward the hot streak
+  if(gCombo===3&&pac.coinDash===0)spawnCoinDash();
+  // 2. Coin collection streak ≥ 80 — reward sustained collection
+  if(coinStreak>0&&coinStreak%80===0&&pac.coinDash===0)spawnCoinDash();
+  // 3. Boss waves — one guaranteed Coin Dash drops 3 seconds in
+  if(isBossWave(wave)&&tick===200&&pac.coinDash===0&&!coinDashSpawned)spawnCoinDash();
+
+  // Drop spawning
+  dropTimer++;
+  const dropInt=Math.max(180,360-wave*12);
+  if(!activeDrop&&dropTimer>dropInt+Math.random()*(dropInt*.5)){
+    dropTimer=0;const open=[];
+    for(let y=1;y<R-1;y++)for(let x=1;x<C-1;x++){
+      const k=id(x,y);if(!wallSet.has(k)&&!gateSet.has(k)&&!pelletSet.has(k)&&!powerSet.has(k))open.push([x,y]);}
+    if(open.length){const[dx,dy]=open[Math.floor(Math.random()*open.length)];
+      const pool=DROP_TYPES.filter(t=>t.name!=='GRAB'||wave>=3);
+      const type=pool[Math.floor(Math.random()*pool.length)];
+      activeDrop={gx:dx,gy:dy,x:dx*T+T/2,y:dy*T+T/2,type,life:600};sfx.dropSpawn();}
+  }
+  if(activeDrop){activeDrop.life--;
+    if(activeDrop.life<=0){spawnP(activeDrop.x,activeDrop.y,'#555',6,30);activeDrop=null;}
+    else{const ddx=pac.x-activeDrop.x,ddy=pac.y-activeDrop.y;
+      if(ddx*ddx+ddy*ddy<(pac.r+7)**2){collectDrop(activeDrop);activeDrop=null;}}}
+
+  if(trails.length>MAX_TRAILS)trails.splice(0,trails.length-Math.floor(MAX_TRAILS*.6));
+
+  // Bomb ticking — also detonate instantly if an enemy steps on it
+  for(let i=placedBombs.length-1;i>=0;i--){
+    const b=placedBombs[i];
+    b.timer--;
+    // Proximity trigger: any non-eaten enemy within 0.6 tiles detonates immediately
+    const triggered=ais.some(g=>!g.eaten&&Math.abs(g.gx-b.gx)<=0&&Math.abs(g.gy-b.gy)<=0);
+    if(b.timer<=0||triggered){explodeBomb(b);placedBombs.splice(i,1);}
+  }
+  for(let i=enemyBombs.length-1;i>=0;i--){
+    enemyBombs[i].timer--;
+    if(enemyBombs[i].timer<=0){explodeBomb(enemyBombs[i]);enemyBombs.splice(i,1);}
+  }
+  // Explosion FX decay
+  for(let i=explosions.length-1;i>=0;i--){explosions[i].life-=.03;if(explosions[i].life<=0)explosions.splice(i,1);}
+  // Enemy bomb drops (wave 5+, rare)
+  const eBombInterval=Math.max(120,300-wave*12);
+  if(wave>=5&&tick%eBombInterval===0){
+    for(const g of ais){
+      if(g.eaten||g.fright>0)continue;
+      if(Math.random()<(isBossWave(wave)?.28:.15)){
+        enemyBombs.push({gx:g.gx,gy:g.gy,x:g.gx*T+T/2,y:g.gy*T+T/2,timer:120,owner:'enemy'});
+        tone(180,.06,'triangle',.03);break;
+      }
+    }
+  }
+}
+
+/* ═══ RENDER ═══ */
+function render(){
+  cx.save();
+  if(shkT>0)cx.translate((Math.random()-.5)*shkI*2,(Math.random()-.5)*shkI*2);
+  drawMaze();drawTrails();drawMolt();ais.forEach(drawAI);drawFX();drawLives();drawWaveClear();drawReady();drawAnnounce();drawPaused();drawOverlay();
+  cx.restore();
+}
+
+/* ═══ LOOP ═══ */
+let tickAccum=0;
+function loop(ts){
+  if(!lt)lt=ts;
+  const raw=(ts-lt)/1e3;lt=ts;
+  const dt=Math.min(.05,raw)*gameSpd;
+  // tick advances at fixed 60hz rate regardless of display refresh
+  tickAccum+=raw*60*gameSpd;
+  while(tickAccum>=1){tick++;tickAccum--;}
+  try{update(dt);}catch(e){console.error('update err:',e);}
+  try{render();}catch(e){console.error('render err:',e);}
+  requestAnimationFrame(loop);
+}
+
+/* ═══ INPUT ═══ */
+const km=new Map([['arrowleft','left'],['arrowright','right'],['arrowup','up'],['arrowdown','down'],['a','left'],['d','right'],['w','up'],['s','down']]);
+window.addEventListener('keydown',e=>{
+  const k=e.key?e.key.toLowerCase():'';
+  const target=e.target;
+  if(target&&(target.matches?.('input,textarea,select')||target.isContentEditable))return;
+  if(k===' '||e.code==='Space'||e.code==='Enter'||k==='p')e.preventDefault();
+  if(k.startsWith('arrow')||km.has(k))e.preventDefault();
+  if(k==='p'&&!e.repeat){ea();
+    if(state==='Playing')setSt('Paused');
+    else if(state==='Paused'){setSt('Announcing');wAnn=120;wTxt=`WAVE ${wave}`;sfx.wave();}}
+  if(e.code==='Enter'&&state==='Game Over'){ea();restart();}
+  if(k==='c'&&state==='Game Over'){ea();continueGame();}
+  if(k==='r'&&state==='Game Over'){ea();restart();}
+  if(e.code==='Space'&&state==='Playing')doDash();
+  if(e.shiftKey&&!e.repeat){shiftHeld=true;if(state==='Playing')placeBomb();}
+  if(k==='e'&&state==='Playing')doCoinGrab();
+  if(k==='q'&&state==='Playing')doSpinAttack();
+  const dir=km.get(k);if(dir&&pac){pac.ndir=dir;
+    if(state==='Ready'){setSt('Announcing');wAnn=120;wTxt=`WAVE ${wave}`;sfx.wave();}}
+});
+window.addEventListener('keyup',e=>{if(e.key==='Shift')shiftHeld=false;});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&state==='Playing'){
+    setSt('Paused');
+    showToast('Paused after leaving the game · press P to resume','info');
+  }
+});
+document.querySelectorAll('.tc').forEach(el=>{
+  const a=el.dataset.dir;
+  el.addEventListener('touchstart',e=>{e.preventDefault();ea();
+    if(a==='dash'){doDash();return;}
+    if(a==='bomb'){if(state==='Playing')placeBomb();return;}
+    if(a==='grab'){if(state==='Playing')doCoinGrab();return;}
+    if(a==='spin'){if(state==='Playing')doSpinAttack();return;}
+    if(state==='Ready'){setSt('Announcing');wAnn=120;wTxt=`WAVE ${wave}`;sfx.wave();}
+    if(pac)pac.ndir=a;},{passive:false});
+});
+// D-pad touchmove: update direction as finger slides between buttons
+(function(){
+  const dpad=document.getElementById('tc-dpad');
+  if(!dpad)return;
+  dpad.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    const t=e.touches[0];
+    const el=document.elementFromPoint(t.clientX,t.clientY);
+    if(!el)return;
+    const tc=el.closest('.tc[data-dir]');
+    if(!tc)return;
+    const dir=tc.dataset.dir;
+    if(['up','down','left','right'].indexOf(dir)<0)return;
+    if(pac)pac.ndir=dir;
+    if(state==='Ready'){setSt('Announcing');wAnn=120;wTxt=`WAVE ${wave}`;sfx.wave();}
+  },{passive:false});
+})();
+document.getElementById('rb').addEventListener('click',()=>{ea();restart();});
+cv.addEventListener('click',()=>{ea();
+  if(state==='Ready'||state==='Paused'){setSt('Announcing');wAnn=120;wTxt=`WAVE ${wave}`;sfx.wave();}
+  else if(state==='Game Over')continueGame();});
+// Speed toggle
+const spdBtn=document.getElementById('spdBtn');
+spdBtn.addEventListener('click',()=>{
+  if(gameSpd>=1){gameSpd=0.7;spdBtn.textContent='Speed: Normal';}
+  else{gameSpd=1.0;spdBtn.textContent='Speed: Fast';}
+});
+skGrab.addEventListener('click',()=>{ea();if(state==='Playing')doCoinGrab();});
+skBomb.addEventListener('click',()=>{ea();if(state==='Playing')placeBomb();});
+
+try{restart();setSt('Ready');wAnn=0;}catch(e){console.error('GAME INIT ERROR:',e);}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

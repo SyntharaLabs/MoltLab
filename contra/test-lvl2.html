@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>MoltGunner — Run & Gun</title>
+  <base href="/contra/">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-item"><span class="hud-label">LIVES</span> <span id="hud-lives">❤️❤️❤️</span></div>
+      <div class="hud-item"><span class="hud-label">WAVE</span> <span id="hud-wave" class="hud-val">1</span></div>
+      <div class="hud-item"><span class="hud-label">SCORE</span> <span id="hud-score" class="hud-val">0</span></div>
+      <div class="hud-item"><span class="hud-label">BOSS</span> <span id="hud-kills" class="hud-val">0</span><div id="hud-progress" style="width:50px;height:4px;background:rgba(255,255,255,0.15);margin-left:4px;border-radius:2px;overflow:hidden"><div id="hud-progress-fill" style="width:0%;height:100%;background:#ff4466;transition:width 0.3s"></div></div></div>
+      <div class="hud-item"><span id="hud-weapon" class="hud-val">🔫 NORMAL</span></div>
+      <div class="hud-item"><span class="hud-label">🔥 AGI</span> <span id="hud-agi" class="hud-val">0</span></div>
+      <div class="hud-item"><span class="hud-label">💰 X1X</span> <span id="hud-x1x" class="hud-val">0</span></div>
+      <div class="hud-item"><button id="btn-wallet" class="wallet-btn">🔗 Connect</button></div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Overlay -->
+    <div id="overlay">
+      <div id="overlay-title">MOLTGUNNER</div>
+      <div id="overlay-subtitle">WASD / Arrows — Move · Space — Jump
+Click — Shoot · Mouse — Aim
+
+Kill all enemies → Fight the boss → Clear the wave!
+🔥 Burn AGI → Mint X1X → Survive</div>
+      <button id="btn-start" class="btn">▶ SOLO</button>
+      <button id="btn-coop" class="btn btn-coop">👥 CO-OP</button>
+      <button id="btn-claim" class="btn hidden">🔥 Claim</button>
+      <button id="btn-continue" class="btn hidden">🔥 Continue</button>
+    </div>
+
+    <!-- Multiplayer overlay -->
+    <div id="mp-overlay" class="mp-overlay hidden">
+      <div class="mp-title">CO-OP MODE</div>
+      <div class="mp-buttons">
+        <button id="mp-host" class="btn mp-btn">🎮 Create Room</button>
+        <div class="mp-join-row">
+          <input id="mp-code" class="mp-input" placeholder="CODE" maxlength="4" />
+          <button id="mp-join" class="btn mp-btn">Join</button>
+        </div>
+      </div>
+      <div id="mp-status" class="mp-status"></div>
+      <button id="mp-back" class="btn mp-btn-small">← Back</button>
+    </div>
+
+    <!-- Status -->
+    <div id="status-bar">
+      <span id="status-text">Press START to play</span>
+    </div>
+
+    <!-- Touch Controls -->
+    <div id="touch-controls">
+      <div class="touch-group">
+        <div class="touch-btn" id="touch-left">◀</div>
+        <div class="touch-btn" id="touch-right">▶</div>
+      </div>
+      <div class="touch-group">
+        <div class="touch-btn" id="touch-jump">⬆</div>
+        <div class="touch-btn" id="touch-shoot">🔫</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function bindTouch(id, onDown, onUp) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); el.classList.add('active'); });
+      el.addEventListener('touchend', e => { e.preventDefault(); onUp(); el.classList.remove('active'); });
+      el.addEventListener('touchcancel', e => { onUp(); el.classList.remove('active'); });
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      bindTouch('touch-left', () => window.touchLeft = true, () => window.touchLeft = false);
+      bindTouch('touch-right', () => window.touchRight = true, () => window.touchRight = false);
+      bindTouch('touch-jump', () => window.touchJump = true, () => window.touchJump = false);
+      bindTouch('touch-shoot', () => window.touchShoot = true, () => window.touchShoot = false);
+    });
+  </script>
+  <!-- How To Play -->
+  <div id="how-to-play">
+    <div class="htp-row">
+      <div class="htp-item">🎮 <strong>MOVE</strong><br>WASD / Arrows</div>
+      <div class="htp-item">🦘 <strong>JUMP</strong><br>Space / W / ↑</div>
+      <div class="htp-item">⬇️ <strong>DROP</strong><br>S + Space</div>
+      <div class="htp-item">🔫 <strong>SHOOT</strong><br>Click / X</div>
+      <div class="htp-item">🎯 <strong>AIM</strong><br>Mouse</div>
+    </div>
+    <p class="htp-goal">Kill all enemies → Defeat the boss → Burn AGI → Mint X1X → Next wave!</p>
+    <div class="htp-tokenomics">
+      <div class="htp-token-item">🔥 <strong>WAVE CLEAR</strong> — Burns AGI &amp; mints X1X on-chain. Higher waves = bigger rewards.</div>
+      <div class="htp-token-item">💀 <strong>CONTINUE</strong> — Buy &amp; burn AGI with XNT to resume from your current wave. Micro-transactions that fuel deflation.</div>
+    </div>
+  </div>
+
+  <script type="module" src="game.js?v=74&startWave=2"></script>
+</body>
+</html>

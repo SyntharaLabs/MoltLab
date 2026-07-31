@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoltBrick</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { cursor:auto; }
+  #c { cursor:none; }
+  /* Restore cursor for all overlay modals and HUD buttons */
+  #chain-overlay, #continue-overlay, #hud-top, #hud-bottom { cursor:auto; }
+  #chain-overlay *, #continue-overlay *, #btn-wallet { cursor:auto; }
+  #chain-claim-btn, #chain-skip-btn, #cont-continue-btn, #cont-restart-btn,
+  #btn-x1bench, #btn-x1bench-cont, #btn-wallet { cursor:pointer; }
+  body {
+    background:#020208;
+    display:flex; align-items:center; justify-content:center;
+    min-height:100vh; overflow:hidden;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color:#fff;
+    cursor:none;
+  }
+  #wrapper { display:flex; flex-direction:column; align-items:stretch; }
+
+  /* ── Top HUD bar ── */
+  #hud-top {
+    width:840px; height:72px;
+    background:#04040f;
+    border:1px solid rgba(80,60,180,0.5);
+    border-bottom:2px solid rgba(0,255,255,0.5);
+    box-shadow:0 4px 24px rgba(0,255,255,0.12);
+    display:flex; align-items:center; padding:0 18px; gap:0;
+    position:relative;
+  }
+  #ht-score { display:flex; flex-direction:column; justify-content:center; gap:3px; min-width:180px; }
+  #ht-score .lbl { font-size:10px; font-weight:bold; letter-spacing:2px; color:#00ffff; text-shadow:0 0 8px #00ffff; }
+  #ht-score .val { font-size:22px; font-weight:bold; color:#fff; letter-spacing:2px; }
+  #ht-score .hi  { font-size:9px; color:rgba(0,220,220,0.5); letter-spacing:1px; }
+  #ht-center { position:absolute; left:50%; transform:translateX(-50%); text-align:center; line-height:1.6; }
+  #ht-wave  { font-size:13px; font-weight:bold; letter-spacing:2px; color:#ff00ff; text-shadow:0 0 10px #ff00ff; }
+  #ht-lives { font-size:20px; color:#ff0044; letter-spacing:3px; }
+  #ht-right { margin-left:auto; display:flex; align-items:center; gap:18px; }
+  #ht-timers { display:flex; flex-wrap:wrap; gap:4px; max-width:130px; justify-content:flex-end; }
+  #ht-timers span { font-size:9px; font-weight:bold; letter-spacing:1px; }
+  .tm-expand { color:#00ffff; }
+  .tm-laser  { color:#ff00ff; }
+  .tm-fire   { color:#ff6622; }
+  .tm-ghost  { color:#cc44ff; }
+  .tm-slow  { color:#44aaff; }
+  .tm-shield { color:#ffff00; }
+  #ht-counters { display:flex; flex-direction:column; align-items:flex-end; gap:4px; }
+  #ht-counters .row { display:flex; align-items:baseline; gap:6px; }
+  #ht-counters .lbl { font-size:9px; letter-spacing:1px; color:rgba(200,200,255,0.5); }
+  #ht-agi { font-size:14px; font-weight:bold; color:#aa00ff; text-shadow:0 0 6px #aa00ff; }
+  #ht-x1x { font-size:14px; font-weight:bold; color:#00ff88; text-shadow:0 0 6px #00ff88; }
+
+  /* ── Canvas ── */
+  canvas {
+    display:block; cursor:none; outline:none;
+    border-left:1px solid rgba(0,255,255,0.18);
+    border-right:1px solid rgba(0,255,255,0.18);
+  }
+
+  /* ── Bottom controls bar ── */
+  #hud-bottom {
+    width:840px;
+    background:#04040f;
+    border:1px solid rgba(80,60,180,0.5);
+    border-top:2px solid rgba(80,60,180,0.5);
+    padding:10px 18px 12px;
+    display:flex; flex-direction:column; gap:8px;
+  }
+  #ctrl-row { display:flex; justify-content:space-around; align-items:flex-start; }
+  .ctrl { text-align:center; min-width:120px; }
+  .ctrl .k { font-size:11px; font-weight:bold; color:#c8d0ff; letter-spacing:1px; }
+  .ctrl .v { display:block; font-size:9px; color:rgba(180,190,255,0.55); margin-top:3px; }
+  #ctrl-lore {
+    text-align:center; font-size:9px; letter-spacing:1px;
+    color:rgba(180,180,255,0.4);
+    border-top:1px solid rgba(80,60,180,0.25); padding-top:7px;
+  }
+  #ctrl-lore b { color:rgba(220,200,255,0.65); font-weight:bold; }
+
+  /* ── Wallet button ── */
+  #ht-wallet { display:flex; align-items:center; padding:0 12px; }
+  #btn-wallet {
+    background:rgba(0,255,255,0.08); border:1px solid rgba(0,255,255,0.35);
+    color:#00ffff; font:700 11px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing:0.6px;
+    padding:6px 11px; cursor:pointer; border-radius:6px; white-space:nowrap;
+    transition:background 0.15s;
+  }
+  #btn-wallet:hover { background:rgba(0,255,255,0.18); }
+  #btn-wallet.connected { color:#00ff88; border-color:rgba(0,255,136,0.5); background:rgba(0,255,136,0.08); }
+
+  /* ── Chain overlay ── */
+  #chain-overlay {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(2,2,18,0.88); z-index:20; backdrop-filter:blur(4px);
+  }
+  #chain-overlay.hidden { display:none; }
+  #chain-overlay-inner {
+    border:1px solid rgba(0,255,255,0.3); background:rgba(4,4,20,0.97);
+    padding:32px 40px; text-align:center; max-width:380px; width:100%;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  #chain-title { font-size:22px; font-weight:bold; color:#00ffff; letter-spacing:3px; margin-bottom:14px; }
+  #chain-reward-text { font-size:13px; color:#ff6622; margin-bottom:10px; letter-spacing:1px; }
+  #chain-status { font-size:11px; color:rgba(180,200,255,0.7); min-height:18px; margin-bottom:16px; }
+  #chain-buttons { display:flex; gap:12px; justify-content:center; margin-bottom:12px; }
+  #chain-claim-btn {
+    background:rgba(255,102,34,0.15); border:1px solid rgba(255,102,34,0.5);
+    color:#ff6622; font:700 12px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding:9px 20px; cursor:pointer;
+    letter-spacing:0.6px; border-radius:6px; transition:background 0.15s;
+  }
+  #chain-claim-btn:hover:not(:disabled) { background:rgba(255,102,34,0.28); }
+  #chain-claim-btn:disabled { opacity:0.45; cursor:not-allowed; }
+  #chain-skip-btn {
+    background:linear-gradient(180deg, rgba(104,86,255,0.34), rgba(76,52,204,0.28)); border:1px solid rgba(146,126,255,0.62);
+    color:#f4f0ff; font:700 12px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding:9px 18px;
+    cursor:pointer; letter-spacing:0.6px; border-radius:6px; box-shadow:0 0 18px rgba(112,86,255,0.18); transition:background 0.15s, transform 0.15s, box-shadow 0.15s;
+  }
+  #chain-skip-btn:hover { background:linear-gradient(180deg, rgba(120,102,255,0.44), rgba(92,66,221,0.38)); transform:translateY(-1px); box-shadow:0 0 22px rgba(132,106,255,0.28); }
+  #chain-sig { font-size:9px; color:rgba(0,255,136,0.5); word-break:break-all; margin-top:6px; }
+  #btn-x1bench {
+    margin-top:10px; display:inline-block;
+    background:rgba(0,255,136,0.1); border:1px solid rgba(0,255,136,0.4);
+    color:#00ff88; font:700 11px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing:0.6px;
+    padding:7px 16px; cursor:pointer; border-radius:6px; text-decoration:none;
+    transition:background 0.15s;
+  }
+  #btn-x1bench:hover { background:rgba(0,255,136,0.22); }
+
+  /* ── Continue overlay ── */
+  #continue-overlay {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(2,2,18,0.88); z-index:21; backdrop-filter:blur(4px);
+  }
+  #continue-overlay.hidden { display:none; }
+  #continue-overlay-inner {
+    border:1px solid rgba(255,102,34,0.4); background:rgba(4,4,20,0.97);
+    padding:32px 40px; text-align:center; max-width:400px; width:100%;
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  #cont-title { font-size:22px; font-weight:bold; color:#ff4422; letter-spacing:3px; margin-bottom:10px; }
+  #cont-wave  { font-size:13px; color:rgba(200,200,255,0.7); margin-bottom:6px; }
+  #cont-cost  { font-size:15px; color:#ff6622; font-weight:bold; margin-bottom:12px; letter-spacing:1px; }
+  #cont-desc  { font-size:10px; color:rgba(150,160,200,0.6); margin-bottom:16px; line-height:1.5; }
+  #cont-status { font-size:11px; color:rgba(180,200,255,0.7); min-height:18px; margin-bottom:14px; }
+  #cont-buttons { display:flex; gap:12px; justify-content:center; margin-bottom:10px; }
+  #cont-continue-btn {
+    background:rgba(255,102,34,0.15); border:1px solid rgba(255,102,34,0.55);
+    color:#ff6622; font:700 12px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding:10px 22px; cursor:pointer;
+    letter-spacing:0.6px; border-radius:6px; transition:background 0.15s;
+  }
+  #cont-continue-btn:hover:not(:disabled) { background:rgba(255,102,34,0.3); }
+  #cont-continue-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  #cont-restart-btn {
+    background:rgba(80,80,120,0.15); border:1px solid rgba(80,80,120,0.4);
+    color:rgba(210,224,255,0.82); font:700 12px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding:10px 18px;
+    cursor:pointer; letter-spacing:0.6px; border-radius:6px;
+  }
+  #cont-restart-btn:hover:not(:disabled) { background:rgba(80,80,120,0.28); }
+  #cont-restart-btn:disabled { opacity:0.4; cursor:not-allowed; }
+  #cont-sig { font-size:9px; color:rgba(0,255,136,0.5); word-break:break-all; margin-top:6px; }
+  #cont-x1bench { margin-top:8px; }
+  #btn-x1bench-cont {
+    display:inline-block; background:rgba(0,255,136,0.1); border:1px solid rgba(0,255,136,0.4);
+    color:#00ff88; font:700 11px/1.1 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing:0.6px;
+    padding:7px 16px; cursor:pointer; border-radius:6px; text-decoration:none;
+    transition:background 0.15s;
+  }
+  #btn-x1bench-cont:hover { background:rgba(0,255,136,0.22); }
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.87.6/lib/index.iife.min.js"></script>
+
+</head>
+<body>
+<div id="wrapper">
+  <div id="hud-top">
+    <div id="ht-score">
+      <span class="lbl">SCORE</span>
+      <span class="val" id="ht-score-val">00000000</span>
+      <span class="hi"  id="ht-hi-val">BEST 00000000</span>
+    </div>
+    <div id="ht-center">
+      <div id="ht-wave">WAVE 1 · GRID ZERO</div>
+      <div id="ht-lives">♥♥♥</div>
+    </div>
+    <div id="ht-right">
+      <div id="ht-timers"></div>
+      <div id="ht-counters">
+        <div class="row"><span class="lbl">AGI BURNED</span><span id="ht-agi">——————</span></div>
+        <div class="row"><span class="lbl">X1X MINTED</span><span id="ht-x1x">——————</span></div>
+      </div>
+    </div>
+      <div id="ht-wallet">
+        <button id="btn-wallet" onclick="connectWallet()">Connect Wallet</button>
+      </div>
+  </div>
+    <!-- Chain overlay — claim rewards after each wave -->
+    <div id="chain-overlay" class="hidden">
+      <div id="chain-overlay-inner">
+        <div id="chain-title">WAVE COMPLETE</div>
+        <div id="chain-reward-text"></div>
+        <div id="chain-status"></div>
+        <div id="chain-buttons">
+          <button id="chain-claim-btn">🔥 Burn AGI and Mint X1X</button>
+          <button id="chain-skip-btn">Skip</button>
+        </div>
+        <div id="chain-sig"></div>
+        <div id="chain-x1bench" style="display:none;">
+          <a id="btn-x1bench" target="_blank" rel="noopener noreferrer">🔍 View on X1Bench</a>
+        </div>
+      </div>
+    </div>
+    <!-- Continue overlay — XNT buy & burn AGI to resume -->
+    <div id="continue-overlay" class="hidden">
+      <div id="continue-overlay-inner">
+        <div id="cont-title">GAME OVER</div>
+        <div id="cont-wave"></div>
+        <div id="cont-cost"></div>
+        <div id="cont-desc">Uses XNT to buy AGI on XDEX and burns it permanently.<br>Resumes from current wave. Score carries over.</div>
+        <div id="cont-status"></div>
+        <div id="cont-buttons">
+          <button id="cont-continue-btn">🔥 Continue</button>
+          <button id="cont-restart-btn">Restart (Wave 1)</button>
+        </div>
+        <div id="cont-sig"></div>
+        <div id="cont-x1bench" style="display:none;">
+          <a id="btn-x1bench-cont" target="_blank" rel="noopener noreferrer">🔍 View on X1Bench</a>
+        </div>
+      </div>
+    </div>
+  <canvas id="c"></canvas>
+  <div id="hud-bottom">
+    <div id="ctrl-row">
+      <div class="ctrl"><span class="k">MOUSE / ← →</span><span class="v">move paddle</span></div>
+      <div class="ctrl"><span class="k">SPACE / CLICK</span><span class="v">launch · fire laser</span></div>
+      <div class="ctrl"><span class="k">P</span><span class="v">pause</span></div>
+      <div class="ctrl"><span class="k">CHAIN HITS</span><span class="v">streak = speed boost</span></div>
+    </div>
+    <div id="ctrl-lore">
+      Each wave <b>Burns AGI</b> · Mints <b>X1X</b> · Continues cost <b>0.05 XNT</b><br>
+      <span style="display:inline-block;margin-top:4px;color:rgba(200,210,240,.55);">Tip: Approve X1 Wallet before playing. Returning after a pause? Unlock it before Continue or Claim.</span>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+
+// ─── Canvas ──────────────────────────────────────────────────────────────────
+const canvas = document.getElementById('c');
+const ctx    = canvas.getContext('2d', { alpha: false }); // opaque = faster compositing
+canvas.width  = 840;
+canvas.height = 612;
+
+// ─── RoundRect polyfill ──────────────────────────────────────────────────────
+if (!ctx.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h,r) {
+    this.moveTo(x+r,y); this.lineTo(x+w-r,y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r); this.lineTo(x+w,y+h-r);
+    this.quadraticCurveTo(x+w,y+h,x+w-r,y+h); this.lineTo(x+r,y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r); this.lineTo(x,y+r);
+    this.quadraticCurveTo(x,y,x+r,y); this.closePath();
+  };
+}
+
+// ─── Palette ─────────────────────────────────────────────────────────────────
+const C = {
+  cyan:'#00ffff', magenta:'#ff00ff', yellow:'#ffff00',
+  green:'#00ff88', orange:'#ff6622', blue:'#0088ff',
+  red:'#ff0044',  purple:'#aa00ff', steel:'#7788aa',
+  ball:'#ffffff',        // plasma-white ball
+  paddle:'#5533ff',      // electric indigo paddle
+};
+const BRICK_COLORS = [C.cyan,C.magenta,C.yellow,C.green,C.orange,C.blue,C.red,C.purple];
+
+// Pre-parse hex colours into rgba strings at multiple alphas (avoid repeated string building in hot loop)
+const rgbaCache = new Map();
+function rgba(hex, a) {
+  const key = hex + a;
+  if (rgbaCache.has(key)) return rgbaCache.get(key);
+  const r = parseInt(hex.slice(1,3),16),
+        g = parseInt(hex.slice(3,5),16),
+        b = parseInt(hex.slice(5,7),16);
+  const s = `rgba(${r},${g},${b},${a})`;
+  rgbaCache.set(key, s);
+  return s;
+}
+// Pre-warm cache for all alphas used in hot draw paths
+[...BRICK_COLORS, C.steel, C.magenta, C.yellow, C.orange, C.purple, C.green, C.blue].forEach(h=>{
+  [0.08,0.1,0.12,0.14,0.15,0.18,0.2,0.22,0.25,0.28,0.3,0.35,0.4,0.45,0.5,0.55,0.65,0.82].forEach(a=>rgba(h,a));
+});
+
+// ─── Offscreen background (grid drawn once) ───────────────────────────────────
+const bgCanvas = document.createElement('canvas');
+bgCanvas.width = canvas.width; bgCanvas.height = canvas.height;
+const bgCtx = bgCanvas.getContext('2d', { alpha: false });
+(function buildBg() {
+  bgCtx.fillStyle = '#020208';
+  bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+  bgCtx.strokeStyle = 'rgba(30,60,180,0.07)';
+  bgCtx.lineWidth = 1;
+  for (let x = 0; x < bgCanvas.width;  x += 40) { bgCtx.beginPath(); bgCtx.moveTo(x,0); bgCtx.lineTo(x,bgCanvas.height); bgCtx.stroke(); }
+  for (let y = 0; y < bgCanvas.height; y += 40) { bgCtx.beginPath(); bgCtx.moveTo(0,y); bgCtx.lineTo(bgCanvas.width,y); bgCtx.stroke(); }
+})();
+
+// Stars (fewer, use fillRect not arc)
+const STARS = Array.from({length:35}, ()=>({
+  x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+  r: Math.random()*1.4+0.3, phase: Math.random()*Math.PI*2
+}));
+
+// ─── State ───────────────────────────────────────────────────────────────────
+let state, paddle, balls, bricks, particles, powerups, lasers;
+let keys = {}, mouseX = canvas.width / 2;
+
+// ─── Ball ────────────────────────────────────────────────────────────────────
+const TRAIL_LEN = 10; // shorter trail = fewer arc draws per frame
+function drawBallMoltling(x, y, vx, vy, stateFlags={}) {
+  const spd = Math.hypot(vx, vy);
+  const dirY = vy >= 0 ? 1 : -1;
+  const lean = Math.max(-0.055, Math.min(0.055, vx * 0.007));
+  const s = 1.46 + Math.min(0.16, (spd - 6) * 0.013);
+
+  const bodyLight = stateFlags.fire ? '#ffb07f' : stateFlags.ghost ? '#d9c6ff' : '#c7e0ff';
+  const bodyMid   = stateFlags.fire ? '#ff865a' : stateFlags.ghost ? '#b08cff' : '#8ec0ff';
+  const bodyDark  = stateFlags.fire ? '#e65731' : stateFlags.ghost ? '#7d57ea' : '#6e8fff';
+  const eyeGlow   = stateFlags.fire ? '#fff0b2' : stateFlags.ghost ? '#9cf6ff' : '#84f7ff';
+  const outline   = stateFlags.ghost ? '#24114d' : '#24346f';
+  const blush     = stateFlags.ghost ? 'rgba(200,170,255,0.28)' : 'rgba(255,214,232,0.28)';
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(lean);
+  ctx.scale(s, s * dirY);
+
+  // soft creature glow
+  ctx.fillStyle = stateFlags.ghost ? 'rgba(171,134,255,0.14)' : 'rgba(255,110,150,0.12)';
+  ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill();
+
+  // tiny asymmetrical antennae so it feels more original
+  ctx.strokeStyle = bodyLight;
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-4.2, -10.5);
+  ctx.quadraticCurveTo(-7.0, -13.8, -9.4, -13.8);
+  ctx.moveTo(3.9, -10.5);
+  ctx.quadraticCurveTo(5.8, -13.2, 7.3, -15.4);
+  ctx.stroke();
+  ctx.fillStyle = bodyLight;
+  ctx.beginPath(); ctx.arc(-9.6, -13.8, 1.0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(7.5, -15.6, 1.0, 0, Math.PI*2); ctx.fill();
+
+  // side fins instead of round arms, more Molt-y and less like the reference
+  ctx.fillStyle = bodyMid;
+  ctx.beginPath();
+  ctx.moveTo(-9.8, -1.5); ctx.quadraticCurveTo(-14.4, 1.3, -11.0, 6.2); ctx.quadraticCurveTo(-7.2, 4.0, -7.0, 0.5); ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(9.8, -1.2); ctx.quadraticCurveTo(14.1, 1.6, 10.8, 6.1); ctx.quadraticCurveTo(7.0, 3.8, 7.0, 0.3); ctx.closePath();
+  ctx.fill();
+
+  // body, extra round and cute
+  const g = ctx.createRadialGradient(-3.5, -6.5, 2.5, 0, 0, 15);
+  g.addColorStop(0, bodyLight);
+  g.addColorStop(0.58, bodyMid);
+  g.addColorStop(1, bodyDark);
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(0, 1.0, 11.5, 12.8, 0, 0, Math.PI*2); ctx.fill();
+
+  // feet, a bit shorter/cuter
+  ctx.fillStyle = bodyDark;
+  ctx.beginPath(); ctx.roundRect(-3.9, 10.2, 2.5, 3.8, 1.1); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(1.4, 10.2, 2.5, 3.8, 1.1); ctx.fill();
+
+  // face shading/highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.beginPath(); ctx.ellipse(-3.4, -4.2, 3.2, 5.8, -0.42, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.07)';
+  ctx.beginPath(); ctx.ellipse(0, 5.2, 7.6, 4.0, 0, 0, Math.PI*2); ctx.fill();
+
+  // eyes, bigger and gentler
+  const eye = (ex) => {
+    ctx.fillStyle = outline;
+    ctx.beginPath(); ctx.ellipse(ex, -0.8, 2.75, 3.0, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = eyeGlow;
+    ctx.globalAlpha = 0.76;
+    ctx.beginPath(); ctx.arc(ex, -0.45, 1.02, 0, Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.arc(ex-0.35, -1.65, 0.42, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.10)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(ex-1.55, -3.8); ctx.quadraticCurveTo(ex, -4.35, ex+1.55, -3.8);
+    ctx.stroke();
+  };
+  eye(-4.45);
+  eye(4.45);
+
+  // blush + small smile
+  ctx.fillStyle = blush;
+  ctx.beginPath(); ctx.arc(-6.7, 2.1, 1.45, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(6.7, 2.1, 1.45, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,20,52,0.24)';
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.moveTo(-1.8, 4.2); ctx.quadraticCurveTo(0, 5.45, 1.8, 4.2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+class Ball {
+  constructor(x, y, vx, vy) {
+    this.x = x; this.y = y;
+    this.vx = vx ?? ((Math.random()*1.4-0.7)*3);
+    this.vy = vy ?? -5.5;
+    this.radius = 8;
+    this._tx = new Float32Array(TRAIL_LEN);
+    this._ty = new Float32Array(TRAIL_LEN);
+    this._th = 0; this._tlen = 0; // ring buffer head + fill count
+    this.fire = false; this.ghost = false;
+    this.fireTimer = 0; this.ghostTimer = 0;
+    this.alive = true;
+  }
+  get color() {
+    if (this.fire)  return C.orange;
+    if (this.ghost) return C.purple;
+    const spd = Math.hypot(this.vx, this.vy);
+    if (spd > 13) return '#ff3300';    // scorching red
+    if (spd > 10.5) return C.yellow;   // heating up
+    if (spd > 8.5)  return '#88ddff';  // warm blue-white
+    return C.ball;                     // default: plasma white
+  }
+
+  update(dt) {
+    // Ring buffer — no object allocation
+    this._th = (this._th + TRAIL_LEN - 1) % TRAIL_LEN;
+    this._tx[this._th] = this.x; this._ty[this._th] = this.y;
+    if (this._tlen < TRAIL_LEN) this._tlen++;
+
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+
+    let walled=false;
+    if (this.x - this.radius < 0)           { this.x = this.radius;             this.vx =  Math.abs(this.vx); walled=true; }
+    if (this.x + this.radius > canvas.width) { this.x = canvas.width-this.radius; this.vx = -Math.abs(this.vx); walled=true; }
+    if (this.y - this.radius < 0)            { this.y = this.radius;             this.vy =  Math.abs(this.vy); walled=true; }
+    if (walled) SFX.wallBounce();
+    if (this.y - this.radius > canvas.height) this.alive = false;
+
+    if (this.fireTimer  > 0 && (this.fireTimer  -= dt) <= 0) { this.fireTimer  = 0; this.fire  = false; }
+    if (this.ghostTimer > 0 && (this.ghostTimer -= dt) <= 0) { this.ghostTimer = 0; this.ghost = false; }
+  }
+
+  normalizeSpeed(s) {
+    const spd = Math.hypot(this.vx, this.vy) || 1;
+    this.vx = this.vx/spd*s; this.vy = this.vy/spd*s;
+  }
+
+  draw() {
+    const spd = Math.hypot(this.vx, this.vy);
+    const ang = Math.atan2(this.vy, this.vx);
+    const trailCol = this.fire ? '#ffc28d' : this.ghost ? '#c7a4ff' : '#8eeaff';
+
+    // diffuse glow streak, visible but still soft
+    const trailAlpha = Math.min(0.17, 0.07 + (spd - 5) * 0.004);
+    for (let i = this._tlen-1; i >= 0; i -= 4) {
+      const idx = (this._th + i) % TRAIL_LEN;
+      const f   = 1 - i / TRAIL_LEN;
+      if (f < 0.18) continue;
+      const tx = this._tx[idx], ty = this._ty[idx];
+      ctx.save();
+      ctx.globalAlpha = f * trailAlpha;
+      ctx.translate(tx, ty);
+      ctx.rotate(ang);
+      ctx.fillStyle = rgba(trailCol, 0.78);
+      ctx.beginPath();
+      ctx.ellipse(-6 - f*4.5, 0, 12 + f*8, 7.5 + f*3, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = rgba('#ffffff', 0.22);
+      ctx.beginPath();
+      ctx.ellipse(-4 - f*2.8, 0, 7.5 + f*4, 4.2 + f*1.8, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // soft original-ball-style halo, but no hard orb core
+    ctx.fillStyle = rgba(trailCol, 0.22);
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.radius*2.9, 0, 6.283); ctx.fill();
+    ctx.fillStyle = rgba('#ffffff', 0.10);
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.radius*1.9, 0, 6.283); ctx.fill();
+
+    drawBallMoltling(this.x, this.y, this.vx, this.vy, { fire:this.fire, ghost:this.ghost });
+  }
+}
+
+// ─── Brick ───────────────────────────────────────────────────────────────────
+class Brick {
+  constructor(x, y, col, type) {
+    this.x=x; this.y=y; this.w=72; this.h=24;
+    this.color=col; this.type=type;
+    this.maxHp = type==='strong' ? 3 : type==='steel' ? Infinity : 1;
+    this.hp    = this.maxHp;
+    this.alive = true;
+    this.hue   = Math.random()*360;
+    this.flash = 0; this.scl = 1;
+  }
+  get displayColor() {
+    if (this.type==='rainbow') {
+      // Convert hsl(H,100%,60%) to #rrggbb so rgba() helper can parse it
+      const h = this.hue / 360;
+      const q = 1.0, p = 0.2; // precomputed for s=1,l=0.6
+      const hx = t => { t=(t%1+1)%1; if(t<1/6)return p+(q-p)*6*t; if(t<.5)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; };
+      const r=Math.round(hx(h+1/3)*255), g=Math.round(hx(h)*255), b=Math.round(hx(h-1/3)*255);
+      return '#'+r.toString(16).padStart(2,'0')+g.toString(16).padStart(2,'0')+b.toString(16).padStart(2,'0');
+    }
+    if (this.type==='steel') return C.steel;
+    return this.color;
+  }
+  hit(ball) {
+    this.flash=10; this.scl=1.07;
+    if (this.type==='steel') return false;
+    this.hp -= (ball && ball.fire) ? this.hp : 1;
+    if (this.hp <= 0) { this.alive=false; return true; }
+    return false;
+  }
+  draw() {
+    if (!this.alive) return;
+    if (this.type==='rainbow') this.hue = (this.hue + 1.5) % 360;
+    if (this.scl > 1) this.scl = Math.max(1, this.scl-0.014);
+
+    const col = this.displayColor;
+    let x = this.x, y = this.y, w = this.w, h = this.h;
+    const bcx = x+w/2, bcy = y+h/2;
+
+    if (this.scl > 1) {
+      const s = this.scl;
+      x = bcx - w/2*s; y = bcy - h/2*s; w *= s; h *= s;
+    }
+
+    const fl = this.flash > 0;
+
+    if (this.type==='normal' || this.type==='rainbow') {
+      // Outer glow rect
+      ctx.fillStyle = rgba(col, fl ? 0.22 : 0.08);
+      ctx.fillRect(x-2, y-2, w+4, h+4);
+      // Gradient body
+      const g = ctx.createLinearGradient(x, y, x, y+h);
+      g.addColorStop(0, rgba(col, 0.55));
+      g.addColorStop(1, rgba(col, 0.22));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.fill();
+      // Border (explicit beginPath so path is always fresh)
+      ctx.strokeStyle = col; ctx.lineWidth = fl ? 2.2 : 1.5;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.stroke();
+      // Shine strip
+      ctx.fillStyle = 'rgba(255,255,255,0.13)';
+      ctx.fillRect(x+4, y+3, w-8, 3);
+
+    } else if (this.type==='strong') {
+      // Outer armour ring
+      ctx.strokeStyle = rgba(col, 0.4); ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.roundRect(x-1, y-1, w+2, h+2, 5); ctx.stroke();
+      // Gradient body
+      const g = ctx.createLinearGradient(x, y, x, y+h);
+      g.addColorStop(0, rgba(col, 0.55));
+      g.addColorStop(1, rgba(col, 0.28));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(x+2, y+2, w-4, h-4, 3); ctx.fill();
+      // Inner border
+      ctx.strokeStyle = col; ctx.lineWidth = fl ? 2.4 : 1.8;
+      ctx.beginPath(); ctx.roundRect(x+2, y+2, w-4, h-4, 3); ctx.stroke();
+      // HP bar
+      const hpFrac = this.hp / this.maxHp;
+      ctx.fillStyle = rgba(col, 0.2); ctx.fillRect(x+4, y+h-6, w-8, 4);
+      ctx.fillStyle = col;              ctx.fillRect(x+4, y+h-6, (w-8)*hpFrac, 4);
+
+    } else if (this.type==='steel') {
+      // Flat fill
+      ctx.fillStyle = rgba(C.steel, 0.15);
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.fill();
+      // Crosshatch — correctly clip diagonals (y = x - d) to brick bounds
+      const hx1=x+2, hy1=y+2, hx2=x+w-2, hy2=y+h-2;
+      ctx.strokeStyle = rgba(C.steel, 0.28); ctx.lineWidth = 1;
+      for (let d = hx1-hy2; d <= hx2-hy1; d += 8) {
+        const lx = Math.max(hx1, d + hy1);
+        const rx = Math.min(hx2, d + hy2);
+        if (lx < rx) {
+          ctx.beginPath();
+          ctx.moveTo(lx, lx - d);
+          ctx.lineTo(rx, rx - d);
+          ctx.stroke();
+        }
+      }
+      // Border
+      ctx.strokeStyle = fl ? '#aabbcc' : rgba(C.steel, 0.65);
+      ctx.lineWidth = fl ? 2.2 : 1.6;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.stroke();
+
+    } else if (this.type==='bomb') {
+      const pulse = 0.5+0.5*Math.sin(state.animTime*0.11);
+      // Pulsing glow
+      ctx.fillStyle = rgba(C.orange, 0.12+pulse*0.1);
+      ctx.fillRect(x-4, y-4, w+8, h+8);
+      // Gradient body
+      const g = ctx.createLinearGradient(x, y, x, y+h);
+      g.addColorStop(0, rgba(C.orange, 0.65));
+      g.addColorStop(1, rgba(C.orange, 0.3));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.fill();
+      // Border
+      ctx.strokeStyle = fl ? '#ffffff' : C.orange; ctx.lineWidth = fl ? 2.4 : 2;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.stroke();
+      // Corner sparks
+      const spk = state.animTime * 0.18;
+      [[x+3,y+3],[x+w-3,y+3],[x+3,y+h-3],[x+w-3,y+h-3]].forEach(([px,py],qi)=>{
+        const a = pulse*(0.4+0.3*Math.sin(spk+qi*1.57));
+        ctx.fillStyle = rgba('#ffaa00', a);
+        ctx.beginPath(); ctx.arc(px, py, 2.5, 0, 6.283); ctx.fill();
+      });
+      // X mark
+      const m = 4;
+      ctx.strokeStyle = rgba('#ffffff', 0.55+pulse*0.3); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bcx-m, bcy-m); ctx.lineTo(bcx+m, bcy+m); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bcx+m, bcy-m); ctx.lineTo(bcx-m, bcy+m); ctx.stroke();
+
+    } else if (this.type==='power') {
+      const pulse = 0.4+0.4*Math.sin(state.animTime*0.1);
+      // Glow
+      ctx.fillStyle = rgba(C.yellow, 0.1+pulse*0.12);
+      ctx.fillRect(x-2, y-2, w+4, h+4);
+      // Gradient body
+      const g = ctx.createLinearGradient(x, y, x, y+h);
+      g.addColorStop(0, rgba(C.yellow, 0.45));
+      g.addColorStop(1, rgba(C.yellow, 0.18));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.fill();
+      // Border
+      ctx.strokeStyle = fl ? '#ffffff' : C.yellow; ctx.lineWidth = fl ? 2.2 : 1.6;
+      ctx.beginPath(); ctx.roundRect(x+1, y+1, w-2, h-2, 4); ctx.stroke();
+      // Inner glow dot
+      ctx.fillStyle = rgba(C.yellow, pulse*0.35);
+      ctx.beginPath(); ctx.arc(bcx, bcy, 9, 0, 6.283); ctx.fill();
+    }
+
+    if (this.flash > 0) this.flash--;
+  }
+}
+
+// ─── Particle ────────────────────────────────────────────────────────────────
+const MAX_PARTICLES = 42;
+class Particle {
+  constructor(x, y, col, fast=false) {
+    this.x=x; this.y=y; this.color=col;
+    const spd = fast ? 16 : 9;
+    const ang = Math.random()*6.283;
+    const mag = (Math.random()*0.7+0.3)*spd;
+    this.vx=Math.cos(ang)*mag;
+    this.vy=Math.sin(ang)*mag - (fast ? 2 : 0); // slight upward bias on hard hits
+    this.life=1;
+    this.decay=Math.random()*0.028+0.012;
+    this.size=fast ? Math.random()*5+2.5 : Math.random()*3.5+1.5;
+    this.square=Math.random()<0.4;
+  }
+  update(dt) {
+    this.x+=this.vx*dt; this.y+=this.vy*dt;
+    this.vy+=0.18*dt;   this.vx*=0.978;
+    this.life-=this.decay*dt;
+  }
+  draw() {
+    // No shadowBlur, no save/restore — just globalAlpha
+    ctx.globalAlpha = Math.max(0, this.life);
+    ctx.fillStyle   = this.color;
+    const s = this.size * this.life;
+    if (this.square) {
+      ctx.fillRect(this.x-s*.5, this.y-s*.5, s, s);
+    } else {
+      ctx.beginPath(); ctx.arc(this.x, this.y, s, 0, 6.283); ctx.fill();
+    }
+  }
+}
+
+// ─── PowerUp ─────────────────────────────────────────────────────────────────
+const PU_TYPES = ['multiball','expand','laser','slow','fire','ghost','shield'];
+function powerTypesForLevel(lvl) {
+  return lvl >= 7 ? PU_TYPES : PU_TYPES.filter(t => t !== 'slow');
+}
+const PU_INFO  = {
+  multiball:{ col:'#00ff88', label:'×2 BALL' },
+  expand:   { col:'#00ffff', label:'WIDE'    },
+  laser:    { col:'#ff00ff', label:'LASER'   },
+  slow:     { col:'#44aaff', label:'SLOW'    },
+  fire:     { col:'#ff6622', label:'FIRE'    },
+  ghost:    { col:'#cc44ff', label:'PHASE'   },
+  shield:   { col:'#ffff00', label:'SHIELD'  },
+};
+class PowerUp {
+  constructor(x,y,type) {
+    this.x=x; this.y=y;
+    const pool = powerTypesForLevel(typeof state !== 'undefined' ? state.level : 1);
+    this.type=type ?? pool[Math.random()*pool.length|0];
+    this.info=PU_INFO[this.type];
+    this.vy=1.8; this.alive=true; this.w=58; this.h=20; this.age=0;
+  }
+  update(dt) { this.y+=this.vy*dt; this.age+=dt; if(this.y>canvas.height+30) this.alive=false; }
+  draw() {
+    const {col, label} = this.info;
+    const pulse = 0.72 + 0.28*Math.sin(this.age*0.13);
+    const pw=58, ph=20, r=6;
+    const px=this.x-pw/2, py=this.y-ph/2;
+    // Outer glow
+    ctx.fillStyle=rgba(col, 0.14*pulse);
+    ctx.beginPath(); ctx.roundRect(px-5, py-5, pw+10, ph+10, r+4); ctx.fill();
+    // Body fill
+    ctx.fillStyle=rgba(col, 0.82*pulse);
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, r); ctx.fill();
+    // Border
+    ctx.strokeStyle=col; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.roundRect(px, py, pw, ph, r); ctx.stroke();
+    // Shine strip
+    ctx.fillStyle='rgba(255,255,255,0.28)';
+    ctx.beginPath(); ctx.roundRect(px+5, py+3, pw-10, ph/2-3, 3); ctx.fill();
+    // Label — dark text, clearly readable
+    ctx.fillStyle='rgba(0,0,0,0.88)';
+    ctx.font='bold 11px "Courier New"';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(label, this.x, this.y+1);
+  }
+}
+
+// ─── Laser ───────────────────────────────────────────────────────────────────
+class Laser {
+  constructor(x,y) { this.x=x; this.y=y; this.vy=-14; this.alive=true; }
+  update(dt) { this.y+=this.vy*dt; if(this.y<-20) this.alive=false; }
+  draw() {
+    // Glow via layered rects
+    ctx.fillStyle=rgba(C.magenta,0.25);
+    ctx.fillRect(this.x-4, this.y-12, 8, 16);
+    ctx.fillStyle=C.magenta;
+    ctx.fillRect(this.x-2, this.y-11, 4, 14);
+    ctx.fillStyle='#fff';
+    ctx.fillRect(this.x-1, this.y-9, 2, 10);
+  }
+}
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function spawnParticles(x, y, col, n=16, fast=false) {
+  const room = MAX_PARTICLES - particles.length;
+  for (let i=0; i<Math.min(n,room); i++) particles.push(new Particle(x,y,col,fast));
+}
+function shakeScreen(a) { state.shake=Math.max(state.shake,a); }
+function showMsg(text,col) { state.msgText=text; state.msgColor=col; state.msgTimer=90; }
+
+function applyPowerUp(type) {
+  switch(type){
+    case 'multiball':
+      const ex=[];
+      balls.forEach(b=>{ ex.push(new Ball(b.x,b.y,b.vx+2.5,b.vy)); ex.push(new Ball(b.x,b.y,b.vx-2.5,b.vy)); });
+      balls.push(...ex); break;
+    case 'expand':   paddle.width=Math.min(220,paddle.width+60); paddle.expandTimer=700; break;
+    case 'laser':    paddle.laserActive=true; paddle.laserTimer=700; break;
+    case 'slow':
+      balls.forEach(b=>{ const s=Math.hypot(b.vx,b.vy); if(s>3.2) b.normalizeSpeed(3.2); });
+      state.slowTimer=480;
+      break;
+    case 'fire':     balls.forEach(b=>{ b.fire=true;  b.fireTimer=360;  }); break;
+    case 'ghost':    balls.forEach(b=>{ b.ghost=true; b.ghostTimer=360; }); showMsg('PHASE: PASS THROUGH BRICKS', '#cc44ff'); break;
+    case 'shield':   state.shieldActive=true; break;
+  }
+  showMsg(PU_INFO[type].label+'!', PU_INFO[type].col);
+  SFX.powerup();
+}
+
+// ─── Level generator — 6 named wave themes, looping with harder variants ─────
+const WAVE_NAMES = [
+  'GRID ZERO','SCATTER','THE DIAMOND','FORTRESS','ZIGZAG','CHAOS'
+];
+function getWaveName(lvl) { return WAVE_NAMES[(lvl-1)%6] + (lvl>6?' II':lvl>12?' III':''); }
+
+function generateLevel(lvl) {
+  bricks=[];
+  const theme = (lvl-1) % 6; // 0..5 cycling themes
+  const pass  = Math.floor((lvl-1)/6); // 0=first loop, 1=second, etc. — harder each pass
+
+  const COLS=9, bW=76,bH=26,gX=6,gY=6;
+  // Wave 1 should clear fast, then wave count ramps normally after that
+  const ROWS = (lvl===1) ? 1 : Math.min(2 + Math.floor((lvl-2)*0.7), 8);
+  const offX=(canvas.width-(COLS*bW+(COLS-1)*gX))/2;
+  const offY=12;
+
+  // Wave 1: pure normal bricks, lots of power-ups — player learns the game
+  const pBomb    = lvl<=1 ? 0    : Math.min(0.03 + (lvl-2)*0.009, 0.14);
+  const pStrong  = lvl<=2 ? 0    : Math.min((lvl-2)*0.025, 0.28);
+  const pSteel   = lvl<=4 ? 0    : Math.min((lvl-4)*0.018, 0.12);
+  const pRainbow = 0.04;
+  const pPower   = lvl===1 ? 0.18 : Math.max(0.07 - lvl*0.003, 0.03);
+  const puDropRate = lvl===1 ? 0.28 : Math.max(0.22 - lvl*0.01, 0.12);
+
+  function placeBrick(r, c) {
+    const x=offX+c*(bW+gX), y=offY+r*(bH+gY);
+    const rnd=Math.random();
+    let type='normal', col=BRICK_COLORS[(r*3+c+lvl)%BRICK_COLORS.length];
+
+    if      (rnd < pBomb)                        { type='bomb';    col=C.orange;  }
+    else if (rnd < pBomb+pStrong)                { type='strong';  col=C.magenta; }
+    else if (rnd < pBomb+pStrong+pSteel)         { type='steel';   col=C.steel;   }
+    else if (rnd > 1-pRainbow)                   { type='rainbow'; }
+    else if (rnd > 1-pRainbow-pPower)            { type='power';   col=C.yellow;  }
+
+    if (r===0) { type='normal'; col=BRICK_COLORS[(c+lvl)%BRICK_COLORS.length]; } // top row always normal
+    bricks.push(new Brick(x,y,col,type));
+  }
+
+  for (let r=0;r<ROWS;r++) {
+    for (let c=0;c<COLS;c++) {
+      let skip=false;
+
+      if (theme===0) {
+        // GRID ZERO — clean full rows, intro feel
+        skip = false;
+
+      } else if (theme===1) {
+        // SCATTER — checkerboard; tightens each pass
+        skip = (r+c)%2===0 && pass===0;
+
+      } else if (theme===2) {
+        // THE DIAMOND — diamond/rhombus cutout
+        const dc=Math.abs(c-4), dr=r;
+        skip = dc > (ROWS-dr)*0.7;
+
+      } else if (theme===3) {
+        // FORTRESS — solid outer ring, hollow inside
+        const inner = r>0 && r<ROWS-1 && c>1 && c<COLS-2;
+        skip = inner && pass===0;
+
+      } else if (theme===4) {
+        // ZIGZAG — diagonal wave of gaps
+        skip = (c + r*2) % (5+pass) === 0;
+
+      } else {
+        // CHAOS — random density, anything goes
+        const density = 0.55 + pass*0.12;
+        skip = Math.random() > density;
+      }
+
+      if (!skip) placeBrick(r, c);
+    }
+  }
+
+  // Store drop rate on state so onBrickDestroyed can read it
+  state.puDropRate = puDropRate;
+}
+
+// ─── Audio Engine (FM synthesis + convolution reverb) ────────────────────────
+const SFX = (() => {
+  let AC, master, revIn;
+  let wallCooldown = 0; // throttle wall pings with multi-ball
+
+  function boot() {
+    if (AC) return;
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination);
+
+    // Algorithmic reverb — small metallic space, feels like neon glass
+    const conv = AC.createConvolver();
+    const len  = AC.sampleRate * 1.1;
+    const buf  = AC.createBuffer(2, len, AC.sampleRate);
+    for (let c=0;c<2;c++){
+      const d=buf.getChannelData(c);
+      for (let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)*0.6;
+    }
+    conv.buffer = buf;
+    const revGain = AC.createGain(); revGain.gain.value = 0.13;
+    conv.connect(revGain); revGain.connect(master);
+    revIn = conv;
+  }
+
+  function resume() { if (AC && AC.state==='suspended') AC.resume(); }
+
+  // FM tone helper — connects to dest (and optionally revIn)
+  function fm(t, carrierHz, modRatio, modDepth, vol, atk, dec, dest, wet=false) {
+    const car = AC.createOscillator();
+    const mod = AC.createOscillator();
+    const mg  = AC.createGain();
+    const ag  = AC.createGain();
+    car.type='sine'; car.frequency.setValueAtTime(carrierHz, t);
+    mod.type='sine'; mod.frequency.setValueAtTime(carrierHz*modRatio, t);
+    mg.gain.setValueAtTime(modDepth, t);
+    mod.connect(mg); mg.connect(car.frequency);
+    ag.gain.setValueAtTime(0.0001, t);
+    ag.gain.linearRampToValueAtTime(vol, t+atk);
+    ag.gain.exponentialRampToValueAtTime(0.0001, t+atk+dec);
+    car.connect(ag); ag.connect(dest);
+    if (wet) ag.connect(revIn);
+    const stop = t+atk+dec+0.02;
+    car.start(t); car.stop(stop); mod.start(t); mod.stop(stop);
+  }
+
+  // Simple oscillator helper
+  function osc(t, type, hz, vol, atk, dec, dest, pitchEnd=null) {
+    const o=AC.createOscillator(); const g=AC.createGain();
+    o.type=type; o.frequency.setValueAtTime(hz, t);
+    if (pitchEnd) o.frequency.exponentialRampToValueAtTime(pitchEnd, t+atk+dec);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vol, t+atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+atk+dec);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t+atk+dec+0.02);
+  }
+
+  return {
+    init() { try { boot(); resume(); } catch(e){} },
+
+    paddleBounce() {
+      if (!AC) return; resume();
+      const t=AC.currentTime;
+      fm(t, 170, 2.2, 130, 0.2, 0.003, 0.11, master);      // warm FM thunk
+      osc(t,'sine', 55, 0.08, 0.001, 0.06, master);          // sub click
+    },
+
+    wallBounce() {
+      if (!AC) return; resume();
+      if (wallCooldown>0) return; wallCooldown=6;
+      const t=AC.currentTime;
+      fm(t, 260, 1.9, 70, 0.14, 0.002, 0.07, master);
+    },
+
+    tickWall(dt) { if (wallCooldown>0) wallCooldown-=dt; },
+
+    brickHit() {
+      if (!AC) return; resume();
+      const t=AC.currentTime;
+      fm(t, 480, 3.1, 220, 0.11, 0.001, 0.055, master);
+    },
+
+    brickBreak() {
+      if (!AC) return; resume();
+      // Staggered FM cascade → crystalline glass shatter with reverb tail
+      const base=AC.currentTime;
+      [820,1180,1560,960].forEach((hz,i)=>{
+        const t=base+i*0.009;
+        fm(t, hz, 2.6, hz*0.38, 0.13, 0.001, 0.14+i*0.018, master, true);
+      });
+    },
+
+    powerup() {
+      if (!AC) return; resume();
+      // Ascending C-E-G-C arpeggio — musical "unlock" chime
+      [523.25, 659.25, 783.99, 1046.5].forEach((hz,i)=>{
+        const t=AC.currentTime+i*0.068;
+        osc(t,'sine', hz, 0.17, 0.014, 0.22, master);
+        osc(t,'sine', hz, 0.07, 0.014, 0.22, revIn);  // wet path
+      });
+    },
+
+    laser() {
+      if (!AC) return; resume();
+      const t=AC.currentTime;
+      // Sawtooth descending sweep through lowpass — electronic "phew"
+      const o=AC.createOscillator(), f=AC.createBiquadFilter(), g=AC.createGain();
+      o.type='sawtooth';
+      o.frequency.setValueAtTime(1500,t); o.frequency.exponentialRampToValueAtTime(260,t+0.1);
+      f.type='lowpass'; f.frequency.setValueAtTime(3200,t); f.frequency.exponentialRampToValueAtTime(500,t+0.1); f.Q.value=4;
+      g.gain.setValueAtTime(0.11,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.12);
+      o.connect(f); f.connect(g); g.connect(master);
+      o.start(t); o.stop(t+0.14);
+    },
+
+    ballLost() {
+      if (!AC) return; resume();
+      const t=AC.currentTime;
+      // Reactor powering down — slow sine descend with reverb
+      osc(t,'sine', 370, 0.28, 0.01, 0.72, master, 75);
+      osc(t,'sine', 370, 0.1,  0.01, 0.72, revIn,  75);
+    },
+
+    explosion() {
+      if (!AC) return; resume();
+      const t=AC.currentTime;
+      // Sub-bass boom
+      osc(t,'sine', 90, 0.48, 0.002, 0.32, master, 22);
+      // Noise crunch filtered to low frequencies
+      const bsz=Math.floor(AC.sampleRate*0.22);
+      const nb=AC.createBuffer(1,bsz,AC.sampleRate);
+      const nd=nb.getChannelData(0);
+      for (let i=0;i<bsz;i++) nd[i]=(Math.random()*2-1)*Math.pow(1-i/bsz,1.1);
+      const src=AC.createBufferSource(); src.buffer=nb;
+      const filt=AC.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=420;
+      const ng=AC.createGain(); ng.gain.setValueAtTime(0.38,t); ng.gain.exponentialRampToValueAtTime(0.0001,t+0.25);
+      src.connect(filt); filt.connect(ng); ng.connect(master); ng.connect(revIn);
+      src.start(t); src.stop(t+0.28);
+    },
+
+    levelClear() {
+      if (!AC) return; resume();
+      // Rising major arpeggio — uplifting
+      [523.25,659.25,783.99,1046.5,1318.5].forEach((hz,i)=>{
+        const t=AC.currentTime+i*0.1;
+        osc(t,'triangle', hz, 0.18, 0.018, 0.48, master);
+        osc(t,'triangle', hz, 0.07, 0.018, 0.48, revIn);
+      });
+    },
+
+    gameOver() {
+      if (!AC) return; resume();
+      // Descending A-minor arpeggio — sombre but musical
+      [440,349.23,293.66,220].forEach((hz,i)=>{
+        const t=AC.currentTime+i*0.18;
+        osc(t,'sine', hz, 0.22, 0.04, 0.52, master);
+        osc(t,'sine', hz, 0.08, 0.04, 0.52, revIn);
+      });
+    },
+  };
+})();
+
+// ─── Init / Reset ─────────────────────────────────────────────────────────────
+function initState() {
+  state = {
+    phase:'start',
+    score:0, hiScore:parseInt(localStorage.getItem('nb_hi')||'0'),
+    lives:3, level:1, combo:0, comboTimer:0,
+    shake:0, shieldActive:false,
+    msgText:'', msgColor:C.cyan, msgTimer:0,
+    laserCooldown:0, frameCount:0, animTime:0,
+    streak:0, streakTimer:0,   // consecutive brick hits without paddle touch
+    rampTimer:0,               // auto speed-ramp every 7s
+    slowTimer:0,
+    hitFreeze:0,               // frames to hold after brick break (makes hits feel weighty)
+    flashAlpha:0,              // full-canvas flash on brick destroy
+    impactRings:[],            // expanding ring effects at impact points
+    danger:0,                  // edge pulse when ball is fast
+    puDropRate:0.18,
+    agiBurned:0, x1xMinted:0, // thematic counters
+  };
+}
+
+// Speed curve: wave 1 should feel snappy, then ramp steadily from there
+function levelSpeed(lvl) { return Math.min(6.8 + (lvl-1)*0.7, 18); }
+
+function resetRound(newGame=false) {
+  if (newGame) {
+    state.score=0; state.lives=3; state.level=1;
+    state.shieldActive=false; state.combo=0; state.comboTimer=0;
+    nbSessionStarted = false; // new run needs a fresh session
+    nbClaimPending   = false;
+  }
+  state.streak=0; state.streakTimer=0; state.rampTimer=0; state.danger=0; state.slowTimer=0;
+  state.hitFreeze=0; state.flashAlpha=0; state.impactRings=[];
+  particles=[]; powerups=[]; lasers=[];
+  paddle={
+    x:canvas.width/2-70, y:canvas.height-45,
+    width:140, height:14,
+    expandTimer:0, laserActive:false, laserTimer:0, bounceAnim:0,
+  };
+  const spd = levelSpeed(state.level);
+  balls=[new Ball(canvas.width/2, canvas.height-65, (Math.random()*1.2-0.6)*3, -spd)];
+  generateLevel(state.level);
+  state.laserCooldown=0;
+}
+
+// ─── Collisions ───────────────────────────────────────────────────────────────
+// Preallocate hit buffer once — reused every frame, zero GC pressure
+const _hits = [];
+function collide() {
+  // Balls vs paddle
+  for (const ball of balls) {
+    if (ball.vy>0
+      && ball.y+ball.radius >= paddle.y
+      && ball.y-ball.radius <= paddle.y+paddle.height
+      && ball.x+ball.radius >= paddle.x
+      && ball.x-ball.radius <= paddle.x+paddle.width) {
+      const rel   = (ball.x-(paddle.x+paddle.width/2)) / (paddle.width/2);
+      // Paddle velocity biases the exit angle (capped to ±25°)
+      const velBias = Math.max(-0.44, Math.min(0.44, (paddle.vel||0) * 0.038));
+      const angle = rel * (Math.PI/3.2) + velBias;
+      const spd   = Math.min(Math.hypot(ball.vx,ball.vy)+0.22, 18);
+      ball.vx = Math.sin(angle)*spd;
+      ball.vy = -Math.abs(Math.cos(angle)*spd);
+      // Ensure ball always has enough upward component to clear the paddle
+      if (Math.abs(ball.vy) < spd*0.28) ball.vy = -spd*0.28;
+      ball.y  = paddle.y-ball.radius-1;
+      state.combo=0; state.comboTimer=0;
+      state.streak=0; state.streakTimer=0;
+      paddle.bounceAnim = 1.0; // trigger squash
+      shakeScreen(2);
+      SFX.paddleBounce();
+    }
+  }
+  // Balls vs bricks — reuse preallocated _hits buffer (zero GC), fix double-flip, award multi-hit bonus
+  const aliveBricks = bricks.filter(b=>b.alive);
+  for (const ball of balls) {
+    _hits.length = 0; // clear without allocating a new array
+    for (const brick of aliveBricks) {
+      if (!brick.alive) continue;
+      const bL=brick.x, bR=brick.x+brick.w, bT=brick.y, bB=brick.y+brick.h;
+      if (ball.x+ball.radius<bL || ball.x-ball.radius>bR) continue;
+      if (ball.y+ball.radius<bT || ball.y-ball.radius>bB) continue;
+      const oL=ball.x+ball.radius-bL, oR=bR-(ball.x-ball.radius);
+      const oT=ball.y+ball.radius-bT, oB=bB-(ball.y-ball.radius);
+      const m=Math.min(oL,oR,oT,oB);
+      // Store directly — reuse slot if possible, else push
+      const slot={brick,bL,bR,bT,bB,oL,oR,oT,oB,m};
+      _hits.push(slot);
+    }
+    if (!_hits.length) continue;
+    // Physics: resolve axis flip once using the deepest-penetration (most-central) brick
+    if (!ball.ghost) {
+      let p=_hits[0];
+      for (let i=1;i<_hits.length;i++) if (_hits[i].m>p.m) p=_hits[i];
+      if      (p.m===p.oL){ ball.vx=-Math.abs(ball.vx); ball.x=p.bL-ball.radius; }
+      else if (p.m===p.oR){ ball.vx= Math.abs(ball.vx); ball.x=p.bR+ball.radius; }
+      else if (p.m===p.oT){ ball.vy=-Math.abs(ball.vy); ball.y=p.bT-ball.radius; }
+      else                 { ball.vy= Math.abs(ball.vy); ball.y=p.bB+ball.radius; }
+    }
+    // Hit every overlapping brick
+    for (let i=0;i<_hits.length;i++) {
+      const brick=_hits[i].brick;
+      if (!brick.alive) continue;
+      if (brick.hit(ball)) onBrickDestroyed(brick, _hits.length);
+      else SFX.brickHit();
+    }
+    // Multi-hit bonus feedback (2+ bricks in one pass)
+    if (_hits.length>=2) {
+      const bonus=_hits.length*80;
+      state.score+=bonus;
+      shakeScreen(_hits.length*3);
+      if (_hits.length===2) showMsg('DOUBLE HIT  +'+bonus, C.yellow);
+      else if (_hits.length===3) showMsg('TRIPLE HIT  +'+bonus, '#ff8800');
+      else showMsg('MULTI ×'+_hits.length+'  +'+bonus, C.red);
+      spawnParticles(ball.x, ball.y, C.yellow, _hits.length*6);
+    }
+  }
+  // Lasers vs bricks
+  for (const laser of lasers) {
+    for (const brick of aliveBricks) {
+      if (!brick.alive||!laser.alive) continue;
+      if (laser.x<brick.x||laser.x>brick.x+brick.w) continue;
+      if (laser.y<brick.y||laser.y>brick.y+brick.h) continue;
+      if (brick.hit(null)) onBrickDestroyed(brick);
+      if (brick.type!=='steel') laser.alive=false;
+    }
+  }
+  // Power-ups vs paddle
+  for (const pu of powerups) {
+    if (!pu.alive) continue;
+    if (pu.x>=paddle.x && pu.x<=paddle.x+paddle.width
+      && pu.y+pu.h/2>=paddle.y && pu.y-pu.h/2<=paddle.y+paddle.height) {
+      applyPowerUp(pu.type); pu.alive=false;
+      spawnParticles(pu.x, pu.y, pu.info.col, 10);
+      state.score+=50;
+    }
+  }
+}
+
+function onBrickDestroyed(brick, multiCount=1) {
+  const cx=brick.x+brick.w/2, cy=brick.y+brick.h/2;
+  spawnParticles(cx, cy, brick.displayColor, 14, true); // lighter burst to reduce hitching
+  spawnParticles(cx, cy, '#ffffff', 4, true);           // lighter white flash
+  // Hit freeze — game pauses 2-3 dt so each break feels physically weighty
+  state.hitFreeze = Math.max(state.hitFreeze, state.level===1 ? 0.75 : 1.25);
+  // Expanding impact ring
+  if (state.impactRings.length < 8) state.impactRings.push({x:cx, y:cy, r:4, life:1, col:brick.displayColor});
+  // Screen shake on every destroy
+  shakeScreen(multiCount > 1 ? 5 : 3);
+  SFX.brickBreak();
+  state.combo++; state.comboTimer=150;
+  // Streak multiplier: every 4 consecutive bricks = +0.5x (caps at 4x)
+  const streakMult = Math.min(4, 1 + Math.floor(state.streak/4)*0.5);
+  state.score += Math.round((100 + Math.max(0,state.combo-2)*25) * streakMult);
+  if (brick.type==='bomb') {
+    for (const b of bricks) {
+      if (!b.alive||b===brick) continue;
+      const dx=(b.x+b.w/2)-cx, dy=(b.y+b.h/2)-cy;
+      if (Math.hypot(dx,dy)<130 && b.type!=='steel') {
+        b.alive=false; spawnParticles(b.x+b.w/2,b.y+b.h/2,b.displayColor,10); state.score+=100;
+      }
+    }
+    shakeScreen(12); showMsg('CHAIN REACTION!',C.orange); SFX.explosion();
+  }
+  if (Math.random() < (brick.type==='power' ? 1.0 : (state.puDropRate||0.18)))
+    powerups.push(new PowerUp(cx,cy));
+
+  // Streak tracking
+  state.streak++;
+  state.streakTimer=200;
+  if (state.streak===5)  { showMsg('ON FIRE! 🔥',C.orange);  SFX.paddleBounce(); }
+  if (state.streak===10) { showMsg('UNSTOPPABLE!!',C.red); shakeScreen(6); }
+  if (state.streak===15) { showMsg('GODLIKE!!!',C.yellow); shakeScreen(10); }
+  // Streak speed boost every 5 hits
+  if (state.streak>0 && state.streak%5===0) {
+    balls.forEach(b=>{ const s=Math.hypot(b.vx,b.vy); b.normalizeSpeed(Math.min(s+0.8,18)); });
+  }
+}
+
+// ─── Drawing ─────────────────────────────────────────────────────────────────
+function drawBg(t) {
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bgCanvas, 0, 0); // blit pre-rendered grid — one draw call
+  // Stars — single fillStyle, vary opacity via globalAlpha (no string alloc per frame)
+  ctx.fillStyle = '#aabeff';
+  for (let i=0; i<STARS.length; i++) {
+    const s=STARS[i];
+    ctx.globalAlpha = 0.18+0.12*Math.sin(s.phase+t*0.0008);
+    ctx.fillRect(s.x-s.r, s.y-s.r, s.r*2, s.r*2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawPaddle() {
+  const col=paddle.laserActive ? C.magenta : paddle.expandTimer>0 ? C.green : C.paddle;
+  // Squash animation — paddle flattens & widens on ball impact, springs back
+  const sq = paddle.bounceAnim || 0;
+  const pw = paddle.width  * (1 + sq * 0.14);
+  const ph = paddle.height * (1 - sq * 0.45);
+  const px = paddle.x - (pw - paddle.width) * 0.5;
+  const py = paddle.y + (paddle.height - ph); // anchor bottom edge so it doesn't float up
+  // Glow halo
+  ctx.fillStyle=rgba(col, 0.1 + sq*0.08);
+  ctx.fillRect(px-4, py-4, pw+8, ph+8);
+  // Body gradient
+  const g=ctx.createLinearGradient(px,py,px,py+ph);
+  g.addColorStop(0,rgba(col,0.9)); g.addColorStop(1,rgba(col,0.3));
+  ctx.fillStyle=g;
+  ctx.beginPath(); ctx.roundRect(px,py,pw,ph,7); ctx.fill();
+  // Border
+  ctx.strokeStyle=col; ctx.lineWidth=1.8;
+  ctx.stroke();
+  // Shine
+  ctx.fillStyle='rgba(255,255,255,0.25)';
+  ctx.beginPath(); ctx.roundRect(px+6,py+3,pw-12,4,2); ctx.fill();
+  // Laser nozzles
+  if (paddle.laserActive) {
+    ctx.fillStyle=rgba(C.magenta,0.8);
+    ctx.fillRect(px+9, py-5, 4, 6);
+    ctx.fillRect(px+pw-13, py-5, 4, 6);
+  }
+}
+
+function drawShield() {
+  if (!state.shieldActive) return;
+  const y=canvas.height-12;
+  ctx.strokeStyle=C.yellow; ctx.lineWidth=2;
+  ctx.setLineDash([12,5]);
+  ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ── DOM HUD update — zero canvas text, everything lives in HTML ──────────────
+let _hudCache = {};
+function updateHUD() {
+  function set(id, val) {
+    if (_hudCache[id]===val) return;
+    _hudCache[id]=val;
+    document.getElementById(id).innerHTML=val;
+  }
+  set('ht-score-val', String(state.score).padStart(8,'0'));
+  set('ht-hi-val',    'BEST '+String(state.hiScore).padStart(8,'0'));
+
+  // Center: flash message → combo → wave name (priority order)
+  if (state.msgTimer > 0) {
+    set('ht-wave', `<span style="color:${state.msgColor};font-weight:bold">${state.msgText}</span>`);
+    if (state.msgTimer > 0) state.msgTimer--;
+  } else if (state.streak >= 4 && state.comboTimer > 0) {
+    const sm=Math.min(4,1+Math.floor(state.streak/4)*0.5);
+    set('ht-wave', `<span style="color:#ffff00">${state.streak} CHAIN  ×${sm.toFixed(1)}</span>`);
+  } else if (state.combo >= 3 && state.comboTimer > 0) {
+    set('ht-wave', `<span style="color:#ffff00">${state.combo}× COMBO</span>`);
+  } else {
+    set('ht-wave', 'WAVE '+state.level+'  ·  '+getWaveName(state.level));
+  }
+
+  // Lives: show as hearts; when combo is big show briefly in lives slot too
+  set('ht-lives', '♥'.repeat(Math.max(0,state.lives))+'<span style="opacity:.22">'+('♥'.repeat(Math.max(0,3-state.lives)))+'</span>');
+
+  set('ht-agi', state.agiBurned  > 0 ? String(state.agiBurned ).padStart(6,'0') : '——————');
+  set('ht-x1x', state.x1xMinted > 0 ? String(state.x1xMinted).padStart(6,'0') : '——————');
+
+  // Active power-up indicators
+  let tim='';
+  if (paddle && paddle.expandTimer>0)    tim+='<span class="tm-expand">▮ WIDE</span> ';
+  if (paddle && paddle.laserTimer >0)    tim+='<span class="tm-laser">▮ LASER</span> ';
+  if (balls  && balls.some(b=>b.fire))   tim+='<span class="tm-fire">▮ FIRE</span> ';
+  if (balls  && balls.some(b=>b.ghost))  tim+='<span class="tm-ghost">▮ PHASE</span> ';
+  if (state.shieldActive)                tim+='<span class="tm-shield">▮ SHIELD</span>';
+  if (state.slowTimer>0)               tim+='<span class="tm-slow">▮ SLOW</span>';
+  set('ht-timers', tim);
+}
+
+function nbAccrueRewards(agi, x1x=0) {
+  state.agiBurned = Math.max(0, Math.floor((state.agiBurned || 0) + (agi || 0)));
+  state.x1xMinted = Math.max(0, Math.floor((state.x1xMinted || 0) + (x1x || 0)));
+  updateHUD();
+}
+
+// drawHUD — canvas is PURE gameplay, no text rendered here
+function drawHUD() {
+  updateHUD(); // all text goes to HTML above canvas
+}
+
+// ─── Overlay screens ─────────────────────────────────────────────────────────
+function drawMoltlingMark(x, y, s=1, alpha=1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.globalAlpha = alpha;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  ctx.shadowBlur = 24;
+  ctx.shadowColor = rgba('#ff3355', 0.35);
+
+  // Antennae
+  ctx.strokeStyle = '#ff4466';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-26, -76); ctx.quadraticCurveTo(-44, -100, -54, -118);
+  ctx.moveTo(26, -76);  ctx.quadraticCurveTo(44, -100, 54, -118);
+  ctx.stroke();
+  ctx.fillStyle = '#ff5a74';
+  ctx.beginPath(); ctx.arc(-56, -121, 8, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(56, -121, 8, 0, Math.PI*2); ctx.fill();
+
+  // Arms + feet
+  ctx.fillStyle = '#ff4062';
+  ctx.beginPath(); ctx.roundRect(-103, -18, 30, 40, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(73, -18, 30, 40, 14); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-38, 108, 26, 34, 10); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(12, 108, 26, 34, 10); ctx.fill();
+
+  // Body
+  const body = ctx.createRadialGradient(-22, -36, 18, 0, 0, 128);
+  body.addColorStop(0, '#ff5f72');
+  body.addColorStop(0.38, '#ff3b4f');
+  body.addColorStop(0.8, '#ef254b');
+  body.addColorStop(1, '#ad143f');
+  ctx.fillStyle = body;
+  ctx.beginPath(); ctx.arc(0, 0, 108, 0, Math.PI*2); ctx.fill();
+
+  // Belly shading
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = 'rgba(99, 11, 69, 0.28)';
+  ctx.beginPath(); ctx.ellipse(0, 46, 88, 54, 0, 0, Math.PI*2); ctx.fill();
+
+  // Highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.24)';
+  ctx.beginPath(); ctx.ellipse(-34, -38, 28, 52, -0.55, 0, Math.PI*2); ctx.fill();
+
+  // Eyes
+  const eye = (ex) => {
+    ctx.fillStyle = '#090615';
+    ctx.beginPath(); ctx.ellipse(ex, -10, 24, 34, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#1a2e89';
+    ctx.beginPath(); ctx.ellipse(ex+2, 6, 17, 16, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#00eaff';
+    ctx.beginPath(); ctx.roundRect(ex-6, -18, 13, 14, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    ctx.beginPath(); ctx.roundRect(ex-3, -15, 6, 6, 2); ctx.fill();
+  };
+  eye(-37);
+  eye(37);
+
+  ctx.restore();
+}
+
+function drawStart(t) {
+  drawBg(t);
+  const cx=canvas.width/2, cy=canvas.height/2;
+
+  // Use the same Moltling as the ball on the title screen
+  const bob = Math.sin(t*0.0025) * 4;
+  ctx.save();
+  ctx.globalAlpha = 0.94;
+  ctx.translate(cx, cy-128 + bob);
+  ctx.scale(4.35, 4.35);
+  drawBallMoltling(0, 0, 0, 7, { fire:false, ghost:false });
+  ctx.restore();
+
+  // Title
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.strokeStyle='rgba(8,10,24,0.92)'; ctx.lineWidth=12;
+  ctx.font='bold 86px "Courier New"'; ctx.strokeText('MOLT', cx, cy-92);
+  ctx.shadowBlur=44; ctx.shadowColor=C.cyan; ctx.fillStyle=C.cyan;
+  ctx.fillText('MOLT', cx, cy-92);
+  ctx.strokeStyle='rgba(8,10,24,0.96)'; ctx.lineWidth=14; ctx.strokeText('BRICK', cx, cy+6);
+  ctx.shadowColor=C.magenta; ctx.fillStyle='#ff4dff';
+  ctx.fillText('BRICK', cx, cy+6);
+  ctx.shadowBlur=0;
+
+  // Pulsing prompt
+  const p=0.5+0.5*Math.sin(t*0.004);
+  ctx.fillStyle=`rgba(255,255,255,${0.45+p*0.45})`; ctx.font='13px "Courier New"';
+  ctx.fillText(nbWallet ? 'PRESS  SPACE  OR  CLICK  TO  START' : 'CONNECT  WALLET  TO  START', cx, cy+52);
+
+  // Hi score
+  if (state.hiScore>0) {
+    ctx.fillStyle=rgba(C.yellow,0.55); ctx.font='10px "Courier New"';
+    ctx.fillText('BEST  '+String(state.hiScore).padStart(8,'0'), cx, cy+76);
+  }
+
+  // Subtle tagline
+  ctx.fillStyle='rgba(100,120,200,0.48)'; ctx.font='10px "Courier New"';
+  ctx.fillText('Moltling breakout · Burn AGI · Break the hive wall', cx, cy+105);
+}
+
+function overlay(alpha) {
+  ctx.fillStyle=`rgba(2,2,12,${alpha})`; ctx.fillRect(0,0,canvas.width,canvas.height);
+}
+function drawPause() {
+  overlay(0.65);
+  ctx.shadowBlur=22; ctx.shadowColor=C.cyan; ctx.fillStyle=C.cyan;
+  ctx.font='bold 50px "Courier New"'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('PAUSED', canvas.width/2, canvas.height/2-15);
+  ctx.shadowBlur=0; ctx.fillStyle='rgba(200,220,255,0.55)'; ctx.font='15px "Courier New"';
+  ctx.fillText('Press P to resume', canvas.width/2, canvas.height/2+35);
+}
+function drawGameOver() {
+  overlay(0.75);
+  ctx.shadowBlur=32; ctx.shadowColor=C.red; ctx.fillStyle=C.red;
+  ctx.font='bold 58px "Courier New"'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('GAME OVER', canvas.width/2, canvas.height/2-65);
+  ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.font='21px "Courier New"';
+  ctx.fillText('SCORE  '+state.score, canvas.width/2, canvas.height/2-5);
+  if (state.score>0 && state.score>=state.hiScore) {
+    ctx.shadowBlur=14; ctx.shadowColor=C.yellow; ctx.fillStyle=C.yellow;
+    ctx.font='bold 18px "Courier New"'; ctx.fillText('NEW HIGH SCORE!', canvas.width/2, canvas.height/2+32);
+    ctx.shadowBlur=0;
+  }
+  const p=0.5+0.5*Math.sin(state.animTime*0.07);
+  ctx.globalAlpha=0.45+p*0.45; ctx.fillStyle='rgba(180,200,255,0.8)';
+  ctx.font='14px "Courier New"'; ctx.fillText('Click or Enter to try again', canvas.width/2, canvas.height/2+80);
+  ctx.globalAlpha=1;
+}
+function drawLevelWin() {
+  overlay(0.75);
+  ctx.shadowBlur=28; ctx.shadowColor=C.green; ctx.fillStyle=C.green;
+  ctx.font='bold 50px "Courier New"'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('LEVEL CLEAR', canvas.width/2, canvas.height/2-55);
+  ctx.shadowBlur=0; ctx.fillStyle='#fff'; ctx.font='20px "Courier New"';
+  ctx.fillText('SCORE  '+state.score, canvas.width/2, canvas.height/2);
+  ctx.fillStyle=C.cyan; ctx.font='14px "Courier New"';
+  ctx.fillText('Next: Level '+(state.level+1)+' — Speed x'+levelSpeed(state.level+1).toFixed(1), canvas.width/2, canvas.height/2+38);
+  const p=0.5+0.5*Math.sin(state.animTime*0.07);
+  ctx.globalAlpha=0.45+p*0.45; ctx.fillStyle='rgba(180,200,255,0.8)';
+  ctx.font='14px "Courier New"'; ctx.fillText('Click or Enter to continue', canvas.width/2, canvas.height/2+85);
+  ctx.globalAlpha=1;
+}
+
+// ─── Input ────────────────────────────────────────────────────────────────────
+async function handleAction() {
+  SFX.init(); // boot AudioContext on first user gesture
+  const ph=state.phase;
+  if (ph==='levelwin' && document.pointerLockElement) {
+    try { document.exitPointerLock(); } catch {}
+  }
+  if (ph==='start'||(ph==='gameover')) {
+    // Block canvas restart if continue overlay is showing
+    if (ph==='gameover') {
+      const co = document.getElementById('continue-overlay');
+      if (co && !co.classList.contains('hidden')) return;
+    }
+    if (nbStartPending) return;
+    nbStartPending = true;
+    try {
+      if (!nbWallet) {
+        nbShowToast('Connect wallet before starting');
+        const ok = await connectWallet();
+        if (!ok || !nbWallet) return;
+      }
+      if (!nbSessionStarted) {
+        nbShowToast('Approve wallet to start session');
+        const ok = await nbStartSessionOnChain();
+        if (!ok) {
+          nbSessionStarted = false;
+          nbShowToast('Session failed — reconnect wallet');
+          return;
+        }
+        nbSessionStarted = true;
+      }
+      resetRound(true); state.phase='playing';
+    } finally {
+      nbStartPending = false;
+    }
+  }
+  else if (ph==='levelwin') {
+    // Only advance via canvas click if chain overlay is not open
+    const chainOverlay = document.getElementById('chain-overlay');
+    if (!chainOverlay || chainOverlay.classList.contains('hidden')) {
+      state.level++; resetRound(false); state.phase='playing'; showMsg('LEVEL '+state.level,C.cyan);
+    }
+  }
+  if (state.phase==='playing') _tryLock(); // only lock during active play
+}
+document.addEventListener('keydown', e=>{
+  keys[e.key]=true;
+  if (e.key===' '||e.key==='Enter') {
+    e.preventDefault();
+    if (state.phase!=='playing'&&state.phase!=='paused') { handleAction(); return; }
+    if (state.phase==='playing'&&paddle.laserActive&&state.laserCooldown<=0) {
+      lasers.push(new Laser(paddle.x+11,paddle.y));
+      lasers.push(new Laser(paddle.x+paddle.width-11,paddle.y));
+      state.laserCooldown=18; SFX.laser();
+    }
+  }
+  if ((e.key==='p'||e.key==='P')&&(state.phase==='playing'||state.phase==='paused')) {
+    state.phase=state.phase==='playing'?'paused':'playing';
+    if (state.phase==='playing') _tryLock(); // re-lock on resume
+  }
+});
+document.addEventListener('keyup', e=>{ keys[e.key]=false; });
+window.addEventListener('load', async () => {
+  try {
+    const p = nbGetProvider();
+    if (!p) return;
+    if (p.publicKey) {
+      nbWallet = p;
+      const btn = document.getElementById('btn-wallet');
+      if (btn) {
+        const addr = p.publicKey.toString();
+        btn.textContent = `🔗 ${addr.slice(0,4)}...${addr.slice(-4)}`;
+        btn.classList.add('connected');
+      }
+      await nbLoadMintInfo();
+      return;
+    }
+    if (p.connect) {
+      await p.connect({ onlyIfTrusted: true });
+      if (p.publicKey) {
+        nbWallet = p;
+        const btn = document.getElementById('btn-wallet');
+        if (btn) {
+          const addr = p.publicKey.toString();
+          btn.textContent = `🔗 ${addr.slice(0,4)}...${addr.slice(-4)}`;
+          btn.classList.add('connected');
+        }
+        await nbLoadMintInfo();
+      }
+    }
+  } catch {}
+});
+// Track mouse across the full document so moving outside canvas doesn't lose control
+let _canvasRect = null;
+function _getRect() { return _canvasRect || (_canvasRect = canvas.getBoundingClientRect()); }
+window.addEventListener('resize', ()=>{ _canvasRect=null; });
+
+// Pointer lock only during active play, release it everywhere else.
+function _tryLock() {
+  if (state && state.phase==='playing' && !document.pointerLockElement) {
+    try { canvas.requestPointerLock(); } catch {}
+  }
+}
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && state && state.phase==='playing') {
+    setTimeout(() => {
+      if (state && state.phase==='playing' && !document.pointerLockElement) _tryLock();
+    }, 60);
+  }
+});
+
+// Pause only when the actual browser window/tab loses focus
+window.addEventListener('blur', () => {
+  if (state && state.phase==='playing') state.phase='paused';
+});
+// Auto-resume when the window regains focus and the game was paused by blur
+window.addEventListener('focus', () => {
+  if (state && state.phase==='paused') {
+    // Small delay so the first mousemove after focus isn't a huge delta
+    setTimeout(() => {
+      if (state && state.phase==='paused') state.phase='playing';
+      _tryLock();
+    }, 80);
+  }
+});
+
+// Unified mouse handler: use movementX when locked (no viewport boundary), clientX otherwise
+window.addEventListener('mousemove', e=>{
+  if (document.pointerLockElement===canvas) {
+    const r=_getRect();
+    const scale=canvas.width/r.width;
+    mouseX=Math.max(0, Math.min(canvas.width, mouseX + e.movementX*scale));
+  } else {
+    const r=_getRect();
+    mouseX=Math.max(0, Math.min(canvas.width, (e.clientX-r.left)*(canvas.width/r.width)));
+  }
+}, {passive:true});
+canvas.addEventListener('click', e=>{
+  if (state.phase!=='playing'&&state.phase!=='paused') { handleAction(); return; }
+  if (state.phase==='playing'&&paddle.laserActive&&state.laserCooldown<=0) {
+    lasers.push(new Laser(paddle.x+11,paddle.y));
+    lasers.push(new Laser(paddle.x+paddle.width-11,paddle.y));
+    state.laserCooldown=18; SFX.laser();
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════
+//  NEON BREAK — On-Chain Wave Claim (Burn AGI → Mint X1X)
+//  Pattern: MoltGunner / MoltRunner reference implementation
+// ═══════════════════════════════════════════════════════════════
+
+let nbSplTokenPromise = null;
+const NB_TOKEN_PROGRAM_ID = new solanaWeb3.PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+const NB_ASSOCIATED_TOKEN_PROGRAM_ID = new solanaWeb3.PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+
+function nbGetAta(owner, mint, tokenProgramId=NB_TOKEN_PROGRAM_ID) {
+  const { PublicKey } = solanaWeb3;
+  return PublicKey.findProgramAddressSync(
+    [owner.toBuffer(), tokenProgramId.toBuffer(), mint.toBuffer()],
+    NB_ASSOCIATED_TOKEN_PROGRAM_ID
+  )[0];
+}
+
+function nbCreateAtaIx(payer, ata, owner, mint, tokenProgramId=NB_TOKEN_PROGRAM_ID) {
+  const { TransactionInstruction, SystemProgram } = solanaWeb3;
+  return new TransactionInstruction({
+    programId: NB_ASSOCIATED_TOKEN_PROGRAM_ID,
+    keys: [
+      { pubkey: payer, isSigner: true, isWritable: true },
+      { pubkey: ata, isSigner: false, isWritable: true },
+      { pubkey: owner, isSigner: false, isWritable: false },
+      { pubkey: mint, isSigner: false, isWritable: false },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      { pubkey: tokenProgramId, isSigner: false, isWritable: false }
+    ],
+    data: new Uint8Array(0)
+  });
+}
+
+function nbSystemTransferIx(fromPubkey, toPubkey, lamports) {
+  const { TransactionInstruction, SystemProgram } = solanaWeb3;
+  const data = new Uint8Array(12);
+  const view = new DataView(data.buffer);
+  view.setUint32(0, 2, true); // SystemInstruction::Transfer
+  view.setBigUint64(4, BigInt(lamports), true);
+  return new TransactionInstruction({
+    programId: SystemProgram.programId,
+    keys: [
+      { pubkey: fromPubkey, isSigner: true, isWritable: true },
+      { pubkey: toPubkey, isSigner: false, isWritable: true }
+    ],
+    data
+  });
+}
+
+async function nbAccountExists(pubkey) {
+  return !!(await nbConnection.getAccountInfo(pubkey, 'confirmed'));
+}
+
+async function nbMintDecimals(mintPk) {
+  const info = await nbConnection.getAccountInfo(mintPk, 'confirmed');
+  if (!info?.data || info.data.length < 45) throw new Error('Mint account unreadable');
+  return info.data[44];
+}
+
+const NB_CONFIG = {
+  mode: "live",  // "mock" | "live"
+  rpcUrl: "https://rpc.mainnet.x1.xyz",
+  agiMint:      "7SXmUpcBGSAwW5LmtzQVF9jHswZ7xzmdKqWa4nDgL3ER",
+  x1xMint:      "7z2PRr3SXJsVpvpqSnvMphjbwpWgigFXpXoozqjc3N46",
+  gameProgramId:"BtEdQBkQQMs1u1wFaMutrzVu54FyQrVWaRf2qpbxWqi4",
+  waveAgiBurn:  w => w * 100,   // wave N burns N×100 AGI
+  waveX1xMint:  w => w * 1000,  // wave N mints N×1000 X1X
+};
+
+// ── Wallet + chain state ──────────────────────────────────────
+let nbWallet = null;
+let nbConnection = null;
+let nbAgiDecimals = 9, nbAgiTokenProgram = null;
+let nbAgiAta = null, nbX1xAta = null, nbX1xAtaExists = false;
+let nbStatePda = null, nbSessionPda = null;
+let nbSessionStarted = false;
+let nbStartPending = false;
+let nbClaimPending = false;
+
+function nbGetProvider() {
+  if (window.x1wallet)         return window.x1wallet;
+  if (window.x1)               return window.x1;
+  if (window.backpack?.solana) return window.backpack.solana;
+  if (window.solana)           return window.solana;
+  return null;
+}
+
+function nbSetStatus(msg) {
+  const el = document.getElementById('chain-status');
+  if (el) el.textContent = msg;
+}
+
+function nbShowToast(msg) {
+  // Reuse the game's existing showMsg or fall back to console
+  if (typeof showMsg === 'function') showMsg(msg.slice(0,28), '#00ffff');
+  console.log('[NB Chain]', msg);
+}
+
+async function connectWallet() {
+  // Safety: web3.js may not be loaded yet
+  if (typeof solanaWeb3 === 'undefined' && typeof window.solanaWeb3 === 'undefined') {
+    nbShowToast("web3.js not loaded yet");
+    return false;
+  }
+  const p = nbGetProvider();
+  if (!p) { nbShowToast("No wallet — install Backpack or X1 Wallet"); return false; }
+  try {
+    if (p.connect) await p.connect();
+    else if (p.request) await p.request({ method: "connect" });
+    if (!p.publicKey) { nbShowToast("Could not get wallet address"); return false; }
+    nbWallet = p;
+    const addr = p.publicKey.toString();
+    const btn = document.getElementById('btn-wallet');
+    if (btn) { btn.textContent = `🔗 ${addr.slice(0,4)}...${addr.slice(-4)}`; btn.classList.add('connected'); }
+    nbShowToast("Wallet connected ✓");
+    await nbLoadMintInfo();
+    return true;
+  } catch(e) {
+    console.error("connectWallet:", e);
+    nbShowToast("Wallet connect failed");
+    return false;
+  }
+}
+
+async function nbLoadMintInfo() {
+  try {
+    const { Connection, PublicKey } = solanaWeb3;
+
+    if (!nbWallet?.publicKey) return;
+    if (!nbConnection) nbConnection = new Connection(NB_CONFIG.rpcUrl, "confirmed");
+    const wk = new PublicKey(nbWallet.publicKey.toString());
+    const mk = new PublicKey(NB_CONFIG.agiMint);
+    const info = await nbConnection.getAccountInfo(mk);
+    if (!info) return;
+    nbAgiTokenProgram = info.owner;
+    nbAgiDecimals = await nbMintDecimals(mk);
+    nbAgiAta = nbGetAta(wk, mk, nbAgiTokenProgram);
+    if (!(await nbAccountExists(nbAgiAta))) nbShowToast("No AGI tokens in wallet");
+    await nbLoadProgramState();
+  } catch(e) { console.error("nbLoadMintInfo:", e); }
+}
+
+async function nbLoadProgramState() {
+  try {
+    const { PublicKey } = solanaWeb3;
+
+    if (!nbWallet?.publicKey) return;
+    const wk = new PublicKey(nbWallet.publicKey.toString());
+    const pid = new PublicKey(NB_CONFIG.gameProgramId);
+    const am  = new PublicKey(NB_CONFIG.agiMint);
+    const xm  = new PublicKey(NB_CONFIG.x1xMint);
+    [nbStatePda]   = PublicKey.findProgramAddressSync([new TextEncoder().encode("state"), am.toBuffer(), xm.toBuffer()], pid);
+    [nbSessionPda] = PublicKey.findProgramAddressSync([new TextEncoder().encode("gunner_session"), nbStatePda.toBuffer(), wk.toBuffer()], pid);
+    nbX1xAta = nbGetAta(wk, xm, NB_TOKEN_PROGRAM_ID);
+    nbX1xAtaExists = await nbAccountExists(nbX1xAta);
+  } catch(e) { console.error("nbLoadProgramState:", e); }
+}
+
+async function nbStartSessionOnChain() {
+  if (NB_CONFIG.mode === "mock" || !NB_CONFIG.gameProgramId) return true;
+  try {
+    const { PublicKey, Transaction, TransactionInstruction, SystemProgram } = solanaWeb3;
+    if (!nbStatePda || !nbSessionPda || !nbWallet?.publicKey) return true;
+    const wk = new PublicKey(nbWallet.publicKey.toString());
+    const tx = new Transaction();
+    tx.add(new TransactionInstruction({
+      programId: new PublicKey(NB_CONFIG.gameProgramId),
+      keys: [
+        { pubkey: nbStatePda,  isSigner: false, isWritable: true  },
+        { pubkey: nbSessionPda,isSigner: false, isWritable: true  },
+        { pubkey: wk,          isSigner: true,  isWritable: true  },
+        { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+      ],
+      data: new Uint8Array([178,91,163,60,179,148,235,199]) // start_session_gunner discriminator
+    }));
+    const sig = await nbSendWalletTx(tx, wk, { skipPreflight:true, maxRetries:5 });
+    console.log("[NeonBreak] Session TX:", sig);
+    const confirmed = true;
+    if (!confirmed) { console.warn("[NeonBreak] Session TX did not confirm in time"); return false; }
+    nbShowToast("Session started ✓");
+    return true;
+  } catch(e) {
+    console.error("nbStartSession:", e);
+    return false;
+  }
+}
+
+function nbBuildClaimIxData(wave) {
+  const d = new Uint8Array(16);
+  d.set([215,35,176,137,172,176,45,228], 0); // claim_wave_gunner discriminator
+  let n = BigInt(wave);
+  for (let i = 0; i < 8; i++) { d[8+i] = Number(n & 0xffn); n >>= 8n; }
+  return d;
+}
+
+async function nbPollConfirm(sig) {
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 2000));
+    try {
+      const { value } = await nbConnection.getSignatureStatuses([sig]);
+      const s = value && value[0];
+      if (s && s.err) throw new Error("TX failed on-chain: " + JSON.stringify(s.err));
+      if (s && (s.confirmationStatus === 'confirmed' || s.confirmationStatus === 'finalized')) return true;
+    } catch(e) { if (e.message.startsWith("TX failed")) throw e; }
+  }
+  throw new Error("Confirmation timeout — check explorer");
+}
+
+async function nbSendWalletTx(tx, wk, opts={}) {
+  tx.feePayer = wk;
+  const { blockhash } = await nbConnection.getLatestBlockhash("processed");
+  tx.recentBlockhash = blockhash;
+
+  if (nbWallet.signTransaction) {
+    try {
+      const signed = await nbWallet.signTransaction(tx);
+      const sig = await nbConnection.sendRawTransaction(signed.serialize(), {
+        skipPreflight: opts.skipPreflight ?? true,
+        maxRetries: opts.maxRetries ?? 5
+      });
+      await nbPollConfirm(sig);
+      return sig;
+    } catch (e) {
+      if (e?.message && (e.message.includes('User rejected') || e.message.includes('rejected') || e.message.includes('cancelled'))) throw e;
+      console.warn('nbSendWalletTx: signTransaction failed, trying signAndSendTransaction', e);
+    }
+  }
+
+  if (nbWallet.signAndSendTransaction) {
+    const result = await nbWallet.signAndSendTransaction(tx, {
+      skipPreflight: opts.skipPreflight ?? true,
+      maxRetries: opts.maxRetries ?? 5
+    });
+    const sig = result?.signature || result;
+    if (!sig) throw new Error('Wallet did not return a signature');
+    await nbPollConfirm(sig);
+    return sig;
+  }
+
+  throw new Error('Wallet does not support transaction signing');
+}
+
+async function nbClaimWaveOnChain(waveNum) {
+  const { PublicKey, Transaction, TransactionInstruction, SystemProgram } = solanaWeb3;
+
+
+  const agiEst = NB_CONFIG.waveAgiBurn(waveNum);
+  const x1xEst = NB_CONFIG.waveX1xMint(waveNum);
+
+  if (!nbWallet?.publicKey) { nbShowToast("Connect wallet first"); return false; }
+  if (NB_CONFIG.mode === "mock") { nbShowToast(`Mock: Wave ${waveNum} → ${x1xEst} X1X!`); return true; }
+  if (!nbAgiAta || !nbStatePda || !nbSessionPda || !nbX1xAta) {
+    nbShowToast("Missing accounts — reconnect wallet"); return false;
+  }
+
+  try {
+    nbSetStatus(`Checking balances...`);
+    const wk = new PublicKey(nbWallet.publicKey.toString());
+
+    // Check XNT gas
+    const bal = await nbConnection.getBalance(wk);
+    if (bal < 1_000_000) { nbShowToast("⚠️ Need XNT for gas fees"); return false; }
+
+    // Check AGI balance
+    try {
+      const agiBalInfo = await nbConnection.getTokenAccountBalance(nbAgiAta, 'confirmed');
+      const agiBal = Number(agiBalInfo.value.amount) / Math.pow(10, nbAgiDecimals);
+      if (agiBal < agiEst) { nbShowToast(`⚠️ Need ${agiEst} AGI (have ${agiBal.toFixed(1)})`); return false; }
+    } catch { nbShowToast("⚠️ No AGI tokens — get AGI at xdex.x1.xyz"); return false; }
+
+    nbSetStatus("Approve in wallet...");
+    const pid = new PublicKey(NB_CONFIG.gameProgramId);
+    const am  = new PublicKey(NB_CONFIG.agiMint);
+    const xm  = new PublicKey(NB_CONFIG.x1xMint);
+    const MEMO = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+
+    const tx = new Transaction();
+
+    // Memo — on-chain proof of intent
+    tx.add(new TransactionInstruction({
+      programId: MEMO,
+      keys: [{ pubkey: wk, isSigner: true, isWritable: false }],
+      data: new TextEncoder().encode(
+        `NeonBreak Wave ${waveNum} Clear\nBurn ${agiEst} AGI → Mint ${x1xEst} X1X\nclaim_wave_gunner(${waveNum})\nDeflationary game rewards on X1 Blockchain`
+      )
+    }));
+
+    // Create X1X ATA if needed
+    if (!nbX1xAtaExists) {
+      tx.add(nbCreateAtaIx(wk, nbX1xAta, wk, xm, NB_TOKEN_PROGRAM_ID));
+    }
+
+    // claim_wave_gunner instruction
+    tx.add(new TransactionInstruction({
+      programId: pid,
+      keys: [
+        { pubkey: nbStatePda,                              isSigner: false, isWritable: true  },
+        { pubkey: nbSessionPda,                            isSigner: false, isWritable: true  },
+        { pubkey: wk,                                      isSigner: true,  isWritable: true  },
+        { pubkey: am,                                      isSigner: false, isWritable: true  },
+        { pubkey: nbAgiAta,                                isSigner: false, isWritable: true  },
+        { pubkey: xm,                                      isSigner: false, isWritable: true  },
+        { pubkey: nbX1xAta,                                isSigner: false, isWritable: true  },
+        { pubkey: nbAgiTokenProgram || NB_TOKEN_PROGRAM_ID, isSigner: false, isWritable: false },
+        { pubkey: SystemProgram.programId,                 isSigner: false, isWritable: false },
+      ],
+      data: nbBuildClaimIxData(waveNum),
+    }));
+
+    nbSetStatus("Awaiting wallet approval...");
+    const sig = await nbSendWalletTx(tx, wk, { skipPreflight:true, maxRetries:5 });
+    nbSetStatus(`Confirming ${sig.slice(0,8)}...`);
+
+    nbX1xAtaExists = true;
+    // Show TX sig and X1Bench deep-link (only after confirmed — never before)
+    const sigEl = document.getElementById('chain-sig');
+    if (sigEl) sigEl.textContent = `TX: ${sig.slice(0,16)}...${sig.slice(-8)}`;
+    const x1bDiv = document.getElementById('chain-x1bench');
+    const x1bBtn = document.getElementById('btn-x1bench');
+    if (x1bDiv && x1bBtn) {
+      x1bBtn.href = `https://x1bench.vercel.app/#${encodeURIComponent(sig)}`;
+      x1bDiv.style.display = '';
+    }
+    nbAccrueRewards(agiEst, x1xEst);
+    nbSetStatus(`✓ Burned ${agiEst} AGI → Minted ${x1xEst} X1X`);
+    nbShowToast(`🔥 ${agiEst} AGI burned!`);
+    return true;
+  } catch(e) {
+    console.error("nbClaimWave:", e);
+    if (e.message?.includes("rejected") || e.message?.includes("User rejected") || e.message?.includes("cancelled")) {
+      nbSetStatus("Transaction cancelled.");
+    } else {
+      nbSetStatus("Claim failed: " + (e.message||"").slice(0,60));
+    }
+    return false;
+  }
+}
+
+// ── Chain overlay UI ──────────────────────────────────────────
+function nbShowClaimOverlay(waveNum) {
+  const agi = NB_CONFIG.waveAgiBurn(waveNum);
+  const x1x = NB_CONFIG.waveX1xMint(waveNum);
+  const overlay = document.getElementById('chain-overlay');
+  if (!overlay) return;
+  document.getElementById('chain-title').textContent    = `WAVE ${waveNum} COMPLETE`;
+  document.getElementById('chain-reward-text').textContent = `🔥 Burn ${agi} AGI  →  Mint ${x1x} X1X`;
+  document.getElementById('chain-status').textContent   = nbWallet ? 'Ready to claim.' : 'No wallet connected — rewards skipped.';
+  document.getElementById('chain-sig').textContent      = '';
+  const _x1b = document.getElementById('chain-x1bench'); if (_x1b) _x1b.style.display='none';
+  const claimBtn = document.getElementById('chain-claim-btn');
+  const skipBtn  = document.getElementById('chain-skip-btn');
+  claimBtn.disabled = false;
+  claimBtn.textContent = '🔥 Burn AGI and Mint X1X';
+  // Only show claim button when wallet connected
+  claimBtn.style.display = nbWallet ? '' : 'none';
+  skipBtn.textContent = nbWallet ? 'Skip (no rewards)' : 'Continue →';
+  // Wire buttons — replace handlers each time (no duplicate listeners)
+  claimBtn.onclick = async () => {
+    if (nbClaimPending) return;
+    nbClaimPending = true;
+    claimBtn.disabled = true;
+    claimBtn.textContent = '🔥 Burn AGI and Mint X1X';
+    nbSetStatus('Approve wallet to burn AGI and mint X1X...');
+    claimBtn.textContent = '🔥 Burning AGI...';
+    skipBtn.disabled = true;
+    nbSetStatus('Claiming...');
+    const ok = await nbClaimWaveOnChain(waveNum);
+    nbClaimPending = false;
+    if (ok) {
+      claimBtn.textContent = '✓ Claimed!';
+      skipBtn.disabled = false;
+      skipBtn.textContent = 'Next Wave →';
+      skipBtn.onclick = nbAdvanceAfterClaim;
+    } else {
+      claimBtn.disabled = false;
+      claimBtn.textContent = '🔥 Retry Claim';
+      skipBtn.disabled = false;
+    }
+  };
+  skipBtn.onclick = nbAdvanceAfterClaim;
+  overlay.classList.remove('hidden');
+}
+
+function nbHideClaimOverlay() {
+  const overlay = document.getElementById('chain-overlay');
+  if (overlay) overlay.classList.add('hidden');
+}
+
+function nbAdvanceAfterClaim() {
+  nbHideClaimOverlay();
+  nbClaimPending = false;
+  // Advance the game to the next level (mirrors handleAction for levelwin phase)
+  if (state && state.phase === 'levelwin') {
+    state.level++;
+    resetRound(false);
+    state.phase = 'playing';
+    showMsg('LEVEL ' + state.level, '#00ffff');
+    _tryLock();
+  }
+}
+// ─────────────────────────────────────────────────────────────
+
+// ═══════════════════════════════════════════════════════════════
+//  NEON BREAK — Continue Flow (XNT → buy & burn AGI)
+//  Pattern: MoltRunner doContinue reference implementation
+// ═══════════════════════════════════════════════════════════════
+
+let nbContinueCount = 0;
+let nbContinuePending = false;
+let nbSavedContinueState = null; // { wave, score } saved before game over
+
+function nbContinueCost(wave) {
+  return Math.round(wave * 0.01 * 100) / 100; // wave × 0.01 XNT
+}
+
+function nbSetContStatus(msg) {
+  const el = document.getElementById('cont-status');
+  if (el) el.textContent = msg;
+}
+
+function nbShowContinueOverlay(wave) {
+  const cost = nbContinueCost(wave);
+  const overlay = document.getElementById('continue-overlay');
+  if (!overlay) return;
+  document.getElementById('cont-wave').textContent  = `Wave ${wave}  ·  Score ${nbSavedContinueState?.score ?? 0}`;
+  document.getElementById('cont-cost').textContent  = `🔥 ${cost} XNT to continue`;
+  document.getElementById('cont-sig').textContent   = '';
+  const x1bDiv = document.getElementById('cont-x1bench'); if (x1bDiv) x1bDiv.style.display='none';
+
+  const contBtn    = document.getElementById('cont-continue-btn');
+  const restartBtn = document.getElementById('cont-restart-btn');
+
+  if (!nbWallet) {
+    nbSetContStatus('No wallet — restart only.');
+    contBtn.style.display = 'none';
+  } else {
+    nbSetContStatus(`Cost: ${cost} XNT  (Wave ${wave} × 0.01)`);
+    contBtn.style.display = '';
+    contBtn.textContent = `🔥 Continue Wave ${wave} (${cost} XNT)`;
+  }
+  contBtn.disabled    = false;
+  restartBtn.disabled = false;
+
+  contBtn.onclick = () => {
+    if (nbContinuePending) return;
+    nbDoContinue(wave, cost);
+  };
+  restartBtn.onclick = async () => {
+    nbHideContinueOverlay();
+    await handleAction();
+    _tryLock();
+  };
+
+  overlay.classList.remove('hidden');
+}
+
+function nbHideContinueOverlay() {
+  const overlay = document.getElementById('continue-overlay');
+  if (overlay) overlay.classList.add('hidden');
+  nbContinuePending = false;
+}
+
+async function nbDoContinue(wave, costXnt) {
+  if (!nbWallet) { nbSetContStatus('Connect wallet first'); return; }
+  if (nbContinuePending) return;
+  nbContinuePending = true;
+
+  const contBtn    = document.getElementById('cont-continue-btn');
+  const restartBtn = document.getElementById('cont-restart-btn');
+  contBtn.disabled    = true;
+  nbSetContStatus('Approve wallet to burn AGI and mint X1X...');
+  contBtn.textContent = '🔥 Burning AGI...';
+  restartBtn.disabled = true;
+
+  try {
+    const { PublicKey, Transaction, TransactionInstruction, SystemProgram } = solanaWeb3;
+
+
+    const wk       = new PublicKey(nbWallet.publicKey.toString());
+    const lamports = Math.round(costXnt * 1e9);
+
+    // XDEX swap constants (X1 Mainnet — same as MoltRunner)
+    const XDEX_PROGRAM   = new PublicKey('sEsYH97wqmfnkzHedjNcw3zyJdPvUmsa9AixhS4b4fN');
+    const XDEX_POOL      = new PublicKey('4sn8oCQWPikDxBkyRdd1S6bJ24oYjGF16aR7ZqCSXy4v');
+    const XDEX_AMM       = new PublicKey('2eFPWosizV6nSAGeSvi5tRgXLoqhjnSesra23ALA248c');
+    const XDEX_XNT_VAULT = new PublicKey('FSxoLLMasBzDnqPDU7VzKXDmfp34cKJxXQsoXQEvwECf');
+    const XDEX_AGI_VAULT = new PublicKey('ELG1JmpJETYxZCwFBesCrpJDukfrMmND3gKtVnsKtMgi');
+    const XDEX_OBS       = new PublicKey('CHobHjvibk3Tja3MfWEkVdzbJg8pDxFqh8qJ7WSUUXM4');
+    const WXNT_MINT      = new PublicKey('So11111111111111111111111111111111111111112');
+    const AGI_MINT       = new PublicKey('7SXmUpcBGSAwW5LmtzQVF9jHswZ7xzmdKqWa4nDgL3ER');
+    const TOKEN_PROG     = new PublicKey('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
+    const ASSOC_TOKEN    = new PublicKey('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+    const MEMO_PROGRAM   = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
+
+    function getATA(owner, mint) {
+      return PublicKey.findProgramAddressSync(
+        [owner.toBuffer(), TOKEN_PROG.toBuffer(), mint.toBuffer()], ASSOC_TOKEN
+      )[0];
+    }
+    function getXdexAuth() {
+      return PublicKey.findProgramAddressSync(
+        [new TextEncoder().encode('vault_and_lp_mint_auth_seed')], XDEX_PROGRAM
+      )[0];
+    }
+
+    const wxntATA   = getATA(wk, WXNT_MINT);
+    const agiATA    = getATA(wk, AGI_MINT);
+    const authority = getXdexAuth();
+
+    nbSetContStatus('Checking XNT balance...');
+    if (!nbConnection) {
+      const { Connection } = solanaWeb3;
+      nbConnection = new Connection(NB_CONFIG.rpcUrl, "confirmed");
+    }
+
+    // Verify XNT balance covers cost + gas buffer (0.005 XNT)
+    const GAS_BUFFER = 5_000_000n; // 0.005 XNT in lamports
+    const walletBal = await nbConnection.getBalance(wk);
+    if (BigInt(walletBal) < BigInt(lamports) + GAS_BUFFER) {
+      const have = (walletBal / 1e9).toFixed(4);
+      const need = (costXnt + 0.005).toFixed(4);
+      throw new Error(`Insufficient XNT: have ${have}, need ~${need} (cost + gas)`);
+    }
+
+    nbSetContStatus('Fetching swap quote...');
+
+    // Get swap quote from XDEX vaults
+    const [xntBal, agiBal] = await Promise.all([
+      nbConnection.getTokenAccountBalance(XDEX_XNT_VAULT),
+      nbConnection.getTokenAccountBalance(XDEX_AGI_VAULT),
+    ]);
+    const reserveIn  = BigInt(xntBal.value.amount);
+    const reserveOut = BigInt(agiBal.value.amount);
+    const amtIn      = BigInt(lamports);
+    const amtInFee   = amtIn * 9975n / 10000n;
+    const expectedAgi = Number(reserveOut * amtInFee / (reserveIn + amtInFee));
+    const minOut      = Math.floor(expectedAgi * 0.95);
+
+    nbSetContStatus('Approve in wallet...');
+    const tx = new Transaction();
+
+    // Memo — transparent on-chain intent
+    tx.add(new TransactionInstruction({
+      programId: MEMO_PROGRAM,
+      keys: [{ pubkey: wk, isSigner: true, isWritable: false }],
+      data: new TextEncoder().encode(
+        `NeonBreak Continue\n\nResume from Wave ${wave}\nBuy & burn ${costXnt} XNT worth of AGI\nContinue #${nbContinueCount + 1}\n\nThis swaps ${costXnt} XNT → AGI and burns the AGI permanently.`
+      )
+    }));
+
+    // Create ATAs if they don't exist
+    const [wxntInfo, agiInfo] = await Promise.all([
+      nbConnection.getAccountInfo(wxntATA),
+      nbConnection.getAccountInfo(agiATA),
+    ]);
+    if (!wxntInfo) {
+      tx.add(new TransactionInstruction({
+        programId: ASSOC_TOKEN,
+        keys: [
+          { pubkey: wk,        isSigner: true,  isWritable: true  },
+          { pubkey: wxntATA,   isSigner: false, isWritable: true  },
+          { pubkey: wk,        isSigner: false, isWritable: false },
+          { pubkey: WXNT_MINT, isSigner: false, isWritable: false },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          { pubkey: TOKEN_PROG, isSigner: false, isWritable: false },
+        ],
+        data: new Uint8Array(0),
+      }));
+    }
+    if (!agiInfo) {
+      tx.add(new TransactionInstruction({
+        programId: ASSOC_TOKEN,
+        keys: [
+          { pubkey: wk,       isSigner: true,  isWritable: true  },
+          { pubkey: agiATA,   isSigner: false, isWritable: true  },
+          { pubkey: wk,       isSigner: false, isWritable: false },
+          { pubkey: AGI_MINT, isSigner: false, isWritable: false },
+          { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+          { pubkey: TOKEN_PROG, isSigner: false, isWritable: false },
+        ],
+        data: new Uint8Array(0),
+      }));
+    }
+
+    // 1. Wrap XNT → WXNT
+    tx.add(nbSystemTransferIx(wk, wxntATA, lamports));
+    tx.add(new TransactionInstruction({
+      programId: TOKEN_PROG,
+      keys: [{ pubkey: wxntATA, isSigner: false, isWritable: true }],
+      data: new Uint8Array([17]), // SyncNative
+    }));
+
+    // 2. Swap WXNT → AGI via XDEX
+    const swapData = new Uint8Array(24);
+    [143,190,90,218,196,30,51,222].forEach((b,i) => swapData[i] = b); // swap discriminator
+    new DataView(swapData.buffer).setBigUint64(8,  BigInt(lamports), true);
+    new DataView(swapData.buffer).setBigUint64(16, BigInt(minOut),   true);
+    tx.add(new TransactionInstruction({
+      programId: XDEX_PROGRAM,
+      keys: [
+        { pubkey: wk,            isSigner: true,  isWritable: false },
+        { pubkey: authority,     isSigner: false, isWritable: false },
+        { pubkey: XDEX_AMM,      isSigner: false, isWritable: false },
+        { pubkey: XDEX_POOL,     isSigner: false, isWritable: true  },
+        { pubkey: wxntATA,       isSigner: false, isWritable: true  },
+        { pubkey: agiATA,        isSigner: false, isWritable: true  },
+        { pubkey: XDEX_XNT_VAULT,isSigner: false, isWritable: true  },
+        { pubkey: XDEX_AGI_VAULT,isSigner: false, isWritable: true  },
+        { pubkey: TOKEN_PROG,    isSigner: false, isWritable: false },
+        { pubkey: TOKEN_PROG,    isSigner: false, isWritable: false },
+        { pubkey: WXNT_MINT,     isSigner: false, isWritable: false },
+        { pubkey: AGI_MINT,      isSigner: false, isWritable: true  },
+        { pubkey: XDEX_OBS,      isSigner: false, isWritable: true  },
+      ],
+      data: swapData,
+    }));
+
+    // 3. Burn the received AGI
+    const burnData = new Uint8Array(9);
+    burnData[0] = 8; // Burn instruction
+    new DataView(burnData.buffer).setBigUint64(1, BigInt(minOut), true);
+    tx.add(new TransactionInstruction({
+      programId: TOKEN_PROG,
+      keys: [
+        { pubkey: agiATA,   isSigner: false, isWritable: true  },
+        { pubkey: AGI_MINT, isSigner: false, isWritable: true  },
+        { pubkey: wk,       isSigner: true,  isWritable: false },
+      ],
+      data: burnData,
+    }));
+
+    nbSetContStatus('Awaiting wallet approval...');
+    const sig = await nbSendWalletTx(tx, wk, { skipPreflight:true, maxRetries:3 });
+    nbSetContStatus(`Confirming ${sig.slice(0,8)}...`);
+
+    // ── Success ──────────────────────────────────────────────
+    nbContinueCount++;
+
+    // Show X1Bench link
+    const sigEl  = document.getElementById('cont-sig');
+    const x1bDiv = document.getElementById('cont-x1bench');
+    const x1bBtn = document.getElementById('btn-x1bench-cont');
+    if (sigEl)  sigEl.textContent = `TX: ${sig.slice(0,16)}...${sig.slice(-8)}`;
+    if (x1bDiv && x1bBtn) {
+      x1bBtn.href = `https://x1bench.vercel.app/#${encodeURIComponent(sig)}`;
+      x1bDiv.style.display = '';
+    }
+
+    nbAccrueRewards(expectedAgi, 0);
+    nbSetContStatus(`🔥 ${costXnt} XNT burned! Resuming Wave ${wave}...`);
+    nbShowToast(`🔥 ${costXnt} XNT burned — continuing!`);
+
+    // Restore game state from saved snapshot
+    setTimeout(() => {
+      nbHideContinueOverlay();
+      const saved = nbSavedContinueState;
+      resetRound(false); // don't wipe score
+      state.score  = saved ? saved.score : 0;
+      state.level  = wave;
+      state.lives  = 3;
+      state.phase  = 'playing';
+      nbSessionStarted = true; // session stays active
+      showMsg('CONTINUE!', '#ff6622');
+      _tryLock();
+    }, 1800); // brief pause so player sees the burn success
+
+  } catch(e) {
+    console.error("nbDoContinue:", e);
+    nbContinuePending = false;
+    const msg = e.message || '';
+    if (msg.includes('rejected') || msg.includes('User rejected') || msg.includes('cancelled')) {
+      nbSetContStatus('Continue cancelled — no XNT burned.');
+    } else {
+      nbSetContStatus('Continue failed: ' + msg.slice(0, 70));
+    }
+    contBtn.disabled    = false;
+    contBtn.textContent = `🔥 Continue Wave ${wave} (${costXnt} XNT)`;
+    restartBtn.disabled = false;
+  }
+}
+// ─────────────────────────────────────────────────────────────
+
+// ─── Main loop (delta-time + refresh-rate detection) ─────────────────────────
+initState();
+let lastTs = 0;
+const _rf = { n:0, sum:0, hz:60 }; // refresh-rate sampler
+
+function loop(ts) {
+  requestAnimationFrame(loop);
+  state.frameCount++;
+
+  const rawDt = ts - lastTs;
+  lastTs = ts;
+  if (rawDt <= 0 || rawDt > 250) return; // skip first frame or tab-hidden stall
+
+  // Detect display Hz from first 40 frames — runs once silently
+  if (_rf.n < 40) {
+    _rf.sum += rawDt; _rf.n++;
+    if (_rf.n === 40) {
+      const hz = 1000 / (_rf.sum / 40);
+      _rf.hz = hz>200?240 : hz>155?165 : hz>130?144 : hz>105?120 : hz>82?90 : hz>67?75 : 60;
+      console.info('[NEON BREAK] display detected at ' + _rf.hz + ' Hz');
+    }
+  }
+
+  // dt = elapsed normalised to 60fps units — keeps physics/timers consistent at ANY refresh rate
+  const dt = Math.min(rawDt / 16.667, 2.5);
+  state.animTime += dt; // Hz-independent animation clock: replaces frameCount in sin() calls
+
+  // Start screen (no game logic needed)
+  if (state.phase==='start') { drawStart(ts); updateHUD(); return; }
+
+  // Screen shake transform
+  ctx.save();
+  if (state.shake>0) {
+    ctx.translate((Math.random()-.5)*state.shake, (Math.random()-.5)*state.shake);
+    state.shake=Math.max(0,state.shake-1);
+  }
+
+  drawBg(ts);
+
+  // Danger edge glow — screen bleeds red when ball is screaming fast
+  if (state.danger>0) {
+    const pulse=state.danger*(0.55+0.45*Math.sin(state.animTime*0.18));
+    const eg=ctx.createLinearGradient(0,0,60,0);
+    eg.addColorStop(0,`rgba(255,20,0,${(pulse*0.35).toFixed(2)})`); eg.addColorStop(1,'transparent');
+    ctx.fillStyle=eg; ctx.fillRect(0,0,60,canvas.height);
+    const eg2=ctx.createLinearGradient(canvas.width,0,canvas.width-60,0);
+    eg2.addColorStop(0,`rgba(255,20,0,${(pulse*0.35).toFixed(2)})`); eg2.addColorStop(1,'transparent');
+    ctx.fillStyle=eg2; ctx.fillRect(canvas.width-60,0,60,canvas.height);
+  }
+
+  bricks.forEach(b=>b.draw());
+
+  // Particles drawn in batch — set globalAlpha once, reset after
+  for (const p of particles) p.draw();
+  ctx.globalAlpha=1;
+
+  powerups.forEach(pu=>pu.draw());
+  lasers.forEach(l=>l.draw());
+  drawShield();
+  drawPaddle();
+  balls.forEach(b=>b.draw());
+
+  // Impact rings — expanding circles; iterate backwards to splice dead rings in-place (no array alloc)
+  for (let i=state.impactRings.length-1; i>=0; i--) {
+    const ring=state.impactRings[i];
+    ring.r += 3.5 * dt; ring.life -= 0.07 * dt;
+    if (ring.life <= 0) { state.impactRings.splice(i,1); continue; }
+    ctx.globalAlpha = ring.life * 0.7;
+    ctx.strokeStyle = ring.col;
+    ctx.lineWidth = 2.5 * ring.life;
+    ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.r, 0, 6.283); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  drawHUD();
+
+  if (state.phase!=='playing' && document.pointerLockElement) {
+    try { document.exitPointerLock(); } catch {}
+  }
+  if (state.phase==='paused')   { drawPause();    ctx.restore(); return; }
+  if (state.phase==='gameover') { drawGameOver(); ctx.restore(); return; }
+  if (state.phase==='levelwin') { drawLevelWin(); ctx.restore(); return; }
+
+  // Hit freeze — hold last rendered frame for a few dt so each brick break feels physical
+  if (state.hitFreeze > 0) { state.hitFreeze = Math.max(0, state.hitFreeze - dt); ctx.restore(); return; }
+
+  // ── Logic (only when playing) ──
+  // Paddle
+  const prevPaddleX = paddle.x;
+  if (keys['ArrowLeft'] ||keys['a']||keys['A']) paddle.x=Math.max(0,paddle.x-8*dt);
+  if (keys['ArrowRight']||keys['d']||keys['D']) paddle.x=Math.min(canvas.width-paddle.width,paddle.x+8*dt);
+  paddle.x=Math.max(0,Math.min(canvas.width-paddle.width, mouseX-paddle.width/2));
+  paddle.vel = paddle.x - prevPaddleX; // pixels moved this frame — used for angle bias in collide()
+
+  if (paddle.expandTimer>0){ paddle.expandTimer-=dt; if(paddle.expandTimer<=0){paddle.expandTimer=0;paddle.width=140;} }
+  if (paddle.laserTimer >0){ paddle.laserTimer -=dt; if(paddle.laserTimer <=0){paddle.laserTimer=0;paddle.laserActive=false;} }
+  if (paddle.bounceAnim >0){ paddle.bounceAnim  =Math.max(0, paddle.bounceAnim - 0.13*dt); }
+  if (state.slowTimer>0){ state.slowTimer-=dt; if(state.slowTimer<=0){state.slowTimer=0;} }
+  if (state.laserCooldown>0) state.laserCooldown-=dt;
+  SFX.tickWall(dt);
+
+  // Auto speed-ramp — ball gets faster every 7 seconds, keeps pressure up
+  state.rampTimer+=dt;
+  if (state.rampTimer>=300 && state.slowTimer<=0) {
+    state.rampTimer=0;
+    balls.forEach(b=>{ const s=Math.hypot(b.vx,b.vy); b.normalizeSpeed(Math.min(s+0.6,18)); });
+    showMsg('SPEED UP!',C.yellow);
+  }
+
+  // Streak timer decay
+  if (state.streakTimer>0){ state.streakTimer-=dt; if(state.streakTimer<=0){state.streak=0;state.streakTimer=0;} }
+
+  // Danger mode — edges pulse red when ball is hot
+  const maxSpd = balls.reduce((m,b)=>Math.max(m,Math.hypot(b.vx,b.vy)),0);
+  state.danger = maxSpd > 12 ? Math.min(1,(maxSpd-12)/6) : 0;
+  if (state.comboTimer  >0){ state.comboTimer-=dt; if(state.comboTimer<=0){state.comboTimer=0;state.combo=0;} }
+
+  lasers.forEach(l=>l.update(dt));
+  lasers=lasers.filter(l=>l.alive);
+
+  balls.forEach(b=>b.update(dt));
+
+  // Handle lost balls
+  const lost=balls.filter(b=>!b.alive);
+  balls=balls.filter(b=>b.alive);
+  if (lost.length>0 && balls.length===0) {
+    if (state.shieldActive) {
+      state.shieldActive=false;
+      const spd=levelSpeed(state.level);
+      balls.push(new Ball(paddle.x+paddle.width/2, paddle.y-20, 0, -spd));
+      showMsg('SHIELD SAVED YOU',C.yellow);
+    } else {
+      SFX.ballLost();
+      state.lives--;
+      if (state.lives<=0) {
+        if (state.score>state.hiScore){ state.hiScore=state.score; localStorage.setItem('nb_hi',state.hiScore); }
+        state.phase='gameover'; SFX.gameOver();
+        document.exitPointerLock(); // release cursor — overlays need it
+        // Save state for potential continue, then offer continue if wallet + wave > 1
+        nbSavedContinueState = { wave: state.level, score: state.score };
+        if (state.level > 1) {
+          setTimeout(()=>nbShowContinueOverlay(state.level), 600);
+        }
+      } else {
+        const spd=levelSpeed(state.level);
+        balls.push(new Ball(paddle.x+paddle.width/2, paddle.y-20, 0, -spd));
+        state.combo=0; state.comboTimer=0;
+        showMsg(state.lives+' LIVES LEFT',C.red);
+      }
+    }
+  }
+
+  particles.forEach(p=>p.update(dt));
+  particles=particles.filter(p=>p.life>0);
+  powerups.forEach(pu=>pu.update(dt));
+  powerups=powerups.filter(pu=>pu.alive);
+
+  collide();
+
+  // Win check
+  if (bricks.every(b=>!b.alive||b.type==='steel') && state.phase==='playing') {
+    if (state.score>state.hiScore){ state.hiScore=state.score; localStorage.setItem('nb_hi',state.hiScore); }
+    state.phase='levelwin'; powerups=[]; lasers=[]; SFX.levelClear();
+    document.exitPointerLock(); // release cursor for claim overlay
+    // Show on-chain claim overlay (handles no-wallet gracefully)
+    setTimeout(()=>nbShowClaimOverlay(state.level), 400);
+  }
+
+  ctx.restore();
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
