@@ -19,7 +19,7 @@ test('MoltLab hero uses the corrected banner in a half-height vertical scroller'
   assert.match(html, /@media\(max-width:768px\)\{[^}]*\.moltlab-hero[^}]*height:clamp\(55px,12\.5vw,105px\)/s);
   assert.match(html, /\.moltlab-hero::before\{content:none\}/);
   assert.ok(banner.length > 5_000_000, 'corrected banner should retain the full high-resolution source');
-  assert.equal(createHash('sha256').update(banner).digest('hex'), 'a656c849baf0b44eff370d8faaaa844d9c0aa4ad325289c5a843818a4d5a3389');
+  assert.equal(createHash('sha256').update(banner).digest('hex'), 'e00eb6981ad665516ea12742d5a55df4d11ea7918e83c05b6bfdf1d2559475f3');
 });
 
 test('MoltLab footer links to X1 BEES and the AGI Telegram', () => {
