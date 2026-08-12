@@ -57,17 +57,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .app{position:relative;z-index:1}
 
 /* ═══ CINEMATIC HERO BANNER ═══ */
-.moltlab-hero{position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(230px,25vw,460px);
-  padding:0;text-align:center;background:#030711}
-.moltlab-hero::before{content:'';position:absolute;z-index:-2;inset:-36px;
-  background:url('/img/moltlab-world-banner.png') center/cover no-repeat;
-  filter:blur(28px) saturate(1.12);opacity:.48;transform:scale(1.08)}
-.moltlab-hero::after{content:'';position:absolute;z-index:2;inset:0;pointer-events:none;
+.moltlab-hero{position:relative;isolation:isolate;overflow-x:hidden;overflow-y:auto;width:100%;height:clamp(115px,12.5vw,230px);
+  padding:0;text-align:center;background:#030711;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(0,212,255,.38) rgba(3,7,17,.35);-webkit-overflow-scrolling:touch}
+.moltlab-hero::-webkit-scrollbar{width:7px}
+.moltlab-hero::-webkit-scrollbar-track{background:rgba(3,7,17,.35)}
+.moltlab-hero::-webkit-scrollbar-thumb{background:rgba(0,212,255,.38);border-radius:8px}
+.moltlab-hero::before{content:none}
+.moltlab-hero::after{content:'';position:absolute;z-index:2;inset:0;height:100%;pointer-events:none;
   background:
-    linear-gradient(90deg,rgba(3,7,17,.28),transparent 18%,transparent 82%,rgba(3,7,17,.28)),
-    linear-gradient(180deg,rgba(3,7,17,.04) 0%,transparent 68%,rgba(8,12,24,.72) 100%)}
-.moltlab-hero__image{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;
-  object-fit:cover;object-position:center;filter:saturate(1.04) contrast(1.03)}
+    linear-gradient(90deg,rgba(3,7,17,.18),transparent 18%,transparent 82%,rgba(3,7,17,.18)),
+    linear-gradient(180deg,rgba(3,7,17,.02) 0%,transparent 75%,rgba(8,12,24,.42) 100%)}
+.moltlab-hero__image{position:relative;z-index:1;width:100%;height:auto;display:block;
+  object-fit:contain;object-position:center;filter:saturate(1.04) contrast(1.03)}
 .moltlab-hero__sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
   clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
@@ -799,8 +800,8 @@ button,a,.btl-card,.act-btn{touch-action:manipulation}
 }
 
 @media(max-width:768px){
-  /* Preserve the complete 4:1 supplied banner on phones without cropping either Moltling. */
-  .moltlab-hero{height:clamp(110px,25vw,210px)}
+  /* Half-height touch-scroll viewport; the full 4:1 artwork remains accessible. */
+  .moltlab-hero{height:clamp(55px,12.5vw,105px)}
   .moltlab-hero__image{object-fit:contain;object-position:center}
   .moltlab-hero::after{background:
     linear-gradient(90deg,rgba(3,7,17,.18),transparent 14%,transparent 86%,rgba(3,7,17,.18)),
@@ -853,8 +854,8 @@ button,a,.btl-card,.act-btn{touch-action:manipulation}
 
 /* Body class-based mobile rules (set by JS platform detection) */
 .is-mobile .waddr{max-width:100px;font-size:.66rem}
-.is-mobile .moltlab-hero{height:clamp(210px,54vw,280px)}
-.is-mobile .moltlab-hero__image{object-position:center 55%}
+.is-mobile .moltlab-hero{height:clamp(55px,12.5vw,105px)}
+.is-mobile .moltlab-hero__image{object-position:center}
 .is-mobile .wbar{padding:7px 10px}
 .is-mobile #agiBurnChip{display:none!important} /* AGI chip in compact wallet bar */
 .is-mobile #agiMobileSummary{display:flex!important} /* show compact burn row below wbar instead */
@@ -862,7 +863,7 @@ button,a,.btl-card,.act-btn{touch-action:manipulation}
 .is-touch .tab-btn{touch-action:manipulation}
 
 @media(max-width:480px){
-  .moltlab-hero{height:clamp(178px,49vw,220px)}
+  .moltlab-hero{height:clamp(49px,12.5vw,55px)}
   .moltlab-hero__image{object-fit:contain;object-position:center}
 }
 .is-touch .ff-act-btn{touch-action:manipulation;-webkit-tap-highlight-color:rgba(164,125,255,.2)}
@@ -1346,8 +1347,8 @@ input:focus,select:focus,textarea:focus{
   <button onclick="document.getElementById('walletInstallBanner').style.display='none'" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 4px;margin-left:4px">✕</button>
 </div>
 
-<header class="moltlab-hero" aria-label="MoltLab">
-  <img class="moltlab-hero__image" src="/img/moltlab-world-banner.png" alt="MoltLab world — red and blue Moltlings beneath the glowing MoltLab title" width="4600" height="1150" decoding="async" fetchpriority="high">
+<header class="moltlab-hero" aria-label="Scrollable MoltLab banner" tabindex="0" title="Scroll vertically to explore the full banner">
+  <img class="moltlab-hero__image" src="/img/moltlab-world-banner.png" alt="MoltLab world — red and blue Moltlings beneath the fully visible glowing MoltLab title" width="4600" height="1150" decoding="async" fetchpriority="high">
   <span class="moltlab-hero__sr">MoltLab</span>
 </header>
 
