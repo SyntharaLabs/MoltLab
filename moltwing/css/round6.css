@@ -1,0 +1,27 @@
+#start{isolation:isolate;overflow:hidden;justify-content:center;padding:15% 7% 5%;background:#060414}
+#start:before{z-index:4}
+.title-lab-art{position:absolute;z-index:0;inset:5% 4% 9%;background:center 48%/cover no-repeat url("../assets/background/containment.png");opacity:.78;filter:saturate(1.08) brightness(.86);-webkit-mask-image:radial-gradient(ellipse 80% 82% at 50% 48%,#000 48%,#000d 66%,transparent 100%);mask-image:radial-gradient(ellipse 80% 82% at 50% 48%,#000 48%,#000d 66%,transparent 100%);pointer-events:none}
+.title-lab-art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#06041400 28%,#06041442 53%,#060414d6 89%)}
+.title-lockup,.launch-actions,#asset-error{position:relative;z-index:2}
+#start h1{font-size:clamp(52px,8.7vw,116px);margin:.06em 0}
+#start h2{margin:.55em 0 .72em;letter-spacing:.3em}
+.launch-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
+#launch,#restart{padding:14px 28px;margin:12px;color:#07111c;background:#70f7ee;font-weight:900;letter-spacing:.12em;box-shadow:5px 5px 0 #fe3f73}
+button:disabled{cursor:default;filter:grayscale(.6);opacity:.55}
+#topbuttons button{min-width:38px;width:auto;height:34px;padding:0 8px;font-size:10px}
+#motion[aria-pressed="true"]{border-color:#ffcf5b;color:#ffcf5b}
+#topbuttons{top:1.4%;right:1.1%;align-items:center;gap:4px;padding:4px 5px;background:#070716e8;border:1px solid #66f7e866;border-right:3px solid #ff476f;clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
+#audio-status{max-width:96px;color:#8cfff3;font-size:9px;line-height:1.2;letter-spacing:.05em;text-align:right;font-weight:800}
+#topbuttons button{min-width:34px;width:auto;height:31px;padding:0 6px;border-color:#66f7e899;background:#111229f2;box-shadow:none;font-size:10px;font-weight:850}
+@media(max-width:700px),(max-height:560px){
+  #start{padding:18% 5% 4%}
+  .title-lab-art{inset:4% 2% 8%;opacity:.82}
+  #start h1{font-size:clamp(46px,12vw,82px)}
+  #start h2{font-size:clamp(10px,2.8vw,17px);letter-spacing:.24em}
+}
+@media(max-height:430px){
+  #start{padding:15% 4% 2%}
+  #start h1{font-size:clamp(42px,11vw,66px)}
+  #start h2{margin:.32em 0 .45em}
+  #launch{margin:6px;padding:10px 22px}
+}

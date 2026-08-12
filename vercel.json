@@ -1,0 +1,94 @@
+{
+  "functions": {
+    "api/**/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/runner/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/contra/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/moltman/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/moltbrick/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/moltwing/index.html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    },
+    {
+      "source": "/runner/game.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Expires", "value": "0" }
+      ]
+    }
+  ],
+  "routes": [
+    { "src": "/.well-known/(.*)", "dest": "/.well-known/$1" },
+    { "src": "/agents.json", "dest": "/agents.json" },
+    { "src": "/api/leaderboard", "dest": "/api/leaderboard/index.js" },
+    { "src": "/api/(.*)", "dest": "/api/$1" },
+    { "src": "/img/(.*)", "dest": "/img/$1" },
+    { "src": "/original-runner/?", "dest": "/original-runner/index.html" },
+    { "src": "/original-runner/(.*)", "dest": "/original-runner/$1" },
+    { "src": "/runner/(.*)", "dest": "/runner/$1" },
+    { "src": "/runner", "dest": "/runner/index.html" },
+    { "src": "/contra/(.*)", "dest": "/contra/$1" },
+    { "src": "/contra", "dest": "/contra/index.html" },
+    { "src": "/moltman/(.*)", "dest": "/moltman/$1" },
+    { "src": "/moltman", "dest": "/moltman/index.html" },
+    { "src": "/moltwing/?", "dest": "/moltwing/index.html" },
+    { "src": "/moltwing/(.*)", "dest": "/moltwing/$1" },
+    { "src": "/moltbrick/(.*)", "dest": "/moltbrick/$1" },
+    { "src": "/moltbrick", "dest": "/moltbrick/index.html" },
+    { "src": "/(.*\\.(png|jpg|jpeg|gif|svg|ico|webp|woff2?|ttf|css|js|json|mp3|wav|ogg))$", "dest": "/$1" },
+    { "src": "/(.*)",     "dest": "/index.html" }
+  ]
+}

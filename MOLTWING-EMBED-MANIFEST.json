@@ -1,0 +1,1142 @@
+{
+  "schema": "moltlab-moltwing-embed-manifest-v1",
+  "source": {
+    "repository": "/Users/numbers/MoltWing-Continue-Blockhash-v18",
+    "commit": "49054bc7f63e0f9b9c4f2f56166d74088b525ae5",
+    "branch": "fix/continue-blockhash-v18"
+  },
+  "staticTree": {
+    "domain": "moltwing-frontend-tree-v1\\0",
+    "files": 225,
+    "bytes": 94512343,
+    "sha256": "4a82ae6bcf2d8ed07ee4a77afe3857bdc2c90d47717ab0d207418d422ddade52"
+  },
+  "mount": "/moltwing/",
+  "files": [
+    {
+      "path": "assets/audio/THIRD-PARTY-AUDIO.md",
+      "bytes": 1281,
+      "sha256": "09fed50990612d67778f4492f47f26860ea03a3feca3d97fe8de1866ce9bedae"
+    },
+    {
+      "path": "assets/audio/announcer/all-cores.wav",
+      "bytes": 172016,
+      "sha256": "c2ec0e6a227028734e5dd8276f8ee0af0e1b18b26992e94d9dc44704ac61df26"
+    },
+    {
+      "path": "assets/audio/announcer/boss-briar-surgeon.wav",
+      "bytes": 303242,
+      "sha256": "550a03bf0ffda87023a2ff1e688cafefa23c2c10412a1260747d151eb413f477"
+    },
+    {
+      "path": "assets/audio/announcer/boss-exit-warden.wav",
+      "bytes": 287934,
+      "sha256": "a43427bb9d2ec15b490fc10ccf37412c3da685dfd99ebe1cd9f669b6ba3a4a5e"
+    },
+    {
+      "path": "assets/audio/announcer/boss-fold-harvester.wav",
+      "bytes": 303294,
+      "sha256": "a785c1590aa618d5adbd8774ecc66658319d4c3f5f9d37867544ca17c3812ad3"
+    },
+    {
+      "path": "assets/audio/announcer/boss-forge-regent.wav",
+      "bytes": 289982,
+      "sha256": "28fdd399ec137a5dee799eab7b503bb8ea060981d31b410ee4d63ccede055f2e"
+    },
+    {
+      "path": "assets/audio/announcer/boss-kiln-matriarch.wav",
+      "bytes": 306062,
+      "sha256": "6686583edb3ce4e42a89b63099f31e872c118f62f6922ac239cbdefef53f2ef5"
+    },
+    {
+      "path": "assets/audio/announcer/boss-relay-jaw.wav",
+      "bytes": 273606,
+      "sha256": "212447b24d4f472ecb7d953e3a25de8e1c1b7d12af00c68ef957c15c9b47e3ae"
+    },
+    {
+      "path": "assets/audio/announcer/boss-volt-cantor.wav",
+      "bytes": 296186,
+      "sha256": "99860a15a489d258a2c9aa7121dc991298d1caff96e5d2b444bbf164d7642623"
+    },
+    {
+      "path": "assets/audio/announcer/critical-warning.wav",
+      "bytes": 249018,
+      "sha256": "5c092ee620c28474d908a6f5eebc57298e4125702174a122bde502e1d1c81ab9"
+    },
+    {
+      "path": "assets/audio/announcer/incinerated.wav",
+      "bytes": 88334,
+      "sha256": "55cea2bca579b8e7195ccaf3ac5eb6024ce2e8549eff4af9e284196a6a8d8686"
+    },
+    {
+      "path": "assets/audio/announcer/ready.wav",
+      "bytes": 35658,
+      "sha256": "cbed977e3e143ce2915b0fa7c6ef05528a0abc60c774bee6eee854d9f235fac1"
+    },
+    {
+      "path": "assets/audio/big-explosion.wav",
+      "bytes": 72368,
+      "sha256": "5a6fdbe73ba38791d0333dd528d954672c963cc8883a3f8d31febb79264ef64b"
+    },
+    {
+      "path": "assets/audio/boss-music.wav",
+      "bytes": 4456464,
+      "sha256": "d96fdb5c18f8dc95944893cf82c99a384e56ec3dd9d3f6fee22c0fbcf0fc132b"
+    },
+    {
+      "path": "assets/audio/combat/boost-ignition.wav",
+      "bytes": 30066,
+      "sha256": "11b0c4465ddb0ff540c38eca93e8f08391ea3c4f4a442c8b25f35c1f6d2b2abc"
+    },
+    {
+      "path": "assets/audio/combat/boost-sustain.wav",
+      "bytes": 211758,
+      "sha256": "80eaf869a53f5a72fe7891e325021b2596ccf9825e4f21fa1d69a0076976b202"
+    },
+    {
+      "path": "assets/audio/combat/dash-impact.wav",
+      "bytes": 28302,
+      "sha256": "e37675f00a9be5208d06b53b75e29dd6526cd2f13e40d553705a9c9d318ce7dc"
+    },
+    {
+      "path": "assets/audio/combat/explosion-electric.wav",
+      "bytes": 33560,
+      "sha256": "30592d34a10b080945ba4f8dffc7a053cf4c68343ac91465a32be784d2c9f75b"
+    },
+    {
+      "path": "assets/audio/combat/explosion-small.wav",
+      "bytes": 35358,
+      "sha256": "6df0c218dc7cd4c91a3cb221132d81620bd7cf8ad9466db32a5b64f3a54acc01"
+    },
+    {
+      "path": "assets/audio/combat/impact-armor.wav",
+      "bytes": 14816,
+      "sha256": "fab3673211faa6108e068c912b58c2b5d272585f6735ceb1287afe174dca5ce2"
+    },
+    {
+      "path": "assets/audio/combat/impact-electric.wav",
+      "bytes": 17718,
+      "sha256": "0ba55a27f8b8061d1a00bb9ddabf99cbe89b9da7ddc6a9776ab2179a8a313eeb"
+    },
+    {
+      "path": "assets/audio/combat/impact-light.wav",
+      "bytes": 10222,
+      "sha256": "4a2308faece44c2540f8e99f23f3d54b433a9a2f13b15b30da984ef71acedda0"
+    },
+    {
+      "path": "assets/audio/combat/pixel-death.wav",
+      "bytes": 109412,
+      "sha256": "2ecf262a892136d34a9b1befcb44e2d2da7e78ca240e1b96e0304e1e7a017ffe"
+    },
+    {
+      "path": "assets/audio/containment-music.wav",
+      "bytes": 4838444,
+      "sha256": "dfeb3fafdc44fcc7e5422c6ed9e117c968d37249ffa0f47211198fc06952a763"
+    },
+    {
+      "path": "assets/audio/explosion.wav",
+      "bytes": 33560,
+      "sha256": "61e881cb9d142ce1c9fb46d6e2d38c219bcd74c56ebd526d6b0d829ce1b2d15a"
+    },
+    {
+      "path": "assets/audio/fold-breach-music.wav",
+      "bytes": 4980748,
+      "sha256": "4e452c19c3a2cde7e954ce4d033e510e84e67b22d9be2d49ab11dd60e757b30b"
+    },
+    {
+      "path": "assets/audio/foundry-music.wav",
+      "bytes": 4704044,
+      "sha256": "37fa00d15f588ada6667cf1ab38cb9ec4233a1c08ee369111a0dc4e16f31d787"
+    },
+    {
+      "path": "assets/audio/impact.wav",
+      "bytes": 12392,
+      "sha256": "400e3a67bd7eb1da3c19bd2c7e629172c4ca89f755772186c3ddfcaccbfacbbd"
+    },
+    {
+      "path": "assets/audio/incineration.wav",
+      "bytes": 101474,
+      "sha256": "02475e4adc309992c2133951a0dc92091238d44ccde8eca024ff77224912003b"
+    },
+    {
+      "path": "assets/audio/launch.wav",
+      "bytes": 57374,
+      "sha256": "c35ef547ec5bccd1dc6f933c1c0c30fa1538af2325b2036227edfaa4fb37ad35"
+    },
+    {
+      "path": "assets/audio/manifest.json",
+      "bytes": 12909,
+      "sha256": "91a96f0e89004d8fde3bc0430dd16732b22bca519e15f1bc959df8967f9f5317"
+    },
+    {
+      "path": "assets/audio/missile.wav",
+      "bytes": 26504,
+      "sha256": "11c757b12dd0a807f5832036df2609daacece40b85354a2aa24d6e4bb59ca9fb"
+    },
+    {
+      "path": "assets/audio/phase-change.wav",
+      "bytes": 48554,
+      "sha256": "8f747f6a1065e106806ece55268f3cf6caf1016306c7dfff6a4bd91b192fc879"
+    },
+    {
+      "path": "assets/audio/pickup.wav",
+      "bytes": 28268,
+      "sha256": "38826d03b472ff6492a9591fbd00ac7c010b9915f608b0bd4270a5eb9cdae328"
+    },
+    {
+      "path": "assets/audio/player-damage.wav",
+      "bytes": 37122,
+      "sha256": "6b3b1285f981338624846d37c03f10afccb7f57df51064b8b8b708f826c7c665"
+    },
+    {
+      "path": "assets/audio/pulse-shot.wav",
+      "bytes": 17718,
+      "sha256": "8810e1544f2ebd06243a3cc0774d56f1cc28888457ba0738c12435dc538b8ef9"
+    },
+    {
+      "path": "assets/audio/repair.wav",
+      "bytes": 48554,
+      "sha256": "24308273fc0335c2dfd1d6bcfa39c5747e30a821e183d0e5a9236b38ca756f1c"
+    },
+    {
+      "path": "assets/audio/upgrade.wav",
+      "bytes": 63548,
+      "sha256": "ffe2e0fb4d5561187260f14cac8f3fc4b8cc18d5bcd43066cb04088e3b8bd76a"
+    },
+    {
+      "path": "assets/audio/user/USER-SUPPLIED-AUDIO.md",
+      "bytes": 1393,
+      "sha256": "48d9750bc472bae19b20a5fe351d5aeedfc2c24b4857eba224d61935d020d052"
+    },
+    {
+      "path": "assets/audio/user/final-showdown-wave-2.ogg",
+      "bytes": 5709107,
+      "sha256": "73c795913321e56b85aa7ff6cf603f2ca1551542559896412aa1458a551c0613"
+    },
+    {
+      "path": "assets/audio/user/game-over-fallen-in-battle.mp3",
+      "bytes": 398616,
+      "sha256": "264fcf53fc3cbff91fcb9b2f8e45748d12435c97b2838b3a88e072dbe0cf6c6e"
+    },
+    {
+      "path": "assets/audio/user/game-over-mission-over.mp3",
+      "bytes": 184403,
+      "sha256": "d2d6d33d36f8abbac7be6dd35bcef9ca3e3a6741f9838f3d7c415471843537fc"
+    },
+    {
+      "path": "assets/audio/user/if-its-a-fight-you-want.ogg",
+      "bytes": 4437105,
+      "sha256": "e0ac1971d764bd80502daef3e47d34989b947129599d6fd41d278066a649ff44"
+    },
+    {
+      "path": "assets/audio/user/its-bossin-time.ogg",
+      "bytes": 3406400,
+      "sha256": "2cedfa9a6883874807442c87ea38e3f77942694a573cf56508f034005c19cdaf"
+    },
+    {
+      "path": "assets/audio/user/ive-got-your-back-intro.ogg",
+      "bytes": 510318,
+      "sha256": "76277883a38468f93d92e651c11f384d79a4e4fad32540e12d8ff8ad0e7a5efd"
+    },
+    {
+      "path": "assets/audio/user/level-1-mecha-collection.mp3",
+      "bytes": 5560424,
+      "sha256": "4c67c718cf3783fb660018b7a25eb0ba8317d31ed7d032f6001b67d113f1e60f"
+    },
+    {
+      "path": "assets/audio/user/level-clear-victory-all-clear.mp3",
+      "bytes": 276366,
+      "sha256": "3d117711fc05097ee9cd181f93edfa4b165c1a69fcca26e65fecb71bf8e6195c"
+    },
+    {
+      "path": "assets/audio/user/title-theme.mp3",
+      "bytes": 1730849,
+      "sha256": "826b698bf871760e61c84b77255fc18928ae34e6e6ce1842b56a8a673de34c24"
+    },
+    {
+      "path": "assets/audio/victory.wav",
+      "bytes": 110294,
+      "sha256": "a14931d41a8a9c4243a428aab42af38cf45ad3db91943c8e054ddfde7391e4c0"
+    },
+    {
+      "path": "assets/audio/warning.wav",
+      "bytes": 63548,
+      "sha256": "bf681d8812bd0844740bed6ea0140d5b19ce7b58406bfd000e24195e00ef5e0d"
+    },
+    {
+      "path": "assets/audio/waves/wave-1.wav",
+      "bytes": 109758,
+      "sha256": "1eeb9e350fbd04ca7c29eb94989caee34e30f3397d27265c54dfa8069f53d7e7"
+    },
+    {
+      "path": "assets/audio/waves/wave-2.wav",
+      "bytes": 105662,
+      "sha256": "0ee32dc15046ff4e3035b1c37e1a62ef0e5dd0438e6aaa178155b626902b9b63"
+    },
+    {
+      "path": "assets/audio/waves/wave-3.wav",
+      "bytes": 111806,
+      "sha256": "e2078327edc02b69d410338c3693bce60f1b887ee12ef64cf204572af646a430"
+    },
+    {
+      "path": "assets/audio/waves/wave-4.wav",
+      "bytes": 122046,
+      "sha256": "c9ea76fadb619d01bcbde2d0bc170c99447eb5804f5422e586dd0caaa8927905"
+    },
+    {
+      "path": "assets/audio/waves/wave-5.wav",
+      "bytes": 89278,
+      "sha256": "26e880c96490a08ec4453ec536de80b5dcf895b91037b4cc77619afacba3cf7c"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-1.wav",
+      "bytes": 114760,
+      "sha256": "affa34c2e594b24d163fd16f2d9f822877c5507a8e9d3aa27b92d3f60e2b1ced"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-10.wav",
+      "bytes": 119536,
+      "sha256": "983d6e44ab11518a2c901953e2647cf1849f18a21e9cdd1e0e99ab2019b5ece6"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-11.wav",
+      "bytes": 127144,
+      "sha256": "711ed4bd9a9169577de84d2b38db1d9077441554f7f548781fef0f0642f3dd5c"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-12.wav",
+      "bytes": 124648,
+      "sha256": "d4da09b8f30d11a16d24c88a654ce8597768ba662ee1089c59aa9587d5488481"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-13.wav",
+      "bytes": 136156,
+      "sha256": "b5b9fb3184f2802ed18ad4520e9d091d896237565cec3046ca18a720c4253083"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-14.wav",
+      "bytes": 131872,
+      "sha256": "b6800e140d13f4c0922574ee1490dfb32a6eef01be167eb4fdefe09d804cb92c"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-15.wav",
+      "bytes": 137734,
+      "sha256": "ca8370776527a8b0b4a4c6a005fe797215ca2df82f5347cd84d1e432b5d19738"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-16.wav",
+      "bytes": 145358,
+      "sha256": "80647afa9ca34b4260b05e343f5adaad05a895e6f6e4fd645c7fdb799279eb0f"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-17.wav",
+      "bytes": 148588,
+      "sha256": "c377fff4f27aa71505b103d6a4e73472ee2046116f104257b634103a696db03a"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-18.wav",
+      "bytes": 130110,
+      "sha256": "9213f6756e6598745a4a1892029ad77811516578c074f3f60f5e382d1e632018"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-19.wav",
+      "bytes": 140828,
+      "sha256": "7cfbbbbf64aca608edcec698f3fab7bbac6cb9cbcb74f95c33013b1348b7e613"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-2.wav",
+      "bytes": 118726,
+      "sha256": "04db97d7daf82699301632773f6dd5de7d3ff7ae4b1a59dba0a62e1c5ceeb75a"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-20.wav",
+      "bytes": 130402,
+      "sha256": "fbe6c529e2ab5c4c94737e8e694ace021a424931c6f579525d43b3d42d4ce550"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-3.wav",
+      "bytes": 125108,
+      "sha256": "8dbfb1e61839bc0aed35d65ecb5157dd337ab10c9931580efebbd88068ea0861"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-4.wav",
+      "bytes": 118192,
+      "sha256": "0938218204644de67b4a49917eb0ff1dafd2e9f83b8b70aeb72d8b3121a34a9d"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-5.wav",
+      "bytes": 116986,
+      "sha256": "4805c6fd622b19f14955adbc6d18294f6391459b5d225f602b884e08a85ce4ef"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-6.wav",
+      "bytes": 125414,
+      "sha256": "2a5a79a6cc47bf613475877d62221aeee7a7e4118f00f0b27ec6adfc98ff90d7"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-7.wav",
+      "bytes": 124332,
+      "sha256": "67a9a74b971c1d4a298d7c050036d54667e0e45d6a82ac4d8be2c663313329b7"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-8.wav",
+      "bytes": 104952,
+      "sha256": "5f8a9d924345c37bf3fcf96b0f048be265c85fc9e4ae7672dfdebc9098b87762"
+    },
+    {
+      "path": "assets/audio/waves/wave-ready-9.wav",
+      "bytes": 121794,
+      "sha256": "9be54d699e3d4398195f184ff4d5e810b6823d53e32a32c226c6d1ff867d2933"
+    },
+    {
+      "path": "assets/background/breach-foreground.png",
+      "bytes": 818244,
+      "sha256": "300d1628d76a74e40329a727098042afad41059632a6fa38caf92349241b865e"
+    },
+    {
+      "path": "assets/background/breach-mid.png",
+      "bytes": 1145945,
+      "sha256": "9c2dc6263ec20ca114acbee080b9e40ae7ccdb910500d1e003f55de2d2a60300"
+    },
+    {
+      "path": "assets/background/breach.png",
+      "bytes": 2599000,
+      "sha256": "824470594d491864bc3638507efd69975173f9b3ebec550a1937db7c40d4be5f"
+    },
+    {
+      "path": "assets/background/containment-foreground.png",
+      "bytes": 601957,
+      "sha256": "904ce91ac13c7acc9a46a65ac79cb81a74a194afb4a1e76f51af0f3d9601dca2"
+    },
+    {
+      "path": "assets/background/containment-mid.png",
+      "bytes": 1014660,
+      "sha256": "80a9fabcabb0c6e0d4d96815817b4ec8c14d3e6d471c71fae354c24a530f110f"
+    },
+    {
+      "path": "assets/background/containment.png",
+      "bytes": 2176063,
+      "sha256": "d0a527d7b59d89b67086e03ad88f7d573309847307cf9ad51527f385c58dce7b"
+    },
+    {
+      "path": "assets/background/foundry-foreground.png",
+      "bytes": 753806,
+      "sha256": "1f5532f40cd0a9359c161bd12eda6fa63ee86017bce72863d7e43ffd28cc7baf"
+    },
+    {
+      "path": "assets/background/foundry-mid.png",
+      "bytes": 1091267,
+      "sha256": "bebfd96b317f1551369928d5d9968b115abdd19f10ef367f5719f1cfd517c448"
+    },
+    {
+      "path": "assets/background/foundry.png",
+      "bytes": 2429384,
+      "sha256": "b75d000b732fd53ef11ca7b1f8ed50997384c609d00cdc314fcf165ad82bd8ae"
+    },
+    {
+      "path": "assets/boss/boss-phase-1.png",
+      "bytes": 520077,
+      "sha256": "cf477942a26e18674e57fa3c94f2b74bcd8c88e59489572ca6f5e623ab216411"
+    },
+    {
+      "path": "assets/boss/boss-phase-2.png",
+      "bytes": 558614,
+      "sha256": "b54193ff1ff5c66b0a7c4c5f7b7b49f5e920cd69afcfed93d82b259056660c90"
+    },
+    {
+      "path": "assets/boss/boss-phase-3.png",
+      "bytes": 553790,
+      "sha256": "6ead660cc4e49c87c35e7a4b2c604b105fb23bf98d09cfc105049097c5165a45"
+    },
+    {
+      "path": "assets/corridor/breach-ceiling.png",
+      "bytes": 139818,
+      "sha256": "9e25a23601921ddb5ac602b112e028fb524fe3405cce7660497f03ae0e868107"
+    },
+    {
+      "path": "assets/corridor/breach-floor.png",
+      "bytes": 147489,
+      "sha256": "57be058c744037fae18b0b70287e899f2ce108623e595ac8ae5031e8a49a7260"
+    },
+    {
+      "path": "assets/corridor/containment-ceiling.png",
+      "bytes": 113800,
+      "sha256": "3e5772412a88cf0b7f86e9cab80161a4a858d4fa56a6ef91d10711c037b25147"
+    },
+    {
+      "path": "assets/corridor/containment-floor.png",
+      "bytes": 142454,
+      "sha256": "a71d69de03556c9401762a0aa6f3c5531feb4f7bb661c1b566d3ea6de12601ac"
+    },
+    {
+      "path": "assets/corridor/foundry-ceiling.png",
+      "bytes": 153560,
+      "sha256": "cd63f89cb6427c3e43dcbd7ad3ebb92e13e24f698a4af026464b824baad0e9be"
+    },
+    {
+      "path": "assets/corridor/foundry-floor.png",
+      "bytes": 146431,
+      "sha256": "5b56c41e0c5ea4cf802b697d36e18c6f4c1a48afc8ac51ee51f964f22917f990"
+    },
+    {
+      "path": "assets/enemies/dart/dart-0.png",
+      "bytes": 64246,
+      "sha256": "6ec08378aeab32bba18f943cc9394a9486e30ded3bb408832151865d99cec284"
+    },
+    {
+      "path": "assets/enemies/dart/dart-1.png",
+      "bytes": 68675,
+      "sha256": "c75c5f57700e084d89fcef1156111cdca67872697e6d2832559eda5fd4f00a87"
+    },
+    {
+      "path": "assets/enemies/elite/elite-0.png",
+      "bytes": 148309,
+      "sha256": "cf3a8f51c8ccfd1210800bd14ef8c768b96b93c8559c03307682a12bb31c4c7d"
+    },
+    {
+      "path": "assets/enemies/elite/elite-1.png",
+      "bytes": 142093,
+      "sha256": "d7c5607deec3b55b24ed579b5bbae0d6cab9ed775f239477e01b050310d8f35f"
+    },
+    {
+      "path": "assets/enemies/mine/mine-0.png",
+      "bytes": 65106,
+      "sha256": "336364553c956373fa9cc24df66bbff6bb21ad77cfa658ba68c727920d40943b"
+    },
+    {
+      "path": "assets/enemies/mine/mine-1.png",
+      "bytes": 61608,
+      "sha256": "bbd2be3dad7db337b3489d72cc091614c90aec41c6784b0b04a4f196771be351"
+    },
+    {
+      "path": "assets/enemies/orb/orb-0.png",
+      "bytes": 70878,
+      "sha256": "fd4419b8b28588c685f647ab2b11a9d0b90d37b189f9900d2d1b17027d7fe0f9"
+    },
+    {
+      "path": "assets/enemies/orb/orb-1.png",
+      "bytes": 72036,
+      "sha256": "e9f0a34a4f4454ae387c64e0d3b6f5fa05f9560b06e44bdf7990c0e8669d0a6d"
+    },
+    {
+      "path": "assets/enemies/skimmer/skimmer-0.png",
+      "bytes": 94848,
+      "sha256": "2d9ea1dd2808e5707075df0ba22ef1b78bf7a4956ea09e45dfb735a5da6e38e8"
+    },
+    {
+      "path": "assets/enemies/skimmer/skimmer-1.png",
+      "bytes": 100370,
+      "sha256": "69bfa9b23362af1f9938c52a18b81586fa648dfff7cc7a5dcd98bf822a9fc581"
+    },
+    {
+      "path": "assets/enemies/turret/turret-0.png",
+      "bytes": 77853,
+      "sha256": "258985ca85127410b9f11f627b7d3b764889eb23a038e4a9bd894e20c1d06b16"
+    },
+    {
+      "path": "assets/enemies/turret/turret-1.png",
+      "bytes": 78645,
+      "sha256": "261674342fc8ec76d836ac1a26ea700e72ba25a54e98db1cef8b2fde64e3dd38"
+    },
+    {
+      "path": "assets/hero/hero-0.png",
+      "bytes": 118305,
+      "sha256": "319f0bae64143bf896396d2a9fc2e6472059d46f78298ad763f472e360883d4f"
+    },
+    {
+      "path": "assets/hero/hero-1.png",
+      "bytes": 129027,
+      "sha256": "19ab901b6d584a0fa33b6458650de4695f4496e6efdd365748eb2c7e71791229"
+    },
+    {
+      "path": "assets/hero/hero-2.png",
+      "bytes": 125460,
+      "sha256": "99ac07a0f503d9c4cc96a79731166ae1b7368935ccf84b567ce126ebc8cb1017"
+    },
+    {
+      "path": "assets/hero/hero-3.png",
+      "bytes": 122017,
+      "sha256": "656ce126ff560b279ea745eccac50bce137ad37cea3b55e975862b10976d411a"
+    },
+    {
+      "path": "assets/landmarks/blast-door.png",
+      "bytes": 123337,
+      "sha256": "f8bdb5498120b8cc6ece862463938c0dc9abe19bb6d329364e4ce6b102e68c5c"
+    },
+    {
+      "path": "assets/landmarks/broken-pod.png",
+      "bytes": 129083,
+      "sha256": "64b21aebe842b47e568b243e6ad6a864338a275ad7be2addfd3f3deec71c01c2"
+    },
+    {
+      "path": "assets/landmarks/broken-rings.png",
+      "bytes": 124812,
+      "sha256": "4a1fba4bd795d14167d2623deddd93b08b863d2e0fff58ec0b326ee562421e36"
+    },
+    {
+      "path": "assets/landmarks/fold-exit.png",
+      "bytes": 155596,
+      "sha256": "a7897dad8acea45119d9e9d05eba67a311f19d0819f6ea3c6ab119a16a32a0f3"
+    },
+    {
+      "path": "assets/landmarks/robot-arm.png",
+      "bytes": 87597,
+      "sha256": "1d780ddf92c49789147a79849f9e31da9e812b86c353c329823015267b486f22"
+    },
+    {
+      "path": "assets/landmarks/rupture-fragments.png",
+      "bytes": 97568,
+      "sha256": "932a838dca4f5bb6034f3c4cb0b2bf93f5b401039232417360e4974ddcafa6f2"
+    },
+    {
+      "path": "assets/landmarks/security-gate.png",
+      "bytes": 84698,
+      "sha256": "ac9c3eb4c5a9aacb31496830e19e0b9e07ea2cdbe0d2b9bb4e5b676977dedf6d"
+    },
+    {
+      "path": "assets/landmarks/server-stack.png",
+      "bytes": 101667,
+      "sha256": "d8e3f9909b541242b8a9a7501c2d66273b0f8a70f4197c4df7871c81a623a22c"
+    },
+    {
+      "path": "assets/landmarks/tank-bank.png",
+      "bytes": 166584,
+      "sha256": "63c57cfee9ab6e59a389cc5b49a3fb1db383e0676d5c70f190d9dfa13bdb97bf"
+    },
+    {
+      "path": "assets/manifest.json",
+      "bytes": 7713,
+      "sha256": "169f3644492c4e9b17626a31a752ebab61d44b1e98d6f9c9dc0a833e8ec755a5"
+    },
+    {
+      "path": "assets/pickups/cache/cache-0.png",
+      "bytes": 92609,
+      "sha256": "669a94c173edfa6e58faae65a9e14b2048249246a05882eddd02b5f91fc709d9"
+    },
+    {
+      "path": "assets/pickups/cache/cache-1.png",
+      "bytes": 93890,
+      "sha256": "d11ed5a38c5f0521ac948a21aee299a8854ecc7f2ef029c9900b4829fa28d412"
+    },
+    {
+      "path": "assets/pickups/core/core-0.png",
+      "bytes": 245019,
+      "sha256": "4cd4b41d7a8f9e628be928cf848f73c241144db72bf4675cdfac13c208a006f9"
+    },
+    {
+      "path": "assets/pickups/core/core-1.png",
+      "bytes": 244974,
+      "sha256": "5ebad22ea4b557a27fee6d65de85d4931e0d96e56e551256fcf2b168a9ad8503"
+    },
+    {
+      "path": "assets/pickups/repair/repair-0.png",
+      "bytes": 81762,
+      "sha256": "9c026b3dffe2872b98b46f6e809315eaa657aa5be2f7d0261a4243abfd812c54"
+    },
+    {
+      "path": "assets/pickups/repair/repair-1.png",
+      "bytes": 110843,
+      "sha256": "adb552d5d41ad8d8c119e8c3c598fad2d24b950518d27eb48075cd1189478ada"
+    },
+    {
+      "path": "assets/pickups/signal/signal-0.png",
+      "bytes": 86064,
+      "sha256": "5ad85b355b283cb1a10a1132464b3fa5599a486a2f7999cbf01466f4bb1a528f"
+    },
+    {
+      "path": "assets/pickups/signal/signal-1.png",
+      "bytes": 97973,
+      "sha256": "b4b844aaa505e569359a37af99b4209d0524810af7f2cf7c5c77a1bef28806c4"
+    },
+    {
+      "path": "assets/ui/x1x-hud-logo.png",
+      "bytes": 50814,
+      "sha256": "5c378afc5e3ff7198a65ee5fac153ec750cb443f6df2585ee5b253c8df9991e4"
+    },
+    {
+      "path": "assets/waves/bosses/briar-surgeon/briar-surgeon-1.png",
+      "bytes": 396411,
+      "sha256": "bf27b99e7bb79e0fcd3fe3634329139a0ceaa04c35293b57c49e1031a5e4eded"
+    },
+    {
+      "path": "assets/waves/bosses/briar-surgeon/briar-surgeon-2.png",
+      "bytes": 423597,
+      "sha256": "64bcd636a2ddfd327223deab0997ea6f12437c78d3f759131b4fad2de07d6495"
+    },
+    {
+      "path": "assets/waves/bosses/briar-surgeon/briar-surgeon-3.png",
+      "bytes": 468641,
+      "sha256": "65517cd411e9cb8b968b655e11746f829b79fba3daad607b8c979446d067772a"
+    },
+    {
+      "path": "assets/waves/bosses/fold-harvester/fold-harvester-1.png",
+      "bytes": 304868,
+      "sha256": "93cdd763c82ae3cb1383ffbfd2e590fbfd92c3c2c175d4aba8e4f7dc220003a9"
+    },
+    {
+      "path": "assets/waves/bosses/fold-harvester/fold-harvester-2.png",
+      "bytes": 228241,
+      "sha256": "2e9fefe0ba9db69ccf57c4378bed0f1838a1685490c81df0e9f831bf55029661"
+    },
+    {
+      "path": "assets/waves/bosses/fold-harvester/fold-harvester-3.png",
+      "bytes": 188609,
+      "sha256": "ac214adc5576925ab7ed3593398a87814cbf1375fdd4dc20a5aed89d9453f9e0"
+    },
+    {
+      "path": "assets/waves/bosses/forge-regent/forge-regent-1.png",
+      "bytes": 450397,
+      "sha256": "eeca0792f6053742a17ce1a5a433600e90ffbbe446947a9a60a8259d56b37910"
+    },
+    {
+      "path": "assets/waves/bosses/forge-regent/forge-regent-2.png",
+      "bytes": 440031,
+      "sha256": "39c6f95ea84009ae49d29828af2af5a4176fc449da29c5a1beddb6b1f090bdda"
+    },
+    {
+      "path": "assets/waves/bosses/forge-regent/forge-regent-3.png",
+      "bytes": 475635,
+      "sha256": "0e1883d8b22c2aaa956edcac2567ac26cdc41a4dbe4518932d9615cc4551115e"
+    },
+    {
+      "path": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-1.png",
+      "bytes": 420915,
+      "sha256": "49644c7c72ac880eafef35cafc068b43678c8c6b05382c60ba4d8f7ee2866c5d"
+    },
+    {
+      "path": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-2.png",
+      "bytes": 438441,
+      "sha256": "7d01cc3c1ad75ab57bc0648af23d60b1b74442baac44c3d11b6b84bc75a96223"
+    },
+    {
+      "path": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-3.png",
+      "bytes": 353087,
+      "sha256": "4b5fb62cbcefaf03b4f010271184291aa7c6152e12f77eae54e9b8b1eecacd0b"
+    },
+    {
+      "path": "assets/waves/bosses/relay-jaw/relay-jaw-1.png",
+      "bytes": 299551,
+      "sha256": "0cde5c44c6fe07a4c1739aa3a6c1e576c78bc6d8f0c05d54a6737ea128d188f6"
+    },
+    {
+      "path": "assets/waves/bosses/relay-jaw/relay-jaw-2.png",
+      "bytes": 318719,
+      "sha256": "cbc8471e3420333417e8fa95875795c566ae1cc85e53ba0af08a155061c90837"
+    },
+    {
+      "path": "assets/waves/bosses/relay-jaw/relay-jaw-3.png",
+      "bytes": 277142,
+      "sha256": "f650c46197bf44b6ba173099a525ca02023a2e8452d00d8bf78e599feccaacc9"
+    },
+    {
+      "path": "assets/waves/bosses/volt-cantor/volt-cantor-1.png",
+      "bytes": 187607,
+      "sha256": "034457df32bf1673245445b94e8ba6115a9196e966b613759839867d0323be92"
+    },
+    {
+      "path": "assets/waves/bosses/volt-cantor/volt-cantor-2.png",
+      "bytes": 232712,
+      "sha256": "2b1e77e0cd5d402e9987ed7bf929b857478d493d3c75794b6c5fdc6d0aeb5853"
+    },
+    {
+      "path": "assets/waves/bosses/volt-cantor/volt-cantor-3.png",
+      "bytes": 194862,
+      "sha256": "3e5b77b6c97f7297f5e34c902b181e742de91f898bf993cc8130b32caeeda5c2"
+    },
+    {
+      "path": "assets/waves/enemies/arc-lancer/arc-lancer-0.png",
+      "bytes": 25612,
+      "sha256": "34cb162175373a3ddf2f997e2c2903617495abdf875738311941765dda745f53"
+    },
+    {
+      "path": "assets/waves/enemies/arc-lancer/arc-lancer-1.png",
+      "bytes": 26396,
+      "sha256": "66f259974355db8ae1f60418e12f0fc813cd403117302ee7e34e3f283888081f"
+    },
+    {
+      "path": "assets/waves/enemies/bulwark/bulwark-0.png",
+      "bytes": 141368,
+      "sha256": "0efabdbbe5dd15014b0b41f2bad5f4960064c0a015930e5bbf07bbbb5f05a19f"
+    },
+    {
+      "path": "assets/waves/enemies/bulwark/bulwark-1.png",
+      "bytes": 135880,
+      "sha256": "97408611ab6b72574df05bb9d61fa59b210b751258de8b5e7b5c78920979cb35"
+    },
+    {
+      "path": "assets/waves/enemies/coil-viper/coil-viper-0.png",
+      "bytes": 77425,
+      "sha256": "b5cdd38f6e296196374e4df892c281f268c679aa496173cf8d95e3400bd722c6"
+    },
+    {
+      "path": "assets/waves/enemies/coil-viper/coil-viper-1.png",
+      "bytes": 70497,
+      "sha256": "57e7232aee3a595ad61f982ae20d0d4b849ab93d7373dc07d98a2683ef20adeb"
+    },
+    {
+      "path": "assets/waves/enemies/fork-hunter/fork-hunter-0.png",
+      "bytes": 81025,
+      "sha256": "ba92fe3e1e8362473f55c10e765459aaf4a9dbc358cfd55219eacdddcfbc5718"
+    },
+    {
+      "path": "assets/waves/enemies/fork-hunter/fork-hunter-1.png",
+      "bytes": 81974,
+      "sha256": "810014dfa7677dd0b2c88790cc200aa0de648c1d4007cb50b06dfd96b6aee656"
+    },
+    {
+      "path": "assets/waves/enemies/interceptor/interceptor-0.png",
+      "bytes": 51201,
+      "sha256": "887a34b6931ac4c70957e59288c8653ae16b67b3e9562bc8a63e5a0e8ace5a19"
+    },
+    {
+      "path": "assets/waves/enemies/interceptor/interceptor-1.png",
+      "bytes": 54318,
+      "sha256": "02dd450cf05ef20d51fb0a56d5b5b56ac7b5e7b818e0d482b199a542e8b494b3"
+    },
+    {
+      "path": "assets/waves/enemies/null-sower/null-sower-0.png",
+      "bytes": 164834,
+      "sha256": "addf472f7ba426cae3feeedccea4be55af1309b0c96a732201acdeb592e21c5e"
+    },
+    {
+      "path": "assets/waves/enemies/null-sower/null-sower-1.png",
+      "bytes": 88132,
+      "sha256": "083b31c9c61f0b95beac20796ce0d7e888342dd76758f535d3e4f1cf02cb9e73"
+    },
+    {
+      "path": "assets/waves/enemies/orbit-razor/orbit-razor-0.png",
+      "bytes": 73450,
+      "sha256": "a4e0abf01bda5b6be74a13f60b847f9617e14fe34cc57d75073a2ad6d8f54193"
+    },
+    {
+      "path": "assets/waves/enemies/orbit-razor/orbit-razor-1.png",
+      "bytes": 75033,
+      "sha256": "52d87f17b14f6b9d749ea1b175df20d5b035ecb93f968027ddb89bd73e4d6c19"
+    },
+    {
+      "path": "assets/waves/enemies/phase-halo/phase-halo-0.png",
+      "bytes": 69163,
+      "sha256": "87ee0c2107f0f187d916b9a573dfbd4df913d7a0519cc29788165a320e77c6b4"
+    },
+    {
+      "path": "assets/waves/enemies/phase-halo/phase-halo-1.png",
+      "bytes": 68310,
+      "sha256": "e6bcb6aa0e9e9dba14bd1aa160dcc0b86b54c2de1e7732313c78e23c2cc86e91"
+    },
+    {
+      "path": "assets/waves/enemies/rift-manta/rift-manta-0.png",
+      "bytes": 52259,
+      "sha256": "4e1f08a24fa4c474b9b0ebd54f20329187bbf10ba99ce6f5a21282c61351dbd8"
+    },
+    {
+      "path": "assets/waves/enemies/rift-manta/rift-manta-1.png",
+      "bytes": 53032,
+      "sha256": "575475aba4f29b0f8071950533da867eae2be1c5a0a4833a57a948dfb199829d"
+    },
+    {
+      "path": "assets/waves/enemies/splitter/splitter-0.png",
+      "bytes": 67235,
+      "sha256": "9e1f95e9cff040668d51a9b550b5e5d8ee3fbcd1a5c56e615cc36c579d1df13f"
+    },
+    {
+      "path": "assets/waves/enemies/splitter/splitter-1.png",
+      "bytes": 68497,
+      "sha256": "dee7144de3b07e10975e20e6856eed581a940936b9d0cbd46fd882131cccc61a"
+    },
+    {
+      "path": "assets/waves/enemies/warden-anchor/warden-anchor-0.png",
+      "bytes": 107354,
+      "sha256": "07bd076cb27e629fe17d3520356b8112580f05bc96fdf8c81ba3347a8c899174"
+    },
+    {
+      "path": "assets/waves/enemies/warden-anchor/warden-anchor-1.png",
+      "bytes": 159053,
+      "sha256": "cdbdbcc67318917fdd519882439e3c74c3a0fbddf9b2e015ec8bd169960e97d1"
+    },
+    {
+      "path": "assets/waves/enemies/weaver/weaver-0.png",
+      "bytes": 75173,
+      "sha256": "253acf9b4334129bc52a2893f9855a397c1eba231792137e2ce3b6355bb40230"
+    },
+    {
+      "path": "assets/waves/enemies/weaver/weaver-1.png",
+      "bytes": 79332,
+      "sha256": "c780b39e24ae95959a7de2769deb1b0496539a9222fd1051efbf7669c702c0b2"
+    },
+    {
+      "path": "assets/waves/enemies/x1x-leech/x1x-leech-0.png",
+      "bytes": 112700,
+      "sha256": "07c789eccc3fc7644d57076d56ac45bb5c2fb3505ce0348703ac1ad23bb1d2e3"
+    },
+    {
+      "path": "assets/waves/enemies/x1x-leech/x1x-leech-1.png",
+      "bytes": 115619,
+      "sha256": "b200eece251f0de9557a07a220aaed53d523a51c95f0c076533b33dacc2ca96b"
+    },
+    {
+      "path": "assets/waves/manifest.json",
+      "bytes": 10043,
+      "sha256": "31b678ed0bedef9617ef5cd4f1325ef8149b7cce4a1124f685a0987bf40bc161"
+    },
+    {
+      "path": "assets/waves/pickups/chain-lock/chain-lock-0.png",
+      "bytes": 58612,
+      "sha256": "079fb8b886d35a38a0fa11858ebe47e93d15bbf34ae9506342631247c13c3407"
+    },
+    {
+      "path": "assets/waves/pickups/chain-lock/chain-lock-1.png",
+      "bytes": 58179,
+      "sha256": "335bb64f7aef215976303df6b9e8c3cf00ea2952c38d949bcacc652f6cfe04ec"
+    },
+    {
+      "path": "assets/waves/pickups/lance/lance-0.png",
+      "bytes": 64583,
+      "sha256": "57240c4bca0b70472458b9d1c2ed6ece13563374f0ceb85947169c7eb0a54e71"
+    },
+    {
+      "path": "assets/waves/pickups/lance/lance-1.png",
+      "bytes": 63609,
+      "sha256": "eca2b7153778b117414b21cba2224c38b7f2bf9470d310b6cf211245fb93b4a4"
+    },
+    {
+      "path": "assets/waves/pickups/overdrive/overdrive-0.png",
+      "bytes": 52281,
+      "sha256": "5088909b4cfdccfde94ad939ba1420c5f7d75a0ac167c1aa46cd9211f9242931"
+    },
+    {
+      "path": "assets/waves/pickups/overdrive/overdrive-1.png",
+      "bytes": 52006,
+      "sha256": "cdb3a76fdf51ccb1ba86022472b446705321e1d90ed1df89cb6ae9ebc6c8319e"
+    },
+    {
+      "path": "assets/waves/pickups/seeker/seeker-0.png",
+      "bytes": 98402,
+      "sha256": "79304e421d809005dd9275f1387e28b5dea698e35f5b0ddade1b2d0fd974260f"
+    },
+    {
+      "path": "assets/waves/pickups/seeker/seeker-1.png",
+      "bytes": 99130,
+      "sha256": "951e8588d15c880008d4c45761e85fc59dac08bad5b249650c6c59614cf9cc42"
+    },
+    {
+      "path": "assets/waves/pickups/shield-cell/shield-cell-0.png",
+      "bytes": 57160,
+      "sha256": "f465dbb4d8a099d1429b9daec4636536abb95d733b47791538e0005743625d83"
+    },
+    {
+      "path": "assets/waves/pickups/shield-cell/shield-cell-1.png",
+      "bytes": 56245,
+      "sha256": "3c5014b280c700255e8b6c3a6484c01cd9fa0a8ffb646d51bbfc4c234e0812db"
+    },
+    {
+      "path": "assets/waves/pickups/trident/trident-0.png",
+      "bytes": 115034,
+      "sha256": "8968bbf99c7996845dfb3ce8232319ad23356d265df31f8b179573980664c0fc"
+    },
+    {
+      "path": "assets/waves/pickups/trident/trident-1.png",
+      "bytes": 115549,
+      "sha256": "4842acc5c9f87cf571193f71687350b1225a80e6196068cd1c18cd9af9361a3c"
+    },
+    {
+      "path": "assets/waves/themes/data-forge.png",
+      "bytes": 2513239,
+      "sha256": "a0afeac3be234e7c502c6f2a7248a7168e1616200ce0fd1fec2af177c2c64184"
+    },
+    {
+      "path": "assets/waves/themes/ember-foundry.png",
+      "bytes": 2784535,
+      "sha256": "cf91cd9b63c3b4ddc91bdbb6607aed1d4bb3e2d2f0f41ba7cab934046295758d"
+    },
+    {
+      "path": "assets/waves/themes/frozen-relay.png",
+      "bytes": 3165563,
+      "sha256": "da21dddf16997a0fbd0f568055f8a21cd15b455d0e43715af2fcec178d546f52"
+    },
+    {
+      "path": "assets/waves/themes/ion-citadel.png",
+      "bytes": 2834736,
+      "sha256": "2aeba3d81336a3f26666c6ba8857aa5663de7b01289fc0690716a2167da51180"
+    },
+    {
+      "path": "assets/waves/themes/overgrown-array.png",
+      "bytes": 3336297,
+      "sha256": "bf98b053b0b53e7181c6bc4b011a42af17bd7c15ce8f15ab731b279b89642ac0"
+    },
+    {
+      "path": "assets/waves/themes/void-archive.png",
+      "bytes": 2830539,
+      "sha256": "07a126f616515faa0638cfae7c052f36b0cb8361fb46632a0a5701e5ed5cc30b"
+    },
+    {
+      "path": "css/boost.css",
+      "bytes": 247,
+      "sha256": "e853da39fcd73f504bbf71c89bbe7aeacbb614752c98d225f33e597f7d63de90"
+    },
+    {
+      "path": "css/controls.css",
+      "bytes": 10195,
+      "sha256": "65a35e902f100555de056a2dc6ea86ca5886970c2fe0b2a682bfe59c17cee321"
+    },
+    {
+      "path": "css/mouse-reticle.css",
+      "bytes": 860,
+      "sha256": "0ec54d55ca71d82560f1e7294ea0cfdd43259da3c541d4119487b99400c4e147"
+    },
+    {
+      "path": "css/round12.css",
+      "bytes": 491,
+      "sha256": "aac6463bf2a9ce01a2e03e727b362926e1bb9ed393e56ad9580cf88181b0d823"
+    },
+    {
+      "path": "css/round6.css",
+      "bytes": 2206,
+      "sha256": "80c23f39c352b434fe4bd5b3bc8596c121b6e63eb403e43fef11ad81816d7d3f"
+    },
+    {
+      "path": "css/style.css",
+      "bytes": 3887,
+      "sha256": "be2a9dc69b588b92b906633e4ee82d9055d85a00cdb12b1ccaf44c5e49333abb"
+    },
+    {
+      "path": "css/wallet.css",
+      "bytes": 10061,
+      "sha256": "f39d7d91708ddbac2bbbb04925b7ac88780e980c00a03fdfffdeebe18f55b1bf"
+    },
+    {
+      "path": "index.html",
+      "bytes": 8578,
+      "sha256": "789bf51137f402670ad1c9cc6620360531b470815e6831e3dacda6c0cac3ef9e"
+    },
+    {
+      "path": "js/aim.js",
+      "bytes": 2220,
+      "sha256": "25ad8cf10cbbac0206bee973d5224c8d27270c14f2152f6a2a844cd86a763352"
+    },
+    {
+      "path": "js/assets.js",
+      "bytes": 6079,
+      "sha256": "db9aa5f2d9b62a217892504791be2a2065fdf478a873edbffabf3e4926de3506"
+    },
+    {
+      "path": "js/audio.js",
+      "bytes": 17709,
+      "sha256": "60a35c42c1343cd024c73406669ea720368e0155cd63547daebfa6d934e26c9e"
+    },
+    {
+      "path": "js/checkpoint.js",
+      "bytes": 954,
+      "sha256": "ebfbb87c7129d20b6d2ee1b0a5625659fe05606fc39eef3b1eb7e04eb304f041"
+    },
+    {
+      "path": "js/continue.js",
+      "bytes": 20958,
+      "sha256": "2102ceb5565b265d19c0bcb2150f8c5b67da2d455914818e7e521517899892c2"
+    },
+    {
+      "path": "js/dash.js",
+      "bytes": 5918,
+      "sha256": "82c1cd5d8ed6068938c36642f93f098ad9aa0da8dd2d7eb63740a057dad8b5b2"
+    },
+    {
+      "path": "js/formations.js",
+      "bytes": 18806,
+      "sha256": "fb20c7a015618769770c4c18be0aafd2634417469ef4265950104a6dd9665d26"
+    },
+    {
+      "path": "js/frame-pacing.js",
+      "bytes": 2453,
+      "sha256": "98dfc28ac2098da052b1f438ae653c2073e8e5cec363bb6958114d0d2ad47aa0"
+    },
+    {
+      "path": "js/fullscreen.js",
+      "bytes": 1787,
+      "sha256": "28f4ce1cf3a045b4f8b1854b72ef1c52569182183f2872ecc81130aabf7412de"
+    },
+    {
+      "path": "js/gamepad.js",
+      "bytes": 4636,
+      "sha256": "c7ddac924c6d47c9361e9ea676526044e079b15e6e40e673ecc348242acf3772"
+    },
+    {
+      "path": "js/handheld-layout.js",
+      "bytes": 1688,
+      "sha256": "9531d1c02edc384c96a50f119a5bd577fe4083a2564c72979b0323d87988d1de"
+    },
+    {
+      "path": "js/leaderboard.js",
+      "bytes": 4472,
+      "sha256": "50d0c82d59fc22b951cd16f7cb1aa687fd57617669c1639d94cbaf1fe9d58a4e"
+    },
+    {
+      "path": "js/logic.js",
+      "bytes": 69633,
+      "sha256": "c0b1f3b7be842a70c592f16e43ea8343e74efca11120d7e83f17f878810e97f2"
+    },
+    {
+      "path": "js/main.js",
+      "bytes": 129360,
+      "sha256": "0f4b8fb46d75b18355b580875f9a0d2e1a23a4497deaeb44657e3644a5390994"
+    },
+    {
+      "path": "js/mobile-launch-readiness.js",
+      "bytes": 25770,
+      "sha256": "f6f7c720591f612f88016efaf1db0426ee361a209ebe4c5d6f7a230bd24cc6fc"
+    },
+    {
+      "path": "js/orientation.js",
+      "bytes": 2547,
+      "sha256": "830650642b1849f7857d55811f63bfb379f6eea4b6accf8babc9abb33dee3247"
+    },
+    {
+      "path": "js/portrait-camera.js",
+      "bytes": 6139,
+      "sha256": "726038448116ec118a0cae951c83ca5adcbecf47fa654b2e188c08367ce6cddd"
+    },
+    {
+      "path": "js/render.js",
+      "bytes": 38955,
+      "sha256": "dfb9af8473a74e3d32135aa768ac64e60e78915816b378e6d0fb050acc17c048"
+    },
+    {
+      "path": "js/reward-bootstrap.js",
+      "bytes": 2039,
+      "sha256": "e05b46f72e3cf1ff684b1b17cc43ba000a437928c3e9d1d3940a24c7e12ed37f"
+    },
+    {
+      "path": "js/reward.js",
+      "bytes": 41222,
+      "sha256": "04cf9bd9da9b1623f0c97f5c6658034852c2dfb05af81a7046d50700b01b34eb"
+    },
+    {
+      "path": "js/touch-controls.js",
+      "bytes": 1065,
+      "sha256": "966f0b2f7ac14b7129442f7bb8cc9a97b9cf7d6f4c8217c7074aed15177994da"
+    },
+    {
+      "path": "js/wallet.js",
+      "bytes": 9506,
+      "sha256": "0a439857af94f1cb76c79dd914ffc9bb0a0ea953e5bdc1d47b53c4b9c5734ce4"
+    },
+    {
+      "path": "js/waves.js",
+      "bytes": 41152,
+      "sha256": "057101b91abb0a541908b1c9cd55b355a3bc4d179c8f4b16175a3129e3c3218e"
+    },
+    {
+      "path": "vendor/README.md",
+      "bytes": 647,
+      "sha256": "511f4e83930a0013bd55c77a239955fcc29b844676d2d10834d3e13ba1926334"
+    },
+    {
+      "path": "vendor/solana-web3-1.95.2.iife.min.js",
+      "bytes": 442642,
+      "sha256": "74667595af68bf2372fcd82fd2b655867f93c93678a9396261e03adbe832b803"
+    },
+    {
+      "path": "vendor/solana-web3-LICENSE",
+      "bytes": 1060,
+      "sha256": "c181f3e6911f515d2b5d18513f8e24fba252c36856978fa80b01249fa813453f"
+    }
+  ]
+}

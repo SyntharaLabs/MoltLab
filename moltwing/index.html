@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#07051b" />
+    <link rel="icon" href="data:," />
+    <title>MoltWing: Break the Fold</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/wallet.css" />
+    <link rel="stylesheet" href="css/mouse-reticle.css" />
+  </head>
+  <body>
+    <link rel="stylesheet" href="css/round6.css?v=wave-mission-v4" /><link
+      rel="stylesheet"
+      href="css/round12.css"
+    /><link rel="stylesheet" href="css/boost.css" /><link
+      rel="stylesheet"
+      href="css/controls.css?v=mobile-readable-hud-v5"
+    />
+    <div id="cabinet">
+      <section id="top-rail" aria-label="Game status and controls">
+        <div id="topbuttons">
+          <span class="top-readout">
+            <small>AUDIO SYSTEM</small>
+            <span id="audio-status" role="status" aria-live="polite"></span>
+          </span>
+          <button id="music-toggle" aria-pressed="false" aria-label="Music locked" title="Music locked">MUSIC</button>
+          <button id="motion" aria-pressed="false" aria-label="Reduced motion off" title="Toggle reduced motion">MOTION</button>
+          <button id="pause" aria-label="Pause" title="Pause">Ⅱ</button>
+
+          <button id="mute" aria-label="Audio locked" title="Audio locked">LOCK</button>
+        </div>
+        <section id="wallet-rail" aria-label="Wallet connection status">
+          <span class="wallet-dot" aria-hidden="true"></span>
+          <span class="wallet-summary">
+            <span id="wallet-dock-state">X1 WALLET</span>
+            <span id="wallet-reward-state">CONNECT TO PLAY</span>
+          </span>
+          <span id="wallet-session-alert" role="alert" hidden></span>
+          <button id="reward-enable" type="button" hidden>ENABLE LEVEL REWARDS</button>
+          <button id="wallet-open" type="button">CONNECT WALLET</button>
+        </section>
+      </section>
+      <button id="fullscreen" type="button" aria-pressed="false" aria-label="Enter fullscreen" title="Enter fullscreen" hidden>FULL SCREEN</button>
+      <main>
+        <canvas id="game" width="2276" height="1280" aria-label="MoltWing arcade game"></canvas>
+        <span id="mouse-reticle" aria-hidden="true"></span>
+        <canvas id="portrait-hud" width="780" height="168" aria-hidden="true"></canvas>
+        <section id="start" class="panel">
+          <div class="title-lab-art" aria-hidden="true"></div>
+          <div class="title-lockup">
+            <h1>MOLTWING</h1>
+            <h2>BREAK THE FOLD</h2>
+          </div>
+          <div class="launch-actions">
+            <button id="launch" disabled>LOADING LOCAL ART + AUDIO…</button>
+            <button id="reward-dismiss-pending" type="button" hidden>DISMISS UNRESOLVED LOCAL RECORD</button>
+          </div>
+          <div id="asset-error" role="alert"></div>
+        </section>
+        <div id="wallet-dialog" role="dialog" aria-modal="true" aria-labelledby="wallet-title" hidden>
+          <div class="wallet-chooser">
+            <h3 id="wallet-title">CONNECT TO MOLTWING</h3>
+            <p>Connect to play on X1 Mainnet. Reward claims and paid Continues each require their own explicit wallet approval.</p>
+            <div class="wallet-choices">
+              <button type="button" data-wallet-kind="x1">X1 WALLET</button>
+              <button type="button" data-wallet-kind="backpack">BACKPACK</button>
+            </div>
+            <p id="wallet-status" role="status" aria-live="polite">Choose a wallet to connect</p>
+            <p id="wallet-warning" role="alert" hidden></p>
+            <div id="wallet-missing" hidden>
+              <p>On mobile, open this URL inside X1 Wallet Browse or Backpack’s browser.</p>
+              <p>On desktop: <a href="https://chromewebstore.google.com/detail/x1-wallet/kcfmcpdmlchhbikbogddmgopmjbflnae" target="_blank" rel="noopener noreferrer">Install X1 Wallet</a> <a href="https://www.backpack.app/" target="_blank" rel="noopener noreferrer">Get Backpack</a></p>
+            </div>
+            <button class="wallet-skip" type="button" data-wallet-close>NOT NOW</button>
+          </div>
+        </div>
+        <section id="end" class="panel hidden">
+          <div id="skull" class="pixel-skull hidden" aria-label="Skull">
+            <i></i>
+          </div>
+          <div class="eyebrow" id="end-kicker">MISSION COMPLETE</div>
+          <h1 id="end-title">FOLD ESCAPED</h1>
+          <p id="end-copy"></p>
+          <div class="result-score">
+            <b id="end-score">SCORE 0</b
+            ><span id="new-best" class="hidden">NEW BEST</span>
+          </div>
+          <div id="end-best">BEST 0</div>
+          <div id="end-stats"></div>
+          <section id="global-leaderboard" aria-label="Global high score leaderboard">
+            <strong>GLOBAL LEADERBOARD</strong>
+            <span id="leaderboard-status" role="status" aria-live="polite">LOADING GLOBAL SCORES…</span>
+            <ol id="leaderboard-list"></ol>
+          </section>
+          <section id="level-reward" aria-label="X1X level reward" hidden>
+            <strong id="reward-preview">LEVEL REWARD</strong>
+            <span id="reward-result" role="status" aria-live="polite">Complete the wave to prepare the normal AGI burn and X1X mint.</span>
+            <button id="reward-claim" type="button" disabled>CLAIM REWARD</button>
+            <a id="reward-bench" href="#" target="_blank" rel="noopener noreferrer" hidden>VIEW ON X1 BENCH</a>
+          </section>
+          <section id="continue-purchase" aria-label="Paid level continue" hidden>
+            <strong>PAID CONTINUE</strong>
+            <span class="continue-cost">0.05 XNT → AGI → BURNED</span>
+            <span id="continue-status" role="status" aria-live="polite">Wallet approval required</span>
+            <a id="continue-bench" href="#" target="_blank" rel="noopener noreferrer" hidden>VIEW ON X1 BENCH</a>
+          </section>
+          <div class="end-actions">
+            <button id="next-level" class="hidden">NEXT LEVEL</button
+            ><button id="restart">RESTART RUN</button>
+          </div>
+        </section>
+        <div id="touch">
+          <div id="stick"><i></i></div>
+          <div class="touch-actions">
+            <button id="touchBoost">BOOST</button
+            ><button id="touchMissile">M</button
+            ><button id="touchFire">FIRE</button>
+          </div>
+        </div>
+      </main>
+      <section id="controls-rail" aria-label="Game controls">
+        <div class="control">
+          <strong>MOVE</strong><span><kbd>L STICK</kbd><i>/</i><kbd>D-PAD</kbd></span>
+          <small>WASD · ARROWS</small>
+        </div>
+        <div class="control">
+          <strong>FIRE</strong><span><kbd>A</kbd><i>/</i><kbd>RT</kbd></span>
+          <small>SPACE · Z · LEFT CLICK</small>
+        </div>
+        <div class="control">
+          <strong>BOOST</strong><span><kbd>B</kbd><i>/</i><kbd>LB</kbd></span>
+          <small>LEFT SHIFT</small>
+        </div>
+        <div class="control">
+          <strong>MISSILES</strong><span><kbd>X</kbd><i>/</i><kbd>RB</kbd></span>
+          <small>X KEY · RIGHT SHIFT · RIGHT CLICK</small>
+        </div>
+        <div class="control">
+          <strong>DASH</strong><span><kbd>Y</kbd><i>/</i><kbd>AIM</kbd></span>
+          <small>F KEY · RIGHT STICK / MOUSE</small>
+        </div>
+        <div class="control system">
+          <strong>PAUSE / CONFIRM</strong><span><kbd>MENU</kbd><i>/</i><kbd>VIEW</kbd><i>/</i><kbd>A</kbd></span>
+          <small>P · ESC</small>
+        </div>
+      </section>
+    </div>
+    <script src="vendor/solana-web3-1.95.2.iife.min.js"></script>
+    <script type="module" src="js/mobile-launch-readiness.js?v=mobile-x1-byte-signing-v14"></script>
+    <script type="module" src="js/main.js?v=paid-continue-button-v8-mobile-boss-health-v15"></script>
+    <script type="module" src="js/handheld-layout.js"></script>
+    <script type="module" src="js/fullscreen.js?v=fullscreen-visible-v5"></script>
+    <script>Object.defineProperty(window, "__MOLTWING_RUNTIME__", { value: Object.freeze({ liveRewards: true, localRegularRewards: true, productionOrigin: window.location.origin }), writable: false, configurable: false });</script>
+    <script type="module" src="js/reward-bootstrap.js?v=regular-rewards-v1"></script>
+    <script type="module" src="js/leaderboard.js"></script>
+  </body>
+</html>

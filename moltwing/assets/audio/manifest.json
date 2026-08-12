@@ -1,0 +1,540 @@
+{
+  "music": [
+    {
+      "id": "title-ive-got-your-back-intro",
+      "src": "assets/audio/user/ive-got-your-back-intro.ogg",
+      "role": "title",
+      "loop": false,
+      "gain": 0.78,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 11.636349
+    },
+    {
+      "id": "level-1-if-its-a-fight-you-want",
+      "src": "assets/audio/user/if-its-a-fight-you-want.ogg",
+      "role": "level-1",
+      "loop": true,
+      "gain": 0.82,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 88.047347
+    },
+    {
+      "id": "level-2-final-showdown",
+      "src": "assets/audio/user/final-showdown-wave-2.ogg",
+      "role": "level-2",
+      "loop": true,
+      "gain": 0.82,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 109.714286
+    },
+    {
+      "id": "boss-its-bossin-time",
+      "src": "assets/audio/user/its-bossin-time.ogg",
+      "role": "boss",
+      "loop": false,
+      "gain": 0.84,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 70.736825
+    },
+    {
+      "id": "game-over-mission-over",
+      "src": "assets/audio/user/game-over-mission-over.mp3",
+      "role": "game-over",
+      "loop": false,
+      "gain": 0.82,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 4.35
+    },
+    {
+      "id": "game-over-fallen-in-battle",
+      "src": "assets/audio/user/game-over-fallen-in-battle.mp3",
+      "role": "game-over-alternate",
+      "loop": false,
+      "gain": 0.82,
+      "runtime": false,
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 9.7
+    },
+    {
+      "id": "level-clear-victory-all-clear",
+      "src": "assets/audio/user/level-clear-victory-all-clear.mp3",
+      "role": "level-clear",
+      "loop": false,
+      "gain": 0.82,
+      "runtime": true,
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 6.65
+    },
+    {
+      "id": "containment-music",
+      "src": "assets/audio/containment-music.wav",
+      "role": "legacy-unused",
+      "loop": true,
+      "gain": 0.7,
+      "runtime": false,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 27.428571428571427
+    },
+    {
+      "id": "foundry-music",
+      "src": "assets/audio/foundry-music.wav",
+      "role": "legacy-unused",
+      "loop": true,
+      "gain": 0.7,
+      "runtime": false,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 26.666666666666668
+    },
+    {
+      "id": "fold-breach-music",
+      "src": "assets/audio/fold-breach-music.wav",
+      "role": "legacy-unused",
+      "loop": true,
+      "gain": 0.7,
+      "runtime": false,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 28.235283446712018
+    },
+    {
+      "id": "boss-music",
+      "src": "assets/audio/boss-music.wav",
+      "role": "legacy-unused",
+      "loop": true,
+      "gain": 0.7,
+      "runtime": false,
+      "sampleRate": 44100,
+      "channels": 2,
+      "duration": 25.26315192743764
+    }
+  ],
+  "effects": [
+    {
+      "id": "launch",
+      "src": "assets/audio/launch.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.65
+    },
+    {
+      "id": "pulse-shot",
+      "src": "assets/audio/pulse-shot.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.2
+    },
+    {
+      "id": "missile",
+      "src": "assets/audio/missile.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.3
+    },
+    {
+      "id": "impact",
+      "src": "assets/audio/impact.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.14
+    },
+    {
+      "id": "impact-light",
+      "src": "assets/audio/combat/impact-light.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.115011
+    },
+    {
+      "id": "impact-armor",
+      "src": "assets/audio/combat/impact-armor.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.167098
+    },
+    {
+      "id": "impact-electric",
+      "src": "assets/audio/combat/impact-electric.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.2
+    },
+    {
+      "id": "dash-impact",
+      "src": "assets/audio/combat/dash-impact.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.32
+    },
+    {
+      "id": "explosion-small",
+      "src": "assets/audio/combat/explosion-small.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.4
+    },
+    {
+      "id": "explosion-electric",
+      "src": "assets/audio/combat/explosion-electric.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.38
+    },
+    {
+      "id": "pixel-death",
+      "src": "assets/audio/combat/pixel-death.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.24
+    },
+    {
+      "id": "critical-warning",
+      "src": "assets/audio/announcer/critical-warning.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 2.822449
+    },
+    {
+      "id": "pickup",
+      "src": "assets/audio/pickup.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.32
+    },
+    {
+      "id": "repair",
+      "src": "assets/audio/repair.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.55
+    },
+    {
+      "id": "upgrade",
+      "src": "assets/audio/upgrade.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.72
+    },
+    {
+      "id": "explosion",
+      "src": "assets/audio/explosion.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.38
+    },
+    {
+      "id": "big-explosion",
+      "src": "assets/audio/big-explosion.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.82
+    },
+    {
+      "id": "player-damage",
+      "src": "assets/audio/player-damage.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.42
+    },
+    {
+      "id": "warning",
+      "src": "assets/audio/warning.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.72
+    },
+    {
+      "id": "phase-change",
+      "src": "assets/audio/phase-change.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.55
+    },
+    {
+      "id": "victory",
+      "src": "assets/audio/victory.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.25
+    },
+    {
+      "id": "incineration",
+      "src": "assets/audio/incineration.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.15
+    },
+    {
+      "id": "boost-ignition",
+      "src": "assets/audio/combat/boost-ignition.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.34
+    },
+    {
+      "id": "boost-sustain",
+      "src": "assets/audio/combat/boost-sustain.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 2.4
+    },
+    {
+      "id": "announcer-ready",
+      "src": "assets/audio/announcer/ready.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 0.403
+    },
+    {
+      "id": "announcer-incinerated",
+      "src": "assets/audio/announcer/incinerated.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.000635
+    },
+    {
+      "id": "wave-announcer-1",
+      "src": "assets/audio/waves/wave-1.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.243537
+    },
+    {
+      "id": "wave-announcer-2",
+      "src": "assets/audio/waves/wave-2.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.197098
+    },
+    {
+      "id": "wave-announcer-3",
+      "src": "assets/audio/waves/wave-3.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.266757
+    },
+    {
+      "id": "wave-announcer-4",
+      "src": "assets/audio/waves/wave-4.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.382857
+    },
+    {
+      "id": "wave-announcer-5",
+      "src": "assets/audio/waves/wave-5.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.011338
+    },
+    {
+      "id": "boss-announcer-exit-warden",
+      "src": "assets/audio/announcer/boss-exit-warden.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.263673
+    },
+    {
+      "id": "boss-announcer-forge-regent",
+      "src": "assets/audio/announcer/boss-forge-regent.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.286893
+    },
+    {
+      "id": "boss-announcer-fold-harvester",
+      "src": "assets/audio/announcer/boss-fold-harvester.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.437823
+    },
+    {
+      "id": "boss-announcer-relay-jaw",
+      "src": "assets/audio/announcer/boss-relay-jaw.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.101224
+    },
+    {
+      "id": "boss-announcer-volt-cantor",
+      "src": "assets/audio/announcer/boss-volt-cantor.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.357234
+    },
+    {
+      "id": "boss-announcer-kiln-matriarch",
+      "src": "assets/audio/announcer/boss-kiln-matriarch.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.469206
+    },
+    {
+      "id": "boss-announcer-briar-surgeon",
+      "src": "assets/audio/announcer/boss-briar-surgeon.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 3.437234
+    },
+    {
+      "id": "announcer-all-cores",
+      "src": "assets/audio/announcer/all-cores.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.949
+    },
+    {
+      "id": "wave-ready-1",
+      "src": "assets/audio/waves/wave-ready-1.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.3
+    },
+    {
+      "id": "wave-ready-2",
+      "src": "assets/audio/waves/wave-ready-2.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.345
+    },
+    {
+      "id": "wave-ready-3",
+      "src": "assets/audio/waves/wave-ready-3.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.418
+    },
+    {
+      "id": "wave-ready-4",
+      "src": "assets/audio/waves/wave-ready-4.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.339
+    },
+    {
+      "id": "wave-ready-5",
+      "src": "assets/audio/waves/wave-ready-5.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.325
+    },
+    {
+      "id": "wave-ready-6",
+      "src": "assets/audio/waves/wave-ready-6.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.421
+    },
+    {
+      "id": "wave-ready-7",
+      "src": "assets/audio/waves/wave-ready-7.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.409
+    },
+    {
+      "id": "wave-ready-8",
+      "src": "assets/audio/waves/wave-ready-8.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.189
+    },
+    {
+      "id": "wave-ready-9",
+      "src": "assets/audio/waves/wave-ready-9.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.38
+    },
+    {
+      "id": "wave-ready-10",
+      "src": "assets/audio/waves/wave-ready-10.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.354
+    },
+    {
+      "id": "wave-ready-11",
+      "src": "assets/audio/waves/wave-ready-11.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.441
+    },
+    {
+      "id": "wave-ready-12",
+      "src": "assets/audio/waves/wave-ready-12.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.412
+    },
+    {
+      "id": "wave-ready-13",
+      "src": "assets/audio/waves/wave-ready-13.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.543
+    },
+    {
+      "id": "wave-ready-14",
+      "src": "assets/audio/waves/wave-ready-14.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.494
+    },
+    {
+      "id": "wave-ready-15",
+      "src": "assets/audio/waves/wave-ready-15.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.561
+    },
+    {
+      "id": "wave-ready-16",
+      "src": "assets/audio/waves/wave-ready-16.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.647
+    },
+    {
+      "id": "wave-ready-17",
+      "src": "assets/audio/waves/wave-ready-17.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.684
+    },
+    {
+      "id": "wave-ready-18",
+      "src": "assets/audio/waves/wave-ready-18.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.474
+    },
+    {
+      "id": "wave-ready-19",
+      "src": "assets/audio/waves/wave-ready-19.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.596
+    },
+    {
+      "id": "wave-ready-20",
+      "src": "assets/audio/waves/wave-ready-20.wav",
+      "sampleRate": 44100,
+      "channels": 1,
+      "duration": 1.478
+    }
+  ]
+}

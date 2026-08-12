@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="MoltRunner Reloaded - Collect cores, dodge enemies, burn AGI, mint X1X on X1 Blockchain" />
+  <title>MoltRunner Reloaded | X1 Blockchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" style="display:none;"></div>
+      <div class="actions">
+        <div id="wallet-pill" class="pill">Wallet: not detected</div>
+        <button id="backpack-btn" class="btn secondary hidden">Open in Backpack</button>
+        <button id="connect-btn" class="btn primary">Connect Wallet</button>
+      </div>
+      <div class="backpack-hint hidden" id="backpack-hint">Best experience in Backpack browser</div>
+    </div>
+  </header>
+
+  <!-- Wallet install banner — shown when no X1-compatible wallet detected -->
+  <div id="wallet-install-banner" style="display:none;background:linear-gradient(135deg,rgba(164,125,255,.12),rgba(0,212,255,.08));border-bottom:1px solid rgba(0,212,255,.2);padding:10px 20px;text-align:center;font-size:.8rem;color:#ccc;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap">
+    <span style="color:#f59e0b;font-weight:700">⚠️ X1-compatible wallet required to play</span>
+    <span style="color:var(--muted)">Install one of:</span>
+    <a href="https://chromewebstore.google.com/detail/x1-wallet/kcfmcpdmlchhbikbogddmgopmjbflnae" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;background:rgba(0,212,255,.15);border:1px solid rgba(0,212,255,.35);color:#00d4ff;font-weight:700;text-decoration:none;transition:all .2s" onmouseover="this.style.background='rgba(0,212,255,.25)'" onmouseout="this.style.background='rgba(0,212,255,.15)'">
+      🔵 X1 Wallet
+    </a>
+    <span style="color:var(--muted);font-size:.75rem">or</span>
+    <a href="https://chromewebstore.google.com/detail/backpack/aflkmfhebedbjioipglgcbcmnbpgliof" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:20px;background:rgba(164,125,255,.15);border:1px solid rgba(164,125,255,.35);color:#a47dff;font-weight:700;text-decoration:none;transition:all .2s" onmouseover="this.style.background='rgba(164,125,255,.25)'" onmouseout="this.style.background='rgba(164,125,255,.15)'">
+      🎒 Backpack
+    </a>
+    <button onclick="document.getElementById('wallet-install-banner').style.display='none'" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:0 4px;margin-left:4px">✕</button>
+  </div>
+
+  <div id="forceLandscapeWrap">
+  <button id="exitLandscapeBtn" onclick="exitLandscape()">✕ Exit</button>
+  <main class="stage">
+    <div class="layout">
+      <section class="main-panel">
+        
+        <div class="canvas-wrap">
+          <!-- HUD values tracked in JS, rendered on canvas -->
+          <div id="score" style="display:none">0</div>
+          <div id="agi-burned" style="display:none">0</div>
+          <div id="x1x-minted" style="display:none">0</div>
+          <div id="wave-display" style="display:none">1</div>
+          <div id="timer-display" style="display:none">0:00</div>
+          <div id="core-count" style="display:none">0/0</div>
+          <div id="wallet-address" style="display:none">—</div>
+          
+          <canvas id="game" width="1280" height="720"></canvas>
+          
+          <!-- Claiming overlay -->
+          <div id="claiming-overlay" class="claiming-overlay hidden">
+            <div class="claiming-spinner"></div>
+            <div class="claiming-text">Claiming rewards...</div>
+            <div class="claiming-subtext">Approve in your wallet</div>
+          </div>
+          
+          <div id="overlay" class="overlay">
+            <div class="overlay-title">MOLTRUNNER RELOADED</div>
+            <div class="overlay-subtitle">Climb the tower · Collect X1X · Every wave burns AGI permanently</div>
+            <div id="wallet-play-notice" style="margin:10px auto 2px;max-width:520px;font-size:12px;line-height:1.45;color:rgba(64,79,110,.78);">Tip: Approve X1 Wallet before playing. Returning after a pause? Unlock it before Continue or Claim.</div>
+            <div class="overlay-actions">
+              <button id="claim-btn" class="btn claim-highlight" disabled>🔥 Burn AGI &amp; Mint X1X</button>
+              <button id="continue-btn" class="btn primary" style="display:none;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;" disabled>🔥 Continue</button>
+              <button id="start-btn" class="btn primary" disabled>Start Game</button>
+            </div>
+          </div>
+          
+          <!-- Touch controls (mobile) -->
+          <div id="touch-controls" class="touch-controls hidden" style="display:none!important">
+            <div class="touch-dpad">
+              <button id="touch-left" class="touch-btn" aria-label="Move Left">◀</button>
+              <button id="touch-up" class="touch-btn" aria-label="Climb Up">▲</button>
+              <button id="touch-down" class="touch-btn" aria-label="Climb Down">▼</button>
+              <button id="touch-right" class="touch-btn" aria-label="Move Right">▶</button>
+            </div>
+            <button id="touch-jump" class="touch-btn touch-jump" aria-label="Jump">JUMP</button>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <div id="status" class="status" style="font-size:12px;color:rgba(164,125,255,0.8);text-align:center;padding:4px 0;">Connect wallet to start</div>
+        </div>
+      </section>
+
+      <!-- hidden elements kept for JS compatibility -->
+      <div style="display:none">
+        <div id="leaderboard"></div>
+        <div id="player-stats-card"><div id="player-stats"></div></div>
+        <div id="total-burned"></div><div id="total-minted"></div><div id="x1x-supply"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="reward-notify" class="reward-notify hidden">✓ Rewards Claimed!</div>
+
+  <script type="module" src="game.js"></script>
+  </div><!-- /forceLandscapeWrap -->
+</body>
+</html>
+<!-- Rotate screen overlay for mobile portrait -->
+<div id="rotateOverlay" style="display:none;position:fixed;inset:0;z-index:99999;background:#050810;flex-direction:column;align-items:center;justify-content:center;gap:20px">
+  <div style="font-size:4rem;animation:spin 2s linear infinite">📱</div>
+  <div style="font-size:1.1rem;font-weight:700;color:#fff;text-align:center;margin-bottom:8px">Rotate your phone<br>to play MoltRunner</div>
+  <div style="font-size:.8rem;color:rgba(255,255,255,.4);margin-bottom:16px">— or —</div>
+  <button id="forceLandscapeBtn" onclick="forceLandscape()" style="padding:12px 28px;border-radius:24px;font-size:.9rem;font-weight:700;background:linear-gradient(135deg,rgba(164,125,255,.4),rgba(0,212,255,.3));border:1px solid rgba(164,125,255,.6);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation">⛶ Play in Landscape</button>
+</div>
+
+<div id="gameWrapper"><!-- game content here --></div>
+
+<style>
+@keyframes spin { 0%{transform:rotate(0deg)} 50%{transform:rotate(90deg)} 100%{transform:rotate(90deg)} }
+
+/* Show rotate overlay on mobile portrait */
+@media (max-width:900px) and (orientation:portrait) {
+  #rotateOverlay { display:flex !important; }
+}
+/* Hide overlay in real landscape */
+@media (max-width:900px) and (orientation:landscape) {
+  #rotateOverlay { display:none !important; }
+}
+
+/* CSS-forced landscape mode — rotate entire body content */
+body.force-landscape {
+  overflow: hidden !important;
+}
+body.force-landscape #rotateOverlay { display:none !important; }
+
+/* Wrapper that gets rotated — sits at bottom-left, rotates up */
+#forceLandscapeWrap {
+  display: block; /* normal flow by default */
+  position: relative;
+}
+body.force-landscape #forceLandscapeWrap {
+  display: block !important;
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  width: 100vh !important;
+  height: 100vw !important;
+  transform: rotate(90deg) !important;
+  transform-origin: bottom left !important;
+  overflow: hidden !important;
+  background: #050810 !important;
+  z-index: 9998 !important;
+}
+body.force-landscape header, body.force-landscape .topbar { display:none !important; }
+body.force-landscape .side-panel, body.force-landscape .hint, body.force-landscape .controls, body.force-landscape .touch-controls { display:none !important; }
+body.force-landscape .stage { max-width:100% !important; margin:0 !important; padding:0 !important; width:100% !important; height:100% !important; }
+body.force-landscape .layout { display:block !important; padding:0 !important; margin:0 !important; height:100% !important; }
+body.force-landscape .main-panel { width:100% !important; padding:0 !important; height:100% !important; }
+body.force-landscape .canvas-wrap { width:100% !important; height:100% !important; aspect-ratio:unset !important; border-radius:0 !important; border:none !important; box-shadow:none !important; background:#050810 !important; }
+body.force-landscape #game { width:100% !important; height:100% !important; }
+
+/* Exit button when in forced landscape */
+#exitLandscapeBtn {
+  display: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 99999;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 700;
+  background: rgba(255,60,60,.6);
+  border: 1px solid rgba(255,60,60,.8);
+  color: #fff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+body.force-landscape #exitLandscapeBtn { display: block !important; }
+
+/* Real landscape mobile */
+@media (max-width:900px) and (orientation:landscape) {
+  header, .topbar { display:none !important; }
+  .side-panel, .hint, .controls { display:none !important; }
+  .stage { max-width:100vw !important; margin:0 !important; padding:0 !important; }
+  .layout { display:block !important; padding:0 !important; }
+  .main-panel { width:100vw !important; padding:0 !important; }
+  .canvas-wrap { width:100vw !important; height:100vh !important; aspect-ratio:unset !important; border-radius:0 !important; border:none !important; box-shadow:none !important; background:#050810 !important; }
+  #game { width:100% !important; height:100% !important; }
+  body { overflow:hidden !important; }
+}
+</style>
+
+<script>
+function forceLandscape() {
+  document.body.classList.add('force-landscape');
+  setTimeout(function() {
+    try {
+      window._resizeBlocked = false;
+      if (typeof resizeGame === 'function') resizeGame();
+    } catch(e){}
+  }, 350);
+}
+function exitLandscape() {
+  document.body.classList.remove('force-landscape');
+  setTimeout(function() {
+    try { if (typeof resizeGame === 'function') resizeGame(); } catch(e){}
+  }, 100);
+}
+// Auto-detect real landscape and remove force class
+window.addEventListener('orientationchange', function() {
+  setTimeout(function() {
+    if (window.innerWidth > window.innerHeight) {
+      document.body.classList.remove('force-landscape');
+    }
+  }, 300);
+});
+</script>

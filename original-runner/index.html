@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="MoltRunner - Jump to burn AGI and mint X1X tokens on X1 Blockchain" />
+  <title>MoltRunner | X1 Blockchain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=x1bench-overlay-2" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-wrap">
+          <img class="logo-img" src="https://miro.medium.com/v2/1*BDcpUFC3efkjwrMCnVgCyQ.png" alt="X1 Logo" onerror="this.style.display='none'; this.parentElement.classList.add('fallback')" />
+        </div>
+        <div>
+          <div class="title">MoltRunner</div>
+          <div class="subtitle">X1 Blockchain · Burn AGI · Mint X1X</div>
+        </div>
+      </div>
+      <div class="actions">
+        <div id="wallet-pill" class="pill">Wallet: not detected</div>
+        <button id="backpack-btn" class="btn secondary hidden">Open in Backpack</button>
+        <button id="connect-btn" class="btn primary">Connect Wallet</button>
+      </div>
+      <div class="backpack-hint hidden" id="backpack-hint">Best experience in Backpack browser</div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="layout">
+      <section class="main-panel">
+        <div id="daily-banner" class="daily-banner hidden"></div>
+        
+        <div class="canvas-wrap">
+          <div class="hud-overlay">
+            <div class="hud-compact">
+              <div class="hud-chip score-chip">
+                <div class="label">Score</div>
+                <div id="score" class="value">0</div>
+              </div>
+              <div class="hud-chip jumps-chip">
+                <div class="label">Jumps</div>
+                <div id="jumps" class="value">0</div>
+              </div>
+              <div class="hud-chip agi-chip">
+                <div class="label">AGI Burned</div>
+                <div id="agi-burned" class="value">0.00</div>
+              </div>
+              <div class="hud-chip x1x-chip" title="X1X tokens earned this run">
+                <div class="label">💰 X1X Minted</div>
+                <div id="x1x-minted" class="value">0.0</div>
+              </div>
+            </div>
+            <div class="hud-chip wallet-chip">
+              <div class="label">Wallet</div>
+              <div id="wallet-address" class="value">—</div>
+            </div>
+          </div>
+          
+          <canvas id="game" width="1280" height="720"></canvas>
+          
+          <!-- Claiming/Init overlay - shown during transactions -->
+          <div id="claiming-overlay" class="claiming-overlay hidden">
+            <div class="claiming-spinner"></div>
+            <div class="claiming-text">Claiming rewards...</div>
+            <div class="claiming-subtext">Approve in your wallet</div>
+          </div>
+          
+          <div id="overlay" class="overlay">
+            <div class="overlay-content">
+              <div class="overlay-title">Ready to run?</div>
+              <div class="overlay-subtitle">Jump · Burn AGI · Mint X1X</div>
+              <div class="overlay-actions">
+                <button id="claim-btn" class="btn claim-highlight" disabled>Claim Rewards!</button>
+                <button id="start-btn" class="btn primary" disabled>Start Game</button>
+              </div>
+              <div id="tx-link-slot" class="tx-link-slot hidden" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <button id="jump-btn" class="mobile-jump-btn" type="button" aria-label="Jump" disabled>JUMP</button>
+          <div id="status" class="status">Connect wallet to start</div>
+        </div>
+        
+        <div class="hint">
+          <strong>How to Play</strong>
+          <div class="instructions">
+            <div class="instruction-item"><span class="instruction-icon">👛</span> Connect X1 or Backpack wallet</div>
+            <div class="instruction-item"><span class="instruction-icon">⛽</span> XNT required for gas</div>
+            <div class="instruction-item"><span class="instruction-icon">🦘</span> Jump over enemies (Space/Tap)</div>
+            <div class="instruction-item"><span class="instruction-icon">🔥</span> 1 Jump = Burn 0.1 AGI</div>
+            <div class="instruction-item"><span class="instruction-icon">✨</span> 1 Jump = Mint 1 X1X</div>
+            <div class="instruction-item"><span class="instruction-icon">💰</span> Claim X1X after dying</div>
+            <div class="instruction-item"><span class="instruction-icon">🤖</span> Anti-bot: 30s cooldown</div>
+            <div class="instruction-item"><span class="instruction-icon">✅</span> Session approval required</div>
+          </div>
+          <div class="mobile-instructions">
+            <div class="mobile-instruction"><span>👆</span> Tap the big JUMP button to dodge enemies</div>
+            <div class="mobile-instruction"><span>🔥</span> 0.1 AGI → 1 X1X per jump</div>
+            <div class="mobile-instruction"><span>💰</span> Claim after game over</div>
+            <div class="mobile-instruction-note">XNT gas · one session approval · 30s cooldown</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="side-card">
+          <div class="card-title">🏆 Leaderboard</div>
+          <div id="leaderboard" class="leaderboard"></div>
+        </div>
+        
+        <div class="side-card">
+          <div class="card-title">📊 Global Stats</div>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="label">Global AGI Burns</div>
+              <div id="global-agi-burns" class="value">—</div>
+            </div>
+            <div class="stat-item">
+              <div class="label">Global X1X Minted</div>
+              <div id="global-x1x-minted" class="value">—</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="side-card">
+          <div class="card-title">ℹ️ Controls</div>
+          <div style="font-size: 13px; color: var(--muted); line-height: 1.6;">
+            <div><strong>Space / Tap</strong> — Jump</div>
+            <div><strong>F</strong> — Fullscreen</div>
+            <div style="margin-top: 8px; font-size: 11px; opacity: 0.7;">
+              Avoid obstacles. Claim rewards after game over to mint X1X.
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <div id="reward-notify" class="reward-notify hidden">✓ Rewards Claimed!</div>
+  <script type="module" src="game.js?v=x1bench-overlay-2"></script>
+</body>
+</html>

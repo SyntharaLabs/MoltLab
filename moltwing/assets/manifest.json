@@ -1,0 +1,364 @@
+{
+  "hero": [
+    {
+      "id": "hero-0",
+      "src": "assets/hero/hero-0.png",
+      "width": 537,
+      "height": 272
+    },
+    {
+      "id": "hero-1",
+      "src": "assets/hero/hero-1.png",
+      "width": 537,
+      "height": 272
+    },
+    {
+      "id": "hero-2",
+      "src": "assets/hero/hero-2.png",
+      "width": 537,
+      "height": 272
+    },
+    {
+      "id": "hero-3",
+      "src": "assets/hero/hero-3.png",
+      "width": 537,
+      "height": 272
+    }
+  ],
+  "enemies": {
+    "dart": [
+      {
+        "id": "dart-0",
+        "src": "assets/enemies/dart/dart-0.png",
+        "width": 344,
+        "height": 172
+      },
+      {
+        "id": "dart-1",
+        "src": "assets/enemies/dart/dart-1.png",
+        "width": 344,
+        "height": 172
+      }
+    ],
+    "orb": [
+      {
+        "id": "orb-0",
+        "src": "assets/enemies/orb/orb-0.png",
+        "width": 222,
+        "height": 216
+      },
+      {
+        "id": "orb-1",
+        "src": "assets/enemies/orb/orb-1.png",
+        "width": 222,
+        "height": 216
+      }
+    ],
+    "skimmer": [
+      {
+        "id": "skimmer-0",
+        "src": "assets/enemies/skimmer/skimmer-0.png",
+        "width": 374,
+        "height": 177
+      },
+      {
+        "id": "skimmer-1",
+        "src": "assets/enemies/skimmer/skimmer-1.png",
+        "width": 374,
+        "height": 177
+      }
+    ],
+    "turret": [
+      {
+        "id": "turret-0",
+        "src": "assets/enemies/turret/turret-0.png",
+        "width": 317,
+        "height": 208
+      },
+      {
+        "id": "turret-1",
+        "src": "assets/enemies/turret/turret-1.png",
+        "width": 317,
+        "height": 208
+      }
+    ],
+    "mine": [
+      {
+        "id": "mine-0",
+        "src": "assets/enemies/mine/mine-0.png",
+        "width": 210,
+        "height": 238
+      },
+      {
+        "id": "mine-1",
+        "src": "assets/enemies/mine/mine-1.png",
+        "width": 210,
+        "height": 238
+      }
+    ],
+    "elite": [
+      {
+        "id": "elite-0",
+        "src": "assets/enemies/elite/elite-0.png",
+        "width": 426,
+        "height": 265
+      },
+      {
+        "id": "elite-1",
+        "src": "assets/enemies/elite/elite-1.png",
+        "width": 426,
+        "height": 265
+      }
+    ]
+  },
+  "boss": [
+    {
+      "id": "boss-phase-1",
+      "src": "assets/boss/boss-phase-1.png",
+      "width": 714,
+      "height": 555
+    },
+    {
+      "id": "boss-phase-2",
+      "src": "assets/boss/boss-phase-2.png",
+      "width": 714,
+      "height": 555
+    },
+    {
+      "id": "boss-phase-3",
+      "src": "assets/boss/boss-phase-3.png",
+      "width": 714,
+      "height": 555
+    }
+  ],
+  "pickups": {
+    "core": [
+      {
+        "id": "core-0",
+        "src": "assets/pickups/core/core-0.png",
+        "width": 640,
+        "height": 640
+      },
+      {
+        "id": "core-1",
+        "src": "assets/pickups/core/core-1.png",
+        "width": 640,
+        "height": 640
+      }
+    ],
+    "signal": [
+      {
+        "id": "signal-0",
+        "src": "assets/pickups/signal/signal-0.png",
+        "width": 356,
+        "height": 271
+      },
+      {
+        "id": "signal-1",
+        "src": "assets/pickups/signal/signal-1.png",
+        "width": 356,
+        "height": 271
+      }
+    ],
+    "cache": [
+      {
+        "id": "cache-0",
+        "src": "assets/pickups/cache/cache-0.png",
+        "width": 290,
+        "height": 212
+      },
+      {
+        "id": "cache-1",
+        "src": "assets/pickups/cache/cache-1.png",
+        "width": 290,
+        "height": 212
+      }
+    ],
+    "repair": [
+      {
+        "id": "repair-0",
+        "src": "assets/pickups/repair/repair-0.png",
+        "width": 344,
+        "height": 245
+      },
+      {
+        "id": "repair-1",
+        "src": "assets/pickups/repair/repair-1.png",
+        "width": 344,
+        "height": 245
+      }
+    ]
+  },
+  "ui": {
+    "x1xHud": {
+      "id": "x1x-hud-logo",
+      "src": "assets/ui/x1x-hud-logo.png",
+      "width": 256,
+      "height": 256
+    }
+  },
+  "landmarks": [
+    {
+      "id": "tank-bank",
+      "src": "assets/landmarks/tank-bank.png",
+      "width": 414,
+      "height": 275
+    },
+    {
+      "id": "broken-pod",
+      "src": "assets/landmarks/broken-pod.png",
+      "width": 480,
+      "height": 297
+    },
+    {
+      "id": "blast-door",
+      "src": "assets/landmarks/blast-door.png",
+      "width": 462,
+      "height": 274
+    },
+    {
+      "id": "server-stack",
+      "src": "assets/landmarks/server-stack.png",
+      "width": 272,
+      "height": 281
+    },
+    {
+      "id": "robot-arm",
+      "src": "assets/landmarks/robot-arm.png",
+      "width": 359,
+      "height": 275
+    },
+    {
+      "id": "security-gate",
+      "src": "assets/landmarks/security-gate.png",
+      "width": 288,
+      "height": 277
+    },
+    {
+      "id": "rupture-fragments",
+      "src": "assets/landmarks/rupture-fragments.png",
+      "width": 327,
+      "height": 288
+    },
+    {
+      "id": "broken-rings",
+      "src": "assets/landmarks/broken-rings.png",
+      "width": 425,
+      "height": 288
+    },
+    {
+      "id": "fold-exit",
+      "src": "assets/landmarks/fold-exit.png",
+      "width": 460,
+      "height": 289
+    }
+  ],
+  "corridor": [
+    {
+      "id": "containment-ceiling",
+      "act": "containment",
+      "edge": "ceiling",
+      "src": "assets/corridor/containment-ceiling.png",
+      "width": 765,
+      "height": 145
+    },
+    {
+      "id": "containment-floor",
+      "act": "containment",
+      "edge": "floor",
+      "src": "assets/corridor/containment-floor.png",
+      "width": 764,
+      "height": 153
+    },
+    {
+      "id": "foundry-ceiling",
+      "act": "foundry",
+      "edge": "ceiling",
+      "src": "assets/corridor/foundry-ceiling.png",
+      "width": 765,
+      "height": 145
+    },
+    {
+      "id": "foundry-floor",
+      "act": "foundry",
+      "edge": "floor",
+      "src": "assets/corridor/foundry-floor.png",
+      "width": 764,
+      "height": 153
+    },
+    {
+      "id": "breach-ceiling",
+      "act": "breach",
+      "edge": "ceiling",
+      "src": "assets/corridor/breach-ceiling.png",
+      "width": 765,
+      "height": 145
+    },
+    {
+      "id": "breach-floor",
+      "act": "breach",
+      "edge": "floor",
+      "src": "assets/corridor/breach-floor.png",
+      "width": 764,
+      "height": 153
+    }
+  ],
+  "background": {
+    "acts": [
+      {
+        "id": "containment",
+        "plate": {
+          "src": "assets/background/containment.png",
+          "width": 1672,
+          "height": 941
+        },
+        "mid": {
+          "src": "assets/background/containment-mid.png",
+          "width": 1672,
+          "height": 367
+        },
+        "foreground": {
+          "src": "assets/background/containment-foreground.png",
+          "width": 1672,
+          "height": 250
+        }
+      },
+      {
+        "id": "foundry",
+        "plate": {
+          "src": "assets/background/foundry.png",
+          "width": 1672,
+          "height": 941
+        },
+        "mid": {
+          "src": "assets/background/foundry-mid.png",
+          "width": 1672,
+          "height": 367
+        },
+        "foreground": {
+          "src": "assets/background/foundry-foreground.png",
+          "width": 1672,
+          "height": 250
+        }
+      },
+      {
+        "id": "breach",
+        "plate": {
+          "src": "assets/background/breach.png",
+          "width": 1672,
+          "height": 941
+        },
+        "mid": {
+          "src": "assets/background/breach-mid.png",
+          "width": 1672,
+          "height": 367
+        },
+        "foreground": {
+          "src": "assets/background/breach-foreground.png",
+          "width": 1672,
+          "height": 250
+        }
+      }
+    ]
+  }
+}

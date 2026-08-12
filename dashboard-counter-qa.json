@@ -1,0 +1,57 @@
+{
+  "first": {
+    "displayedGlobal": "2,546,860",
+    "displayedPersonal": "0",
+    "displayedX1x": "0",
+    "balanceRefreshCalls": 0,
+    "stats": {
+      "globalBurned": 2546860,
+      "personalBurned": 0,
+      "moltlabBurned": 1027390,
+      "runnerBurned": 1519470,
+      "personalMoltlabBurned": 0,
+      "personalRunnerBurned": 0
+    },
+    "error": "",
+    "timeOrigin": 1784570252870.1,
+    "navigationEntries": 1
+  },
+  "second": {
+    "displayedGlobal": "2,546,983",
+    "displayedPersonal": "330,861",
+    "displayedX1x": "1",
+    "balanceRefreshCalls": 1,
+    "stats": {
+      "globalBurned": 2546983,
+      "personalBurned": 330861,
+      "moltlabBurned": 1027390,
+      "runnerBurned": 1519593,
+      "personalMoltlabBurned": 112021,
+      "personalRunnerBurned": 218840
+    },
+    "error": "",
+    "timeOrigin": 1784570252870.1,
+    "navigationEntries": 1
+  },
+  "requestInfo": {
+    "runnerRequests": 2
+  },
+  "exceptions": [
+    {
+      "text": "Uncaught ReferenceError: require is not defined",
+      "url": "https://cdn.jsdelivr.net/npm/buffer@6.0.3/index.js",
+      "line": 10,
+      "column": 15,
+      "exception": "",
+      "stack": [
+        {
+          "functionName": "",
+          "scriptId": "5",
+          "url": "https://cdn.jsdelivr.net/npm/buffer@6.0.3/index.js",
+          "lineNumber": 10,
+          "columnNumber": 15
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "canonicalUrl": "https://moltrunner.vercel.app/",
+    "deploymentId": "dpl_EiJrfFjZ44zmYzHudptvvEsQqpdQ",
+    "immutableUrl": "https://moltrunner-h49d0mbwi-edwin-botoxs-projects.vercel.app/"
+  },
+  "mountPath": "/original-runner/",
+  "files": {
+    "index.html": {
+      "bytes": 7143,
+      "sha256": "c1d08f8d5080fb7dd40bc906ee5760a0c6c00d13771eb7c409da0efb7c854d79"
+    },
+    "styles.css": {
+      "bytes": 16868,
+      "sha256": "02bf8b3ccc2aba2aec6d66bdfec4b68f920d84eae3ba934d72980fdfaec5095c"
+    },
+    "game.js": {
+      "bytes": 56462,
+      "sha256": "69abc4af8aeca0c9a0a405210a2ea7795d08c26eda195549778d52a8915fc160"
+    },
+    "config.js": {
+      "bytes": 722,
+      "sha256": "19f989e90aa7097366120ae566f330820f4e90fe2648ce06c096c5644ca2d470"
+    },
+    "wallet-adapter.mjs": {
+      "bytes": 9672,
+      "sha256": "e50f75ccf5dfd65d02b733230c09a2669a2fb6277bc71459c00adfe2a52a54c3"
+    },
+    "mobile-layout.mjs": {
+      "bytes": 1556,
+      "sha256": "8b87fb44d2e6687f0cfbcb43c0cbb98e6a777fe4c1a429567a94f10ecc3ba306"
+    },
+    "global-stats.mjs": {
+      "bytes": 1432,
+      "sha256": "b1d2d3c96867b3071c4db529cfd3553e6256cdadf3860aa82282cf775415407d"
+    }
+  },
+  "embeddedOverrides": [
+    "index.html",
+    "styles.css",
+    "game.js"
+  ]
+}

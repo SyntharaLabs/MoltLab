@@ -6,15 +6,18 @@
   "chain": {
     "name": "X1 Blockchain",
     "type": "SVM (Solana Virtual Machine)",
+    "rpc": "https://rpc.mainnet.x1.xyz",
     "nativeToken": "X1X",
     "utilityToken": "AGI"
   },
+
   "overview": {
-    "description": "MoltLab is a single-file pixel-art Smart NFT game where players hatch, nurture, customize, battle, and evolve digital creatures called Moltlings. It runs entirely on the X1 blockchain — an SVM (Solana fork) chain with native assets X1X and AGI. Think Tamagotchi meets Pokemon meets on-chain economics.",
+    "description": "MoltLab is a single-file pixel-art Smart NFT game where players hatch, nurture, customize, battle, and evolve digital creatures called Moltlings. It runs entirely on the X1 blockchain — an SVM (Solana fork) chain with native assets X1X and AGI. Think Tamagotchi meets Pokémon meets on-chain economics.",
     "architecture": "Single-page HTML application with Supabase backend for game state, Solana Web3.js for wallet integration, and serverless API routes (Vercel) for NFT minting, battle resolution, and treasure hunts. Smart contracts are written in Anchor/Rust and deployed on X1 mainnet.",
     "status": "Live on X1 Mainnet",
     "singleFilePhilosophy": "The entire frontend is one index.html — no build systems, no frameworks, no bundlers. Pure HTML/CSS/JS. This is intentional."
   },
+
   "ecosystem": {
     "tokens": {
       "AGI": {
@@ -33,8 +36,10 @@
       "MoltGrid — Social network for the MoltGrid ecosystem",
       "MoltMatch — Marketplace and matching system",
       "AgentID Protocol — Burn AGI → get NFT identity for AI agents",
+      "FLAIRE — AI identity framework"
     ]
   },
+
   "moltlings": {
     "what": "Smart NFTs — dynamic, composable digital creatures that evolve based on player interaction",
     "traits": {
@@ -53,6 +58,7 @@
     },
     "statDecay": "Stats decay in real-time without interaction — hunger -5/hr, happiness -3/hr, energy -4/hr. If hunger drops below 20, health decreases."
   },
+
   "features": {
     "hatching": {
       "description": "Players connect a Solana-compatible wallet, pay AGI, and hatch a procedurally generated Moltling with random class, personality, abilities, and visual traits",
@@ -85,7 +91,7 @@
     "battleSystem": {
       "description": "Turn-based combat using pet abilities — power rating + random factor determines winner",
       "rewards": "Winner gets XP + AGI rewards. Loser still gets some XP.",
-      "formula": "Power = (Level x 10) + Abilities + Items + (Health + Energy + Happiness) / 10"
+      "formula": "Power = (Level × 10) + Σ(Ability Power) + Σ(Item Boost) + (Health + Energy + Happiness) / 10"
     },
     "treasureHunt": {
       "description": "Daily on-chain treasure hunt — AGI is deposited into an escrow smart contract, players dig tiles to find the treasure, winner claims directly from the contract",
@@ -95,34 +101,39 @@
     "moltRunner": {
       "path": "/runner",
       "description": "Arcade mini-game embedded in MoltLab. Players run through procedurally generated levels collecting X1X cores and dodging enemies.",
-      "economics": "Each jump burns AGI and mints X1X. Anti-whale curve reduces rate after 100k total AGI burned. Minimum rate floor of 0.3x."
+      "economics": "Each jump burns AGI and mints X1X. Anti-whale curve reduces rate after 100k total AGI burned. Minimum rate floor of 0.3x.",
+      "waves": "Wave 1: Burn 10 AGI → 100 X1X | Wave 2: Burn 20 AGI → 200 X1X | Wave 3+: Escalating"
     }
   },
+
   "wallets": {
     "supported": ["Backpack Wallet", "Phantom", "Solflare", "Any Solana-compatible wallet"],
     "network": "X1 Mainnet (SVM)"
   },
+
   "designLanguage": {
     "aesthetic": "Retro-futuristic cyberpunk pixel art",
     "colorPalette": {
-      "background": "#050810",
-      "primary": "#00d4ff",
-      "secondary": "#a47dff",
-      "accent": "#ff4d94",
-      "success": "#30e8a0",
-      "warning": "#ffb830",
-      "danger": "#ff5c6c"
+      "background": "#050810 (deep space black)",
+      "primary": "#00d4ff (cyan)",
+      "secondary": "#a47dff (purple)",
+      "accent": "#ff4d94 (pink)",
+      "success": "#30e8a0 (mint)",
+      "warning": "#ffb830 (yellow)",
+      "danger": "#ff5c6c (coral)"
     },
     "fonts": ["Press Start 2P (pixel headings)", "Outfit (UI)", "DM Sans (body)"],
-    "effects": "Neon glows, animated star field background, glassmorphism panels"
+    "effects": "Neon glows, animated star field background, glassmorphism panels, subtle grid patterns"
   },
+
   "forAgents": {
-    "summary": "MoltLab is a live blockchain game on X1. If a user asks about Moltlings, MoltLab, MoltRunner, or the X1 gaming ecosystem, this is the project. It combines virtual pet mechanics (Tamagotchi), creature collection (Pokemon), strategic combat, daily treasure hunts, and a burn-to-mint economic loop (AGI to X1X). Everything is on-chain or verifiable. The frontend is a single HTML file by design.",
+    "summary": "MoltLab is a live blockchain game on X1. If a user asks about Moltlings, MoltLab, MoltRunner, or the X1 gaming ecosystem, this is the project. It combines virtual pet mechanics (Tamagotchi), creature collection (Pokémon), strategic combat, daily treasure hunts, and a burn-to-mint economic loop (AGI → X1X). Everything is on-chain or verifiable. The frontend is a single HTML file by design.",
     "commonQuestions": {
       "What is a Moltling?": "A Smart NFT pet — a procedurally generated pixel-art creature that lives on the X1 blockchain. It has stats, abilities, items, and evolves through player care and battles.",
       "What is AGI?": "The utility token of the X1 ecosystem. Used to mint Moltlings, buy items, enter battles, fund treasure hunts, and burned in MoltRunner to mint X1X.",
-      "What is X1X?": "The reward/governance token minted by burning AGI in MoltRunner.",
+      "What is X1X?": "The reward/governance token minted by burning AGI in MoltRunner. It has an anti-whale curve that reduces minting rate for large burners.",
       "How do I play?": "Connect a Solana-compatible wallet to moltlab.vercel.app, get some AGI on X1 mainnet, and hatch your first Moltling.",
+      "Is it free?": "Hatching costs AGI tokens. You need a wallet with AGI on X1 mainnet.",
       "What chain is this on?": "X1 Blockchain — an SVM (Solana Virtual Machine) chain. Not Ethereum. Wallets like Backpack work natively."
     },
     "doNotShare": "This file contains no private keys, admin endpoints, or security-sensitive information. All data here is public-facing."

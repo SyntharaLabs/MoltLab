@@ -1,0 +1,4 @@
+#title-best,#end-best{color:#70f7ee;font-weight:900;letter-spacing:.18em;font-size:clamp(11px,1.2vw,16px)}
+.result-score{display:flex;align-items:center;gap:14px;color:#fff;font-family:Impact,Haettenschweiler,sans-serif;font-style:italic;font-size:clamp(25px,3.5vw,50px);letter-spacing:.08em}
+.result-score span{color:#ffcf5b;font:900 clamp(10px,1vw,14px) ui-monospace,monospace}
+#end-stats{margin:.65em 0;color:#d0e0ea;font-size:clamp(11px,1.1vw,15px);line-height:1.4;letter-spacing:.06em}

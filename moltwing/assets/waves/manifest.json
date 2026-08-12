@@ -1,0 +1,418 @@
+{
+  "themes": [
+    {
+      "src": "assets/waves/themes/data-forge.png",
+      "width": 1672,
+      "height": 941,
+      "id": "data-forge"
+    },
+    {
+      "src": "assets/waves/themes/void-archive.png",
+      "width": 1672,
+      "height": 941,
+      "id": "void-archive"
+    },
+    {
+      "src": "assets/waves/themes/frozen-relay.png",
+      "width": 1672,
+      "height": 941,
+      "id": "frozen-relay"
+    },
+    {
+      "src": "assets/waves/themes/ion-citadel.png",
+      "width": 1672,
+      "height": 941,
+      "id": "ion-citadel"
+    },
+    {
+      "src": "assets/waves/themes/ember-foundry.png",
+      "width": 1672,
+      "height": 941,
+      "id": "ember-foundry"
+    },
+    {
+      "src": "assets/waves/themes/overgrown-array.png",
+      "width": 1672,
+      "height": 941,
+      "id": "overgrown-array"
+    }
+  ],
+  "enemies": {
+    "interceptor": [
+      {
+        "src": "assets/waves/enemies/interceptor/interceptor-0.png",
+        "width": 344,
+        "height": 172,
+        "id": "interceptor-0"
+      },
+      {
+        "src": "assets/waves/enemies/interceptor/interceptor-1.png",
+        "width": 344,
+        "height": 172,
+        "id": "interceptor-1"
+      }
+    ],
+    "splitter": [
+      {
+        "src": "assets/waves/enemies/splitter/splitter-0.png",
+        "width": 222,
+        "height": 216,
+        "id": "splitter-0"
+      },
+      {
+        "src": "assets/waves/enemies/splitter/splitter-1.png",
+        "width": 222,
+        "height": 216,
+        "id": "splitter-1"
+      }
+    ],
+    "bulwark": [
+      {
+        "src": "assets/waves/enemies/bulwark/bulwark-0.png",
+        "width": 426,
+        "height": 265,
+        "id": "bulwark-0"
+      },
+      {
+        "src": "assets/waves/enemies/bulwark/bulwark-1.png",
+        "width": 426,
+        "height": 265,
+        "id": "bulwark-1"
+      }
+    ],
+    "weaver": [
+      {
+        "src": "assets/waves/enemies/weaver/weaver-0.png",
+        "width": 374,
+        "height": 177,
+        "id": "weaver-0"
+      },
+      {
+        "src": "assets/waves/enemies/weaver/weaver-1.png",
+        "width": 374,
+        "height": 177,
+        "id": "weaver-1"
+      }
+    ],
+    "rift-manta": [
+      {
+        "src": "assets/waves/enemies/rift-manta/rift-manta-0.png",
+        "width": 180,
+        "height": 177,
+        "id": "rift-manta-0"
+      },
+      {
+        "src": "assets/waves/enemies/rift-manta/rift-manta-1.png",
+        "width": 180,
+        "height": 178,
+        "id": "rift-manta-1"
+      }
+    ],
+    "arc-lancer": [
+      {
+        "src": "assets/waves/enemies/arc-lancer/arc-lancer-0.png",
+        "width": 180,
+        "height": 81,
+        "id": "arc-lancer-0"
+      },
+      {
+        "src": "assets/waves/enemies/arc-lancer/arc-lancer-1.png",
+        "width": 180,
+        "height": 82,
+        "id": "arc-lancer-1"
+      }
+    ],
+    "null-sower": [
+      {
+        "src": "assets/waves/enemies/null-sower/null-sower-0.png",
+        "width": 420,
+        "height": 300,
+        "id": "null-sower-0"
+      },
+      {
+        "src": "assets/waves/enemies/null-sower/null-sower-1.png",
+        "width": 420,
+        "height": 300,
+        "id": "null-sower-1"
+      }
+    ],
+    "warden-anchor": [
+      {
+        "src": "assets/waves/enemies/warden-anchor/warden-anchor-0.png",
+        "width": 360,
+        "height": 440,
+        "id": "warden-anchor-0"
+      },
+      {
+        "src": "assets/waves/enemies/warden-anchor/warden-anchor-1.png",
+        "width": 360,
+        "height": 440,
+        "id": "warden-anchor-1"
+      }
+    ],
+    "x1x-leech": [
+      {
+        "src": "assets/waves/enemies/x1x-leech/x1x-leech-0.png",
+        "width": 420,
+        "height": 240,
+        "id": "x1x-leech-0"
+      },
+      {
+        "src": "assets/waves/enemies/x1x-leech/x1x-leech-1.png",
+        "width": 420,
+        "height": 240,
+        "id": "x1x-leech-1"
+      }
+    ],
+    "phase-halo": [
+      {
+        "src": "assets/waves/enemies/phase-halo/phase-halo-0.png",
+        "width": 240,
+        "height": 240,
+        "id": "phase-halo-0"
+      },
+      {
+        "src": "assets/waves/enemies/phase-halo/phase-halo-1.png",
+        "width": 240,
+        "height": 240,
+        "id": "phase-halo-1"
+      }
+    ],
+    "coil-viper": [
+      {
+        "src": "assets/waves/enemies/coil-viper/coil-viper-0.png",
+        "width": 360,
+        "height": 240,
+        "id": "coil-viper-0"
+      },
+      {
+        "src": "assets/waves/enemies/coil-viper/coil-viper-1.png",
+        "width": 360,
+        "height": 240,
+        "id": "coil-viper-1"
+      }
+    ],
+    "fork-hunter": [
+      {
+        "src": "assets/waves/enemies/fork-hunter/fork-hunter-0.png",
+        "width": 360,
+        "height": 220,
+        "id": "fork-hunter-0"
+      },
+      {
+        "src": "assets/waves/enemies/fork-hunter/fork-hunter-1.png",
+        "width": 360,
+        "height": 220,
+        "id": "fork-hunter-1"
+      }
+    ],
+    "orbit-razor": [
+      {
+        "src": "assets/waves/enemies/orbit-razor/orbit-razor-0.png",
+        "width": 240,
+        "height": 240,
+        "id": "orbit-razor-0"
+      },
+      {
+        "src": "assets/waves/enemies/orbit-razor/orbit-razor-1.png",
+        "width": 240,
+        "height": 240,
+        "id": "orbit-razor-1"
+      }
+    ]
+  },
+  "pickups": {
+    "shield-cell": [
+      {
+        "src": "assets/waves/pickups/shield-cell/shield-cell-0.png",
+        "width": 172,
+        "height": 180,
+        "id": "shield-cell-0"
+      },
+      {
+        "src": "assets/waves/pickups/shield-cell/shield-cell-1.png",
+        "width": 170,
+        "height": 180,
+        "id": "shield-cell-1"
+      }
+    ],
+    "overdrive": [
+      {
+        "src": "assets/waves/pickups/overdrive/overdrive-0.png",
+        "width": 180,
+        "height": 147,
+        "id": "overdrive-0"
+      },
+      {
+        "src": "assets/waves/pickups/overdrive/overdrive-1.png",
+        "width": 180,
+        "height": 148,
+        "id": "overdrive-1"
+      }
+    ],
+    "trident": [
+      {
+        "src": "assets/waves/pickups/trident/trident-0.png",
+        "width": 360,
+        "height": 216,
+        "id": "trident-0"
+      },
+      {
+        "src": "assets/waves/pickups/trident/trident-1.png",
+        "width": 360,
+        "height": 217,
+        "id": "trident-1"
+      }
+    ],
+    "seeker": [
+      {
+        "src": "assets/waves/pickups/seeker/seeker-0.png",
+        "width": 360,
+        "height": 203,
+        "id": "seeker-0"
+      },
+      {
+        "src": "assets/waves/pickups/seeker/seeker-1.png",
+        "width": 360,
+        "height": 204,
+        "id": "seeker-1"
+      }
+    ],
+    "lance": [
+      {
+        "src": "assets/waves/pickups/lance/lance-0.png",
+        "width": 360,
+        "height": 126,
+        "id": "lance-0"
+      },
+      {
+        "src": "assets/waves/pickups/lance/lance-1.png",
+        "width": 360,
+        "height": 126,
+        "id": "lance-1"
+      }
+    ]
+  },
+  "bosses": {
+    "forge-regent": [
+      {
+        "src": "assets/waves/bosses/forge-regent/forge-regent-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "forge-regent-1"
+      },
+      {
+        "src": "assets/waves/bosses/forge-regent/forge-regent-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "forge-regent-2"
+      },
+      {
+        "src": "assets/waves/bosses/forge-regent/forge-regent-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "forge-regent-3"
+      }
+    ],
+    "fold-harvester": [
+      {
+        "src": "assets/waves/bosses/fold-harvester/fold-harvester-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "fold-harvester-1"
+      },
+      {
+        "src": "assets/waves/bosses/fold-harvester/fold-harvester-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "fold-harvester-2"
+      },
+      {
+        "src": "assets/waves/bosses/fold-harvester/fold-harvester-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "fold-harvester-3"
+      }
+    ],
+    "relay-jaw": [
+      {
+        "src": "assets/waves/bosses/relay-jaw/relay-jaw-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "relay-jaw-1"
+      },
+      {
+        "src": "assets/waves/bosses/relay-jaw/relay-jaw-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "relay-jaw-2"
+      },
+      {
+        "src": "assets/waves/bosses/relay-jaw/relay-jaw-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "relay-jaw-3"
+      }
+    ],
+    "volt-cantor": [
+      {
+        "src": "assets/waves/bosses/volt-cantor/volt-cantor-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "volt-cantor-1"
+      },
+      {
+        "src": "assets/waves/bosses/volt-cantor/volt-cantor-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "volt-cantor-2"
+      },
+      {
+        "src": "assets/waves/bosses/volt-cantor/volt-cantor-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "volt-cantor-3"
+      }
+    ],
+    "kiln-matriarch": [
+      {
+        "src": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "kiln-matriarch-1"
+      },
+      {
+        "src": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "kiln-matriarch-2"
+      },
+      {
+        "src": "assets/waves/bosses/kiln-matriarch/kiln-matriarch-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "kiln-matriarch-3"
+      }
+    ],
+    "briar-surgeon": [
+      {
+        "src": "assets/waves/bosses/briar-surgeon/briar-surgeon-1.png",
+        "width": 714,
+        "height": 555,
+        "id": "briar-surgeon-1"
+      },
+      {
+        "src": "assets/waves/bosses/briar-surgeon/briar-surgeon-2.png",
+        "width": 714,
+        "height": 555,
+        "id": "briar-surgeon-2"
+      },
+      {
+        "src": "assets/waves/bosses/briar-surgeon/briar-surgeon-3.png",
+        "width": 714,
+        "height": 555,
+        "id": "briar-surgeon-3"
+      }
+    ]
+  }
+}

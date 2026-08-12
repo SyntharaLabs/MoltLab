@@ -1,0 +1,26 @@
+backup
+/cache
+*.sol
+*.rtf
+deploy.js
+hardhat.config.js
+tmp.txt
+progress.md
+smart-nft-game.html
+untitled folder
+workspace
+hatch_view.png
+preview.png
+
+# Consolidated by api/treasure/[action].js to stay within Vercel's function cap.
+api/treasure/claim.js
+api/treasure/confirm.js
+api/treasure/dig.js
+api/treasure/hide.js
+api/treasure/reset.js
+api/treasure/smash.js
+api/treasure/status.js
+api/treasure/tiles.js
+
+# Local regression evidence is not part of the deployed runtime.
+tests

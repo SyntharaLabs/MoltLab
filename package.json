@@ -1,0 +1,41 @@
+{
+  "name": "cyberpet-arena",
+  "version": "1.0.0",
+  "description": "Smart NFT Tamagotchi game on X1 blockchain",
+  "main": "index.js",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "test:integration": "node --test test/*.test.js test/*.test.mjs",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network x1_testnet",
+    "deploy:mainnet": "hardhat run scripts/deploy.js --network x1",
+    "verify": "hardhat verify --network x1",
+    "node": "hardhat node",
+    "start": "python3 -m http.server 8000"
+  },
+  "keywords": [
+    "nft",
+    "smart-nft",
+    "blockchain",
+    "x1",
+    "tamagotchi",
+    "pokemon",
+    "gaming",
+    "web3"
+  ],
+  "author": "CyberPet Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.4"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.1",
+    "@solana/spl-token": "^0.4.14",
+    "@solana/web3.js": "^1.98.4",
+    "@supabase/supabase-js": "^2.99.2",
+    "dotenv": "^16.3.1",
+    "pg": "8.22.0",
+    "tweetnacl": "^1.0.3"
+  }
+}
