@@ -35,8 +35,8 @@ test('post-launch burned amount is derived exactly from the 500M baseline', () =
 
 test('page uses the requested label, chain endpoint, and five-minute refresh', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, />Global AGI burned</);
-  assert.match(html, /Global AGI burned<\/span><span id="agiGlobal" style="font-size:\.82rem;font-weight:800/);
+  assert.match(html, />All post-launch AGI burned</);
+  assert.match(html, /All post-launch AGI burned<\/span><span id="agiGlobal" style="font-size:\.82rem;font-weight:800/);
   assert.doesNotMatch(html, /id="agiGlobal"[^>]*>—<\/span><span[^>]*>AGI<\/span>/);
   assert.doesNotMatch(html, /id="agiGlobal2"[^>]*>—<\/span> AGI/);
   assert.doesNotMatch(html, /id="runnerAgiGlobal"[^>]*>—<\/span> AGI/);

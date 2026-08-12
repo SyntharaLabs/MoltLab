@@ -24,13 +24,13 @@ test('global X1X endpoint reads cumulative program minted and cross-checks suppl
   assert.throws(() => api.resolveX1xMintedRaw(null, 17_640_641_000_000_000n));
 });
 
-test('Global X1X minted is adjacent to Global AGI burned and does not start at zero', () => {
+test('MoltLab games X1X minted is adjacent to post-launch AGI burned and does not start at zero', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const agi = html.indexOf('id="agiBurnChip"');
   const x1x = html.indexOf('id="x1xMintChip"');
   assert.ok(agi >= 0 && x1x > agi);
   assert.ok(x1x - agi < 2200, 'X1X counter should be immediately adjacent to AGI counter');
-  assert.match(html, />Global X1X minted</);
+  assert.match(html, />X1X minted through MoltLab games</);
   assert.match(html, /id="x1xGlobal"[^>]*>—<\/span>/);
   assert.doesNotMatch(html, /id="x1xGlobal"[^>]*>0<\/span>/);
 });
