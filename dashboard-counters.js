@@ -8,6 +8,12 @@
     return Number.isFinite(n) && n > 0 ? n : 0;
   }
 
+  function formatCounterValue(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return '0';
+    return number.toLocaleString('en-US', { maximumFractionDigits: 9 });
+  }
+
   function aggregateAgiBurnStats(moltlingRows, runnerScores, walletAddress, chainGlobalBurned) {
     const moltlabByWallet = new Map();
     for (const row of Array.isArray(moltlingRows) ? moltlingRows : []) {
@@ -92,5 +98,5 @@
     return { start, stop, refreshNow: tick };
   }
 
-  return { aggregateAgiBurnStats, createCounterRefreshController };
+  return { aggregateAgiBurnStats, createCounterRefreshController, formatCounterValue };
 });

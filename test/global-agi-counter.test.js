@@ -6,6 +6,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const counters = require(path.join(root, 'dashboard-counters.js'));
 
+test('paired game counter preserves the fractional AGI needed for the exact 1:10 display', () => {
+  assert.equal(counters.formatCounterValue(3_525_060.9), '3,525,060.9');
+  assert.equal(counters.formatCounterValue(35_250_609), '35,250,609');
+});
+
 const moltlings = [
   { owner_wallet: 'mainnet:WalletA', agi_burned: 100 },
   { owner_wallet: 'mainnet:WalletA', agi_burned: 90 },
@@ -26,17 +31,18 @@ test('tracked app total remains a safe fallback when chain total is unavailable'
   assert.equal(stats.globalSource, 'app-databases-fallback');
 });
 
-test('post-launch burned amount is derived exactly from the 500M baseline', () => {
+test('MoltLab game burn amount is read from the shared reward-program state', () => {
   const api = require(path.join(root, 'api', 'global-agi-burned.js'));
-  assert.equal(api.POST_LAUNCH_SUPPLY_RAW.toString(), '500000000000000000');
-  assert.equal(api.burnedFromSupplyRaw('462401683496884883'), '37598316.503115117');
-  assert.throws(() => api.burnedFromSupplyRaw('500000000000000001'));
+  assert.equal(api.MOLTLAB_REWARD_STATE, '5Har2Phjkr4geSchiQLcMMw7Y913srUwnfN8Ks3v41Sv');
+  const account = Buffer.alloc(161);
+  account.writeBigUInt64LE(3_525_060_900_000_000n, api.TOTAL_AGI_BURNED_OFFSET);
+  assert.equal(api.programBurnedRawFromBase64(account.toString('base64')).toString(), '3525060900000000');
 });
 
-test('page uses the requested label, chain endpoint, and five-minute refresh', () => {
+test('page labels the paired MoltLab game burn counter and refreshes every five minutes', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(html, />All post-launch AGI burned</);
-  assert.match(html, /All post-launch AGI burned<\/span><span id="agiGlobal" style="font-size:\.82rem;font-weight:800/);
+  assert.match(html, />AGI burned through MoltLab games</);
+  assert.match(html, /AGI burned through MoltLab games<\/span><span id="agiGlobal" style="font-size:\.82rem;font-weight:800/);
   assert.doesNotMatch(html, /id="agiGlobal"[^>]*>—<\/span><span[^>]*>AGI<\/span>/);
   assert.doesNotMatch(html, /id="agiGlobal2"[^>]*>—<\/span> AGI/);
   assert.doesNotMatch(html, /id="runnerAgiGlobal"[^>]*>—<\/span> AGI/);
