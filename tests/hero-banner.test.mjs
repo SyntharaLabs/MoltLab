@@ -8,18 +8,21 @@ import { createHash } from 'node:crypto';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = dirname(here);
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const banner = readFileSync(join(root, 'img', 'moltlab-hero-banner.jpg'));
+const banner = readFileSync(join(root, 'img', 'moltlab-world-banner.png'));
 
-test('MoltLab hero uses the exact responsive banner and removes the old text hero', () => {
+test('MoltLab hero uses the supplied Moltlings world banner responsively', () => {
   assert.match(html, /<header class="moltlab-hero" aria-label="MoltLab">/);
-  assert.match(html, /src="\/img\/moltlab-hero-banner\.jpg"/);
-  assert.match(html, /width="2380" height="912"/);
-  assert.match(html, /\.moltlab-hero\{[^}]*height:clamp\(250px,24vw,350px\)/s);
-  assert.match(html, /\.moltlab-hero__image\{[^}]*object-fit:cover;object-position:center 64%/s);
-  assert.match(html, /@media\(max-width:480px\)\{[^}]*\.moltlab-hero[^}]*49vw[^}]*\}[^}]*\.moltlab-hero__image\{object-fit:contain;object-position:center\}/s);
-  assert.match(html, /\.moltlab-hero::before\{[^}]*moltlab-hero-banner\.jpg[^}]*blur\(28px\)/s);
-  assert.match(html, /linear-gradient\(180deg,[^}]*rgba\(8,12,24,\.92\)/s);
-  assert.doesNotMatch(html, /Hatch · Nurture · Battle on X1 Chain/);
-  assert.ok(banner.length > 400_000, 'banner asset should be the accepted 2x high-resolution source');
-  assert.equal(createHash('sha256').update(banner).digest('hex'), '3f19078dcfc3250e84231fb490b0a8183f5fc5e1086e7ae2b2bc600c72c247f9');
+  assert.match(html, /src="\/img\/moltlab-world-banner\.png"/);
+  assert.match(html, /width="4600" height="1150"/);
+  assert.match(html, /\.moltlab-hero\{[^}]*height:clamp\(230px,25vw,460px\)/s);
+  assert.match(html, /\.moltlab-hero__image\{[^}]*object-fit:cover;object-position:center/s);
+  assert.match(html, /@media\(max-width:768px\)\{[^}]*\.moltlab-hero[^}]*25vw[^}]*\}[^}]*\.moltlab-hero__image\{object-fit:contain;object-position:center\}/s);
+  assert.match(html, /\.moltlab-hero::before\{[^}]*moltlab-world-banner\.png[^}]*blur\(28px\)/s);
+  assert.ok(banner.length > 5_000_000, 'banner asset should be the exact supplied high-resolution PNG');
+  assert.equal(createHash('sha256').update(banner).digest('hex'), '42e3f7ca98dff634c55ada887898db3a6db5a5928f07341705bb4b93dcf0647c');
+});
+
+test('MoltLab footer links to X1 BEES and the AGI Telegram', () => {
+  assert.match(html, /href="https:\/\/x1bees\.vercel\.app\/"[^>]*>X1 BEES ↗<\/a>/);
+  assert.match(html, /href="https:\/\/t\.me\/AGI_on_X1"[^>]*>AGI Telegram ↗<\/a>/);
 });
