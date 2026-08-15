@@ -20,6 +20,8 @@
     ? Object.getOwnPropertyDescriptor(SharedArrayBuffer.prototype, 'byteLength').get
     : null;
   const typedArraySet = HostUint8Array.prototype.set;
+  const hostBtoa = typeof btoa === 'function' ? btoa : null;
+  const stringFromCharCode = String.fromCharCode;
 
   function childFor(frame) {
     try {
@@ -115,6 +117,20 @@
       }
       return args;
     };
+    const normalizeX1MessageSignature = value => {
+      if (kind !== 'x1Wallet') return value;
+      let candidate = value;
+      let topLevelTag;
+      try { topLevelTag = safeApply(typedArrayTagGetter, value, []); } catch {}
+      if (topLevelTag !== 'Uint8Array') candidate = value?.signature;
+      const bytes = copyX1BytesToHostRealm(candidate);
+      if (!(bytes instanceof HostUint8Array) || bytes.byteLength !== 64 || !hostBtoa) return value;
+      let binary = '';
+      for (let index = 0; index < bytes.byteLength; index += 1) {
+        binary += safeApply(stringFromCharCode, String, [bytes[index]]);
+      }
+      return { signature: safeApply(hostBtoa, globalThis, [binary]) };
+    };
     const assertCurrent = () => {
       if (typeof isCurrent === 'function' && !isCurrent(provider, accountText)) {
         throw new Error('MoltLab wallet changed. Reconnect Nova Grid before approving.');
@@ -139,7 +155,11 @@
       disconnect: async () => undefined,
       signTransaction: function (...args) { return callNative('signTransaction', args); },
       signAllTransactions: function (...args) { return callNative('signAllTransactions', args); },
-      signMessage: function (...args) { return callNative('signMessage', args); },
+      signMessage: async function (...args) {
+        const result = await callNative('signMessage', args);
+        assertCurrent();
+        return normalizeX1MessageSignature(result);
+      },
       request: function (params, ...rest) {
         if (params && params.method === 'connect') return Promise.resolve({ publicKey: account });
         return callNative('request', [params, ...rest]);

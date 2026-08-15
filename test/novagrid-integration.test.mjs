@@ -71,6 +71,7 @@ test('desktop lazily embeds packaged NovaGrid once with bounded loading and reco
 });
 
 test('NovaGrid bridge is path-scoped, inert on install, and preserves provider-specific signing contracts', async () => {
+  assert.match(source, /novagrid-bridge\.js\?v=novagrid-bridge-v2/);
   assert.match(bridgeSource, /\/novagrid\//);
   assert.doesNotMatch(bridgeSource, /\.click\s*\(/);
   const bridge = require('../novagrid-bridge.js');
@@ -81,7 +82,10 @@ test('NovaGrid bridge is path-scoped, inert on install, and preserves provider-s
     connect() { calls.push(['connect']); },
     request() { calls.push(['request']); },
     async signTransaction(payload) { calls.push(['signTransaction', this, payload]); return payload; },
-    async signMessage(payload) { calls.push(['signMessage', this, payload]); return payload; },
+    async signMessage(payload) {
+      calls.push(['signMessage', this, payload]);
+      return { signature: Uint8Array.from({ length: 64 }, (_, index) => index) };
+    },
     on() {}, off() {},
   };
 
@@ -104,6 +108,15 @@ test('NovaGrid bridge is path-scoped, inert on install, and preserves provider-s
   assert.ok(calls[0][2] instanceof Uint8Array);
   assert.deepEqual(Array.from(calls[0][2]), [1,2,3]);
   assert.notEqual(calls[0][2], foreign);
+
+  const signedMessage = await x1Child.x1Wallet.signMessage(foreign);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1][1], native);
+  assert.ok(calls[1][2] instanceof Uint8Array);
+  assert.deepEqual(Array.from(calls[1][2]), [1,2,3]);
+  assert.deepEqual(signedMessage, {
+    signature: Buffer.from(Uint8Array.from({ length: 64 }, (_, index) => index)).toString('base64'),
+  });
 });
 
 test('NovaGrid bridge revokes only its own provider and blocks stale wallet use', () => {
