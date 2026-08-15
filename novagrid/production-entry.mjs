@@ -15,6 +15,7 @@ function loadPinnedWeb3(root){
 export async function bootstrapProduction(root=globalThis){
   const config=Object.freeze({...PRODUCTION_CONFIG,...(root.__NOVA_GRID_RUNTIME__||{})});
   if(!runtimeCapabilityEnabled(root,config))return null;
+  root.__NOVA_GRID_RUNTIME__=config;
   const web3=await loadPinnedWeb3(root);
   const preparer=await import('./settlement-prepare.browser.mjs?v=direct-claim-run-v20');
   const adapters=createProductionAdapters({root,web3,preparer,config});

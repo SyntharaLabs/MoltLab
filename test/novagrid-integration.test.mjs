@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
-import { requirePinnedVerifierApiBase } from '../novagrid/browser-production.mjs';
+import { PRODUCTION_CONFIG, requirePinnedVerifierApiBase } from '../novagrid/browser-production.mjs';
 
 const root = new URL('../', import.meta.url);
 const source = await readFile(new URL('index.html', root), 'utf8');
 const readOptional = path => readFile(new URL(path, root), 'utf8').catch(() => '');
 const bridgeSource = await readOptional('novagrid-bridge.js');
 const childIndex = await readOptional('novagrid/index.html');
+const productionEntry = await readOptional('novagrid/production-entry.mjs');
 const require = createRequire(import.meta.url);
 
 function between(text, start, end) {
@@ -127,7 +128,7 @@ test('mobile CSS prevents a NovaGrid iframe flash before top-level routing', () 
 
 test('packaged child preserves current NovaGrid v20 identity and remains inert on load', () => {
   assert.match(childIndex, /direct-claim-run-v20/);
-  assert.match(childIndex, /production-entry\.mjs\?v=direct-claim-run-v20/);
+  assert.match(childIndex, /production-entry\.mjs\?v=direct-claim-run-v20-embedfix1/);
   assert.doesNotMatch(childIndex, /autoconnect|auto-connect|\.click\(\)/i);
 });
 
@@ -151,4 +152,23 @@ test('packaged NovaGrid pins MoltLab to the exact canonical verifier endpoint', 
     () => requirePinnedVerifierApiBase({ location: { origin: 'https://preview.example' } }, 'https://novagridx1.vercel.app/api/novagrid/v1', config),
     /host origin/i,
   );
+});
+
+test('embedded production bootstrap publishes its exact runtime capability before any async work', () => {
+  const bootstrap = between(productionEntry, 'export async function bootstrapProduction', '\n}\n\nbootstrapProduction');
+  const capabilityGate = bootstrap.indexOf('runtimeCapabilityEnabled(root,config)');
+  const publish = bootstrap.indexOf('root.__NOVA_GRID_RUNTIME__=config');
+  const firstAwait = bootstrap.indexOf('await ');
+  assert.ok(capabilityGate >= 0, 'production capability gate missing');
+  assert.ok(publish > capabilityGate, 'runtime capability must be published only after the exact-origin gate');
+  assert.ok(firstAwait < 0 || publish < firstAwait, 'the UI runtime gate must be configured before wallet interaction can race bootstrap');
+
+  const expectationSource = between(childIndex, 'function rewardRuntimeExpectedHere', 'function clearSettlementAutoRecovery');
+  const expected = Function(`${expectationSource}; return rewardRuntimeExpectedHere;`)();
+  assert.equal(expected({ origin: 'https://moltlab.vercel.app', configuredOrigin: PRODUCTION_CONFIG.productionOrigin }), true);
+  assert.equal(expected({ origin: 'https://preview.example', configuredOrigin: PRODUCTION_CONFIG.productionOrigin }), false);
+});
+
+test('embedded NovaGrid keeps canonical presentation without a MoltLab-only child banner', () => {
+  assert.doesNotMatch(childIndex, /moltlab-banner|moltlab-nova-grid-banner\.jpg/);
 });
