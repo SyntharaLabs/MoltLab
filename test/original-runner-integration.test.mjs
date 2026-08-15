@@ -30,7 +30,7 @@ test('Runner is visibly and internally ordered between Village and Reloaded', ()
   assert.ok(village >= 0 && original > village && reloaded > original);
   assert.match(source.slice(original, reloaded), />RUNNER<\/button>/);
   assert.match(source.slice(reloaded, source.indexOf('</button>', reloaded) + 9), /> RELOADED<\/button>/);
-  assert.match(source, /'world','originalrunner','runner'/);
+  assert.match(source, /'world','novagrid','originalrunner','runner'/);
 });
 
 test('phones navigate top-level to canonical MoltRunner before creating an iframe', () => {

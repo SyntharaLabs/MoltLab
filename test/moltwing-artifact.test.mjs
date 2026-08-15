@@ -5,7 +5,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join, relative, resolve } from "node:path";
 
-const BASELINE = "de3e41ae628b11aee5cd57db2facfa518aa49930";
+const BASELINE = "bac5ac32be3b8055db7d595957f00c12264e4db9";
 const ORIGINAL_ALLOWLIST = new Set([
   ".gitignore",
   ".vercelignore",
@@ -13,6 +13,8 @@ const ORIGINAL_ALLOWLIST = new Set([
   "package.json",
   "package-lock.json",
   "vercel.json",
+  "test/moltwing-artifact.test.mjs",
+  "test/original-runner-integration.test.mjs",
 ]);
 
 function u32(value) { const out = Buffer.alloc(4); out.writeUInt32BE(value); return out; }

@@ -17,6 +17,7 @@ if(typeof window.Buffer==='undefined'){
 <script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
 <script src="/dashboard-counters.js"></script>
 <script src="/original-runner-bridge.js?v=original-runner-x1-realm-v2"></script>
+<script src="/novagrid-bridge.js?v=novagrid-bridge-v1"></script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
 <style>
 :root{
@@ -888,6 +889,8 @@ button,a,.btl-card,.act-btn{touch-action:manipulation}
 .is-mobile #sec-moltman { padding: 0 0 8px 0 !important; }
 /* Original Runner phones use the canonical standalone mobile wallet flow. */
 .is-mobile #sec-originalrunner { display: none !important; }
+/* NovaGrid phones route to the canonical top-level mobile wallet flow. */
+.is-mobile #sec-novagrid { display: none !important; }
 /* MoltWing phones use the proven standalone top-level wallet flow. */
 .is-mobile #sec-moltwing { display: none !important; }
 /* MoltBrick mobile — hide chrome, full height game */
@@ -1384,6 +1387,7 @@ input:focus,select:focus,textarea:focus{
   <button class="tab-btn tip-bottom"        onclick="showTab('shop')"    id="tab-shop" data-tip="Buy food, gear & class upgrades">SHOP</button>
   <button class="tab-btn tip-bottom"        onclick="showTab('battle')"  id="tab-battle" data-tip="Battle solo to earn XP or fight players for XNT">BATTLE</button>
   <button class="tab-btn tip-bottom"        onclick="showTab('world')" id="tab-world" data-tip="Explore Molt Village with your Moltling">🌍 VILLAGE</button>
+  <button class="tab-btn tip-bottom"        onclick="showTab('novagrid')" id="tab-novagrid" data-tip="Play Nova Grid — phones open the full mobile game">🌌 NOVA GRID</button>
   <button class="tab-btn tip-bottom"        onclick="showTab('originalrunner')" id="tab-originalrunner" data-tip="Play the original MoltRunner — phones open the full mobile game">RUNNER</button>
   <button class="tab-btn tip-bottom"        onclick="showTab('runner')" id="tab-runner" data-tip="Play MoltRunner Reloaded — burn AGI, mint X1X"><canvas id="tabRunnerMolt" width="18" height="18" style="vertical-align:middle;margin-right:3px;image-rendering:pixelated"></canvas> RELOADED</button>
   <button class="tab-btn tip-bottom"        onclick="showTab('gunner')" id="tab-gunner" data-tip="Play MoltGunner — Contra-style run & gun, burn AGI, mint X1X">🔫 GUNNER</button>
@@ -1594,6 +1598,48 @@ input:focus,select:focus,textarea:focus{
   <div class="sec" id="sec-leaders">
     <div class="sh"><h2 class="ty">LEADERBOARD</h2><p class="tm">Ranked by power &amp; win rate. <span class="info-i" data-tip="Power = level + stats + equipped gear. Win rate shows battle record.">i</span></p></div>
     <div id="leaderContent"></div>
+  </div>
+
+  <!-- NOVAGRID -->
+  <div class="sec" id="sec-novagrid" style="max-width:none;margin:0 -24px;padding:0 24px">
+    <div class="sh" style="max-width:1300px;margin:0 auto 10px;display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div>
+        <h2 class="ty" style="margin-bottom:2px">🌌 NOVA GRID</h2>
+        <p class="tm" style="font-size:.68rem">Survive the grid · Burn AGI · Mint X1X · Waves 1–100</p>
+      </div>
+      <a href="https://novagridx1.vercel.app/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;min-height:40px;padding:8px 13px;border-radius:9px;border:1px solid rgba(0,212,255,.3);background:rgba(0,212,255,.08);color:var(--cyan);text-decoration:none;font-size:.72rem;font-weight:800;letter-spacing:.04em">OPEN STANDALONE ↗</a>
+    </div>
+    <div style="max-width:1300px;margin:0 auto 8px;display:flex;align-items:center;gap:9px;padding:8px 12px;border-radius:10px;background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(164,125,255,.06));border:1px solid rgba(0,212,255,.18);font-size:.7rem;color:var(--muted);flex-wrap:wrap">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)"></span>
+      <strong style="color:#d9fbff">Desktop embed</strong>
+      <span>Connect once in MoltLab, then Nova Grid recognizes the same selected X1 Wallet or Backpack account.</span>
+      <span style="margin-left:auto;color:rgba(0,212,255,.75)">Phones open the full mobile site automatically.</span>
+    </div>
+    <div id="novagridWrap" style="position:relative;width:100%;max-width:1300px;margin:0 auto;border-radius:14px;overflow:hidden;border:1px solid rgba(0,212,255,.28);background:#050810;box-shadow:0 18px 55px rgba(0,0,0,.35),0 0 34px rgba(0,212,255,.08)">
+      <div id="novagridLoading" style="position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at center,rgba(10,28,54,.96),rgba(5,8,16,.98));color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:.05em">
+        <span style="font-size:1.15rem;animation:fl 1.2s ease-in-out infinite">🌌</span> LOADING NOVA GRID…
+      </div>
+      <div id="novagridWalletGate" style="position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,16,.88);backdrop-filter:blur(7px)">
+        <div style="text-align:center;max-width:440px">
+          <div style="font-size:1.55rem;margin-bottom:8px">👛</div>
+          <div style="font-family:'Outfit',sans-serif;font-size:1rem;font-weight:800;color:#fff;margin-bottom:5px">Connect your MoltLab wallet to play</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:14px">Nova Grid will use the same explicitly selected X1 Wallet or Backpack account. No automatic approval, signing, or transaction.</div>
+          <button class="btn btn-primary" onclick="connectWallet()" style="min-height:44px">CONNECT WALLET</button>
+        </div>
+      </div>
+      <div id="novagridError" style="position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,8,16,.96)">
+        <div style="text-align:center;max-width:460px">
+          <div style="font-size:1.5rem;margin-bottom:8px">⚠️</div>
+          <div style="font-weight:800;color:#fff;margin-bottom:5px">Nova Grid did not finish loading</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:14px">Retry the embedded game, or open the canonical standalone site.</div>
+          <div style="display:flex;justify-content:center;gap:9px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="retryNovaGrid()">RETRY</button>
+            <a href="https://novagridx1.vercel.app/" target="_blank" rel="noopener noreferrer" class="btn btn-cyan" style="text-decoration:none;display:inline-flex;align-items:center">OPEN STANDALONE ↗</a>
+          </div>
+        </div>
+      </div>
+      <iframe id="novagridFrame" src="about:blank" style="width:100%;height:820px;border:none;display:block;background:#050810" allow="fullscreen; screen-wake-lock" allowfullscreen title="Nova Grid"></iframe>
+    </div>
   </div>
 
   <!-- ORIGINAL RUNNER -->
@@ -2653,6 +2699,7 @@ function bindAccountChanged(p) {
     saveState();
     refreshBalances();
     updateWUI();
+    syncNovaGridWalletBridge();
     syncOriginalRunnerWalletBridge();
     syncMoltwingWalletBridge();
 
@@ -2749,6 +2796,7 @@ function disconnectWallet() {
   if (_walletProvider) { try { _walletProvider.disconnect(); } catch(e) {} }
   _walletProvider = null;
   _walletPubkey = null;
+  syncNovaGridWalletBridge();
   syncOriginalRunnerWalletBridge();
   syncMoltwingWalletBridge();
   _accountChangedBound = false;
@@ -2944,6 +2992,7 @@ async function connectWallet() {
 
       updateWUI();
       document.getElementById('disconnectBtn').style.display = 'inline-block';
+      syncNovaGridWalletBridge();
       syncOriginalRunnerWalletBridge();
       syncMoltwingWalletBridge();
 
@@ -7089,10 +7138,124 @@ function syncEquippedItems(pet){
 /* ══════════════════════════════════════════════════════════════
    TABS + RENDERING
 ══════════════════════════════════════════════════════════════ */
-const _TAB_ORDER = ['hatch','mypets','nurture','shop','battle','leaders','world','originalrunner','runner','gunner','moltman','moltwing','moltbrick'];
+const _TAB_ORDER = ['hatch','mypets','nurture','shop','battle','leaders','world','novagrid','originalrunner','runner','gunner','moltman','moltwing','moltbrick'];
+const NOVAGRID_STANDALONE_URL = 'https://novagridx1.vercel.app/';
 const ORIGINAL_RUNNER_STANDALONE_URL = 'https://moltrunner.vercel.app/';
 const MOLTWING_STANDALONE_URL = 'https://moltwing.vercel.app/';
+let _novaGridLoadTimer = null;
 let _originalRunnerLoadTimer = null;
+
+function syncNovaGridWalletBridge(){
+  const frame = document.getElementById('novagridFrame');
+  if(!frame || frame.getAttribute('src') === 'about:blank') return;
+  const bridge = window.MoltLabNovaGridBridge;
+  const gate = document.getElementById('novagridWalletGate');
+  if(!bridge){ if(gate) gate.style.display = 'flex'; return; }
+  const connected = !!(_walletProvider && _walletPubkey && G.wallet?.connected);
+  if(!connected){
+    bridge.revokeNovaGridBridge(frame);
+    if(gate) gate.style.display = 'flex';
+    return;
+  }
+  const kind = originalRunnerProviderKind(_walletProvider);
+  const accountText = _walletPubkey.toString();
+  const installed = kind && bridge.installNovaGridBridge({
+    frame,
+    hostOrigin: window.location.origin,
+    provider: _walletProvider,
+    account: _walletPubkey,
+    kind,
+    connected: true,
+    isCurrent: (provider, account) => provider === _walletProvider && !!G.wallet?.connected && _walletPubkey?.toString() === account,
+  });
+  let hasDirectWallet = false;
+  try { hasDirectWallet = !!(kind && frame.contentWindow?.[kind]); } catch(e){}
+  if(gate) gate.style.display = installed || hasDirectWallet ? 'none' : 'flex';
+}
+
+function isNovaGridPhone(){
+  const identity = `${navigator.userAgent || ''} ${navigator.platform || ''}`;
+  const isWindows = /Windows|Win32|Win64/i.test(identity);
+  if(isWindows) return false;
+  return /iPhone|iPad|iPod|Android/i.test(identity)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    || navigator.userAgentData?.mobile === true;
+}
+
+function showNovaGridLoadError(){
+  const loading = document.getElementById('novagridLoading');
+  const error = document.getElementById('novagridError');
+  if(loading) loading.style.display = 'none';
+  if(error) error.style.display = 'flex';
+}
+
+function sizeNovaGridFrame(){
+  const frame = document.getElementById('novagridFrame');
+  if(!frame) return;
+  const width = frame.getBoundingClientRect().width || frame.offsetWidth;
+  if(width <= 0) return;
+  const estimatedHeight = Math.round(width / 1.55);
+  let contentHeight = 0;
+  try { contentHeight = frame.contentWindow?.document?.documentElement?.scrollHeight || 0; } catch(e){}
+  frame.style.height = Math.max(720, Math.min(980, Math.max(estimatedHeight, contentHeight + 2))) + 'px';
+}
+
+function armNovaGridFocusRecovery(frame){
+  try {
+    const child = frame.contentWindow;
+    const doc = child?.document;
+    if(!child || !doc || frame.dataset.focusRecoveryArmed === 'true') return;
+    const restore = function(){
+      try {
+        const canvas = doc.getElementById('cv');
+        if(canvas) canvas.tabIndex = -1;
+        child.focus();
+        canvas?.focus({ preventScroll: true });
+      } catch(e){}
+    };
+    doc.addEventListener('pointerdown', restore, true);
+    frame.dataset.focusRecoveryArmed = 'true';
+  } catch(e){}
+}
+
+function loadNovaGrid(){
+  const frame = document.getElementById('novagridFrame');
+  const loading = document.getElementById('novagridLoading');
+  const error = document.getElementById('novagridError');
+  if(!frame || frame.getAttribute('src') !== 'about:blank') return;
+  if(loading) loading.style.display = 'flex';
+  if(error) error.style.display = 'none';
+  clearTimeout(_novaGridLoadTimer);
+  _novaGridLoadTimer = setTimeout(showNovaGridLoadError, 12000);
+  frame.onerror = showNovaGridLoadError;
+  frame.onload = function(){
+    clearTimeout(_novaGridLoadTimer);
+    if(loading) loading.style.display = 'none';
+    if(error) error.style.display = 'none';
+    syncNovaGridWalletBridge();
+    armNovaGridFocusRecovery(frame);
+    sizeNovaGridFrame();
+  };
+  frame.src = '/novagrid/?embedded=moltlab';
+}
+
+function retryNovaGrid(){
+  const frame = document.getElementById('novagridFrame');
+  if(!frame) return;
+  window.MoltLabNovaGridBridge?.revokeNovaGridBridge(frame);
+  delete frame.dataset.focusRecoveryArmed;
+  frame.src = 'about:blank';
+  setTimeout(loadNovaGrid, 50);
+}
+
+function clearNovaGridInput(){
+  try {
+    const child = document.getElementById('novagridFrame')?.contentWindow;
+    if(!child) return;
+    child.dispatchEvent(new child.Event('blur'));
+    ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].forEach(key => child.document.dispatchEvent(new child.KeyboardEvent('keyup',{key})));
+  } catch(e){}
+}
 
 function originalRunnerProviderKind(provider){
   const x1Providers = [window.x1Wallet, window.x1wallet, window.x1, window.solana?.isX1Wallet || window.solana?.isX1 ? window.solana : null].filter(Boolean);
@@ -7512,6 +7675,10 @@ function showTab(n, skipHistory){
     toast('🏃 Finish your MoltRunner run first!','yellow');
     return;
   }
+  if(n==='novagrid' && isNovaGridPhone()){
+    window.location.assign(NOVAGRID_STANDALONE_URL);
+    return;
+  }
   if(n==='originalrunner' && isOriginalRunnerPhone()){
     window.location.assign(ORIGINAL_RUNNER_STANDALONE_URL);
     return;
@@ -7535,6 +7702,8 @@ function showTab(n, skipHistory){
   if (n === 'runner' && _prevTab !== 'runner') {
     resumeRunnerIframe();
   }
+  if (_prevTab === 'novagrid' && n !== 'novagrid') clearNovaGridInput();
+  if (n === 'novagrid' && _prevTab !== 'novagrid') sizeNovaGridFrame();
   if (_prevTab === 'originalrunner' && n !== 'originalrunner') clearOriginalRunnerInput();
   if (n === 'originalrunner' && _prevTab !== 'originalrunner') sizeOriginalRunnerFrame();
   if (_prevTab === 'moltwing' && n !== 'moltwing') pauseMoltwingIframe();
@@ -7558,6 +7727,16 @@ function showTab(n, skipHistory){
   if(n==='battle') renderBattle();
   if(n==='leaders')renderLeaderboard();
   if(n==='spectate')renderSpectateLobby();
+  if(n==='novagrid'){
+    const frame = document.getElementById('novagridFrame');
+    sizeNovaGridFrame();
+    if(!window._novaGridResizeListener){
+      window._novaGridResizeListener = function(){ if(window._currentTab==='novagrid') sizeNovaGridFrame(); };
+      window.addEventListener('resize', window._novaGridResizeListener);
+    }
+    if(frame && frame.getAttribute('src') === 'about:blank') loadNovaGrid();
+    else if(frame) syncNovaGridWalletBridge();
+  }
   if(n==='originalrunner'){
     const frame = document.getElementById('originalRunnerFrame');
     sizeOriginalRunnerFrame();

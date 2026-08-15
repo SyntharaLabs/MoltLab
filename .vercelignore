@@ -22,5 +22,10 @@ api/treasure/smash.js
 api/treasure/status.js
 api/treasure/tiles.js
 
-# Local regression evidence is not part of the deployed runtime.
-tests
+# Local regression evidence and dependencies are not part of the deployed runtime.
+/test
+/tests
+/node_modules
+/.git
+/.vercel
+.env*
