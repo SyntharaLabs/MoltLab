@@ -58,7 +58,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .app{position:relative;z-index:1}
 
 /* ═══ CINEMATIC HERO BANNER ═══ */
-.moltlab-hero{position:relative;isolation:isolate;overflow-x:hidden;overflow-y:auto;width:100%;height:clamp(115px,12.5vw,230px);
+.moltlab-hero{display:none;} /* removed — single Molty banner now */
+.moltlab-hero-legacy{position:relative;isolation:isolate;overflow-x:hidden;overflow-y:auto;width:100%;height:clamp(115px,12.5vw,230px);
   padding:0;text-align:center;background:#030711;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(0,212,255,.38) rgba(3,7,17,.35);-webkit-overflow-scrolling:touch}
 .moltlab-hero::-webkit-scrollbar{width:7px}
 .moltlab-hero::-webkit-scrollbar-track{background:rgba(3,7,17,.35)}
@@ -826,8 +827,7 @@ button,a,.btl-card,.act-btn{touch-action:manipulation}
   #liveQueuePill span:first-child{width:6px;height:6px}
 
   /* Network banner — shorter on mobile */
-  #networkBanner{font-size:.6rem;height:24px!important}
-  #networkBanner span{font-size:.6rem!important;line-height:24px!important}
+  #networkBanner{height:min(110px,28vw)!important}
 
   /* Nurture viewer — tighter */
   #nViewer{min-height:200px!important;max-height:280px!important}
@@ -1211,12 +1211,14 @@ input:focus,select:focus,textarea:focus{
   box-shadow:0 0 30px rgba(0,212,255,.15),0 0 60px rgba(0,212,255,.06)!important;
 }
 </style>
+<style>
+/* Molty banner replaces ticker + wallet-install toast */
+#walletInstallBanner { display:none !important; }
+</style>
 </head>
 <body>
 <div id="sf"></div>
-<div id="networkBanner" style="padding:0;position:sticky;top:0;z-index:100;overflow:hidden;display:flex;align-items:center">
-  <div id="marqueeTrack" style="display:flex;white-space:nowrap;will-change:transform"></div>
-</div>
+<div id="networkBanner" style="height:120px;position:sticky;top:0;z-index:100;background:url('/img/molty-banner.jpg') center/cover no-repeat #050510"></div>
 <style>@keyframes testnetSlide{0%{background-position:0% 50%}100%{background-position:200% 50%}}
 @keyframes burnFlicker{0%{transform:scale(1) rotate(-3deg);filter:drop-shadow(0 0 4px #ff6600)}100%{transform:scale(1.18) rotate(4deg);filter:drop-shadow(0 0 10px #ff3300) brightness(1.3)}}
 @keyframes burnPop{0%{transform:scale(1)}40%{transform:scale(1.35);color:#ffdd00}100%{transform:scale(1)}}
@@ -1264,6 +1266,7 @@ input:focus,select:focus,textarea:focus{
 </style>
 <script>
 (function(){
+  return; // molty banner replaces marquee ticker
   var isTestnet = false; // rpc.includes('testnet')
   var banner = document.getElementById('networkBanner');
   var track = document.getElementById('marqueeTrack');
@@ -1351,7 +1354,7 @@ input:focus,select:focus,textarea:focus{
 </div>
 
 <header class="moltlab-hero" aria-label="Scrollable MoltLab banner" tabindex="0" title="Scroll vertically to explore the full banner">
-  <img class="moltlab-hero__image" src="/img/moltlab-world-banner.png" alt="MoltLab world — red and blue Moltlings beneath the fully visible glowing MoltLab title" width="4600" height="1150" decoding="async" fetchpriority="high">
+  <span class="moltlab-hero__sr"></span>
   <span class="moltlab-hero__sr">MoltLab</span>
 </header>
 
